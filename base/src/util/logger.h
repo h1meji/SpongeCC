@@ -7,9 +7,12 @@
 
 #include <windows.h>
 
-class Logger
+#include "sponge.h"
+
+#include "util/strings.h"
+
+namespace Logger
 {
-public:
   enum class Level
   {
     DEBUG,
@@ -18,78 +21,51 @@ public:
     ERR
   };
 
-  static void Log(Level level, const char *format, ...)
-  {
 #ifndef NDEBUG
-    if (!m_instance)
-    {
-      Logger();
-    }
-
-    std::va_list args;
-    va_start(args, format);
-    char messageBuffer[1024];
-    std::vsnprintf(messageBuffer, sizeof(messageBuffer), format, args);
-    va_end(args);
-
-    std::string logMessage = "[" + GetTimestamp() + "] [" + LogLevelToString(level) + "] " + messageBuffer;
-    std::cout << logMessage << std::endl;
+  inline FILE *m_out = nullptr;
+  inline FILE *m_err = nullptr;
 #endif
-  }
 
-  Logger()
+  inline void Initialize()
   {
 #ifndef NDEBUG
     AllocConsole();
-    SetConsoleTitle(TEXT("SpongeCC - by Himeji"));
+
+    char *title = Strings::Concat(Sponge::ClientName, " (");
+    title = Strings::Concat(title, Sponge::ClientVersion);
+    title = Strings::Concat(title, ")");
+    SetConsoleTitleA(title);
 
     freopen_s(&m_out, "CONOUT$", "w", stdout);
     freopen_s(&m_err, "CONOUT$", "w", stderr);
-#endif
 
-    m_instance = this;
-
-#ifndef NDEBUG
-    std::cout << ">>> SpongeCC <<<\n"
+    std::cout << ">>> " << Sponge::ClientName << " <<<\n"
               << std::endl;
 #endif
   }
 
-  void Shutdown()
+  inline void Shutdown()
   {
 #ifndef NDEBUG
-    if (m_out != nullptr)
+    if (m_out)
       fclose(m_out);
-    if (m_err != nullptr)
+    if (m_err)
       fclose(m_err);
     FreeConsole();
 #endif
-
-    m_instance = nullptr;
   }
 
-  static Logger *GetInstance()
-  {
-    if (!m_instance)
-    {
-      m_instance = new Logger();
-    }
-    return m_instance;
-  }
-
-private:
-  static std::string GetTimestamp()
+  inline std::string GetTimestamp()
   {
     std::time_t now = std::time(nullptr);
     struct tm timeInfo;
     localtime_s(&timeInfo, &now);
-
     char buffer[80];
-    std::strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", &timeInfo);
-    return std::string(buffer);
+    std::strftime(buffer, sizeof(buffer), "%d/%m/%Y %H:%M:%S", &timeInfo);
+    return buffer;
   }
 
-  static std::string LogLevelToString(Level level)
+  inline std::string LevelToString(Level level)
   {
     switch (level)
     {
@@ -106,15 +82,22 @@ private:
     }
   }
 
-private:
-  static Logger *m_instance;
-  static inline FILE *m_out = nullptr;
-  static inline FILE *m_err = nullptr;
-};
+  inline void Log(Level level, const char *format, ...)
+  {
+#ifndef NDEBUG
+    va_list args;
+    va_start(args, format);
+    char buffer[1024];
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+
+    std::cout << "[" << GetTimestamp() << "] [" << LevelToString(level) << "] " << buffer << "\n";
+#endif
+  }
+
+}
 
 #define LOG_DEBUG(message, ...) Logger::Log(Logger::Level::DEBUG, message, ##__VA_ARGS__)
 #define LOG_INFO(message, ...) Logger::Log(Logger::Level::INFO, message, ##__VA_ARGS__)
 #define LOG_WARNING(message, ...) Logger::Log(Logger::Level::WARN, message, ##__VA_ARGS__)
 #define LOG_ERROR(message, ...) Logger::Log(Logger::Level::ERR, message, ##__VA_ARGS__)
-
-inline Logger *Logger::m_instance = nullptr;
