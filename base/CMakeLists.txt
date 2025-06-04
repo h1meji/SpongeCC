@@ -24,18 +24,28 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 file(GLOB_RECURSE SOURCE_FILES
     "${CMAKE_SOURCE_DIR}/src/*.cpp"
     "${CMAKE_SOURCE_DIR}/src/*.c"
-    "${CMAKE_SOURCE_DIR}/include/*.cpp"
-    "${CMAKE_SOURCE_DIR}/include/*.c"
+    "${CMAKE_SOURCE_DIR}/vendor/*.cpp"
+    "${CMAKE_SOURCE_DIR}/vendor/*.c"
 )
 
 # Executable
 add_library(SpongeCC_Base SHARED ${SOURCE_FILES})
 
+
 # Precompiled headers
 target_precompile_headers(SpongeCC_Base PRIVATE src/pch.h)
 
+# Link libraries
+target_link_libraries(SpongeCC_Base PRIVATE 
+    opengl32.lib
+    ${CMAKE_SOURCE_DIR}/vendor/minhook/libMinHook.x64.lib
+)
+
+target_compile_definitions(SpongeCC_Base PRIVATE IMGUI_DEFINE_MATH_OPERATORS)
+
 # Include directories
 target_include_directories(SpongeCC_Base PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/vendor
+    ${CMAKE_SOURCE_DIR}/vendor/imgui
     ${CMAKE_SOURCE_DIR}/src
 )
