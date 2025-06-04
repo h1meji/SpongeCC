@@ -3,18 +3,21 @@
 
 #include "util/logger.h"
 
+#include "gui/gui.h"
+
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
   Sponge::Initialize();
   Sponge::MainLoop();
   Sponge::Shutdown();
+
   return 0;
 }
 
 void Sponge::Initialize()
 {
   Logger::Initialize();
-  LOG_INFO("Logger initialized");
+  Sponge::Gui::Initialize();
 
   LOG_INFO("%s finished initializing!", Sponge::ClientName);
   isRunning = true;
@@ -22,6 +25,7 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
+  Sponge::Gui::Shutdown();
   Logger::Shutdown();
   FreeLibraryAndExitThread(Sponge::hModule, 0);
 }

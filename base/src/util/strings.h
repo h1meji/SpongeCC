@@ -4,7 +4,7 @@
 
 namespace Strings
 {
-  char *Concat(const char *str1, const char *str2)
+  inline char *Concat(const char *str1, const char *str2)
   {
     char result[256];
     strcpy_s(result, sizeof(result), str1);
@@ -14,7 +14,7 @@ namespace Strings
     return output;
   }
 
-  char *Center(const char *str, const char *ref)
+  inline char *Center(const char *str, const char *ref)
   {
     size_t len_center = strlen(str);
     size_t len_ref = strlen(ref);
