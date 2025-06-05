@@ -2,7 +2,6 @@
 #include "pch.h"
 
 #include "util/logger.h"
-
 #include "gui/hooks/wglSwapBuffers.h"
 
 void Sponge::Gui::Initialize()
@@ -16,7 +15,6 @@ void Sponge::Gui::Initialize()
     return;
   }
 
-  initialized = true;
   LOG_INFO("Gui initialized.");
 }
 
@@ -27,7 +25,6 @@ void Sponge::Gui::Shutdown()
 
   UninstallHooks();
 
-  initialized = false;
   LOG_INFO("Gui shutdown.");
 }
 
@@ -54,7 +51,7 @@ bool Sponge::Gui::InstallHooks()
     return false;
   }
 
-  if (MH_CreateHook(wglSwapBuffers, (LPVOID)Sponge::Gui::hooked_wglSwapBuffers, (LPVOID *)&Sponge::Gui::original_wglSwapBuffers) != MH_OK)
+  if (MH_CreateHook(wglSwapBuffers, (LPVOID)hooked_wglSwapBuffers, (LPVOID *)&original_wglSwapBuffers) != MH_OK)
   {
     LOG_ERROR("Failed to create hook for \"wglSwapBuffers\".");
     return false;
@@ -72,9 +69,19 @@ bool Sponge::Gui::InstallHooks()
 
 void Sponge::Gui::UninstallHooks()
 {
+  // Unhook wndProc
+  SetWindowLongPtr(windowHandle, GWLP_WNDPROC, (LONG_PTR)original_wndProc);
+
   MH_DisableHook(MH_ALL_HOOKS);
   MH_RemoveHook(MH_ALL_HOOKS);
   MH_Uninitialize();
 
+  wglMakeCurrent(deviceContext, originalGLContext);
+  wglDeleteContext(menuGLContext);
+
   LOG_INFO("Hooks uninstalled.");
+}
+
+void Sponge::Gui::SetupImGuiStyle()
+{
 }
