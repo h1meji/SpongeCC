@@ -38,4 +38,28 @@ namespace Strings
 
     return result;
   }
+
+  inline char *Split(const char *str, const char *delim, int index)
+  {
+    char *token;
+    char *str_copy = _strdup(str);
+    char *context = nullptr;
+    int current_index = 0;
+
+    token = strtok_s(str_copy, delim, &context);
+    while (token != nullptr)
+    {
+      if (current_index == index)
+      {
+        char *result = _strdup(token);
+        free(str_copy);
+        return result;
+      }
+      current_index++;
+      token = strtok_s(nullptr, delim, &context);
+    }
+
+    free(str_copy);
+    return nullptr; // Return nullptr if index is out of bounds
+  }
 }

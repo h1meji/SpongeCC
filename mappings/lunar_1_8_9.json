@@ -1,0 +1,13 @@
+{
+  "mc_version": "1.8.9",
+  "Minecraft": {
+    "name": "net/minecraft/client/Minecraft",
+    "fields": {
+      "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|theMinecraft",
+      "rightClickDelayTimer": "N|I|rightClickDelayTimer"
+    },
+    "methods": {
+      "clickMouse": "N|()V|clickMouse"
+    }
+  }
+}
