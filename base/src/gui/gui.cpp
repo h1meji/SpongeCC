@@ -4,18 +4,19 @@
 #include "util/logger.h"
 #include "gui/hooks/wglSwapBuffers.h"
 
-void Sponge::Gui::Initialize()
+bool Sponge::Gui::Initialize()
 {
   if (initialized)
-    return;
+    return true;
 
   if (!InstallHooks())
   {
     LOG_ERROR("Failed to install hooks");
-    return;
+    return false;
   }
 
   LOG_INFO("Gui initialized");
+  return true;
 }
 
 void Sponge::Gui::Shutdown()

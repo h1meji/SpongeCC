@@ -4,7 +4,7 @@
 #include "util/logger.h"
 #include "java/rsc.h"
 
-void Sponge::Java::Initialize()
+bool Sponge::Java::Initialize()
 {
   initialized = false;
   env = nullptr;
@@ -17,19 +17,19 @@ void Sponge::Java::Initialize()
   if (result != JNI_OK)
   {
     LOG_ERROR("Failed to get created Java VMs. Error code: %d", result);
-    return;
+    return false;
   }
 
   if (count == 0)
   {
     LOG_WARNING("No Java VMs found in current thread");
-    return;
+    return false;
   }
 
   if (vm == nullptr)
   {
     LOG_ERROR("Retrieved Java VM is null despite count > 0");
-    return;
+    return false;
   }
 
   LOG_INFO("Found %d Java VM(s), attempting to get environment", count);
@@ -53,23 +53,25 @@ void Sponge::Java::Initialize()
     {
       LOG_ERROR("Failed to attach current thread to Java VM. Error code: %d", envResult);
       Java::env = nullptr;
-      return;
+      return false;
     }
   }
   else if (envResult == JNI_EVERSION)
   {
     LOG_ERROR("JNI version not supported. Requested: JNI_VERSION_1_6");
+    return false;
   }
   else
   {
     LOG_ERROR("Failed to get Java environment. Error code: %d", envResult);
+    return false;
   }
 
   if (env == nullptr)
   {
     LOG_ERROR("Java environment is null after successful attachment");
     vm->DestroyJavaVM();
-    return;
+    return false;
   }
 
   jint tiResult = vm->GetEnv((void **)&tiEnv, JVMTI_VERSION);
@@ -87,15 +89,16 @@ void Sponge::Java::Initialize()
   if (!VerifyJavaEnvironment())
   {
     LOG_ERROR("Java environment verification failed");
-    Shutdown();
-    return;
+    return false;
   }
 
   initialized = true;
-  LOG_INFO("Java interface initialized successfully"); 
+  LOG_INFO("Java interface initialized successfully");
 
   mapper = std::make_unique<JNIMapper>(lunar_1_8_9, env, tiEnv);
   LOG_INFO("JNIMapper initialized with Lunar Client 1.8.9 mapping");
+
+  return true;
 }
 
 void Sponge::Java::Shutdown()

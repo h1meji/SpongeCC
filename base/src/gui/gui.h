@@ -11,7 +11,7 @@ namespace Sponge::Gui
 
   inline int menuKey = VK_INSERT; // Default key to open the menu
 
-  void Initialize();
+  bool Initialize();
   void Shutdown();
 
   void RenderMenu();

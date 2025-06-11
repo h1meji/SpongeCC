@@ -26,7 +26,7 @@ namespace Logger
   inline FILE *m_err = nullptr;
 #endif
 
-  inline void Initialize()
+  inline bool Initialize()
   {
 #ifndef NDEBUG
     AllocConsole();
@@ -42,6 +42,7 @@ namespace Logger
     std::cout << ">>> " << Sponge::ClientName << " <<<\n"
               << std::endl;
 #endif
+    return true;
   }
 
   inline void Shutdown()

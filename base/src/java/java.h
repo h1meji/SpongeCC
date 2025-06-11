@@ -7,18 +7,18 @@
 
 namespace Sponge::Java
 {
-  inline JNIEnv* env = nullptr;
-  inline jvmtiEnv* tiEnv = nullptr;
-  inline JavaVM* vm = nullptr;
+  inline JNIEnv *env = nullptr;
+  inline jvmtiEnv *tiEnv = nullptr;
+  inline JavaVM *vm = nullptr;
   inline bool initialized = false;
   inline std::unique_ptr<JNIMapper> mapper;
 
-  void Initialize();
+  bool Initialize();
   void Shutdown();
 
-  jclass GetClass(const char* name);
+  jclass GetClass(const char *name);
   void ReleaseClass(jclass globalClass);
-  const char* GetClassName(jclass clazz);
+  const char *GetClassName(jclass clazz);
 
   bool VerifyJavaEnvironment();
 }

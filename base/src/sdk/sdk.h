@@ -6,7 +6,7 @@
 
 namespace Sponge::SDK
 {
-  void Initialize();
+  bool Initialize();
   void Shutdown();
 
   inline std::unique_ptr<Minecraft> minecraft;

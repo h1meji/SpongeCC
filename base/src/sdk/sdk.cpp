@@ -1,8 +1,10 @@
 #include "sdk.h"
 
-void Sponge::SDK::Initialize()
+bool Sponge::SDK::Initialize()
 {
   minecraft = std::make_unique<Minecraft>();
+
+  return true;
 }
 
 void Sponge::SDK::Shutdown()

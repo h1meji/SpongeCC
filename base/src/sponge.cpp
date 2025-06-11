@@ -17,10 +17,14 @@ DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 
 void Sponge::Initialize()
 {
-  Logger::Initialize();
-  Gui::Initialize();
-  Java::Initialize();
-  SDK::Initialize();
+  if (!Logger::Initialize() ||
+      !Gui::Initialize() ||
+      !Java::Initialize() ||
+      !SDK::Initialize())
+  {
+    LOG_ERROR("%s failed to initialize!", ClientName);
+    return;
+  }
 
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
