@@ -4,6 +4,7 @@
 #include "util/logger.h"
 #include "gui/gui.h"
 #include "java/java.h"
+#include "sdk/sdk.h"
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
@@ -19,6 +20,7 @@ void Sponge::Initialize()
   Logger::Initialize();
   Gui::Initialize();
   Java::Initialize();
+  SDK::Initialize();
 
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
@@ -26,6 +28,7 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
+  SDK::Shutdown();
   Java::Shutdown();
   Gui::Shutdown();
   Logger::Shutdown();
@@ -39,23 +42,17 @@ void Sponge::MainLoop()
   // LOG_DEBUG("rightClickDelayTimer: %p", Java::mapper->GetFieldID("Minecraft", "rightClickDelayTimer").fieldId);
   // LOG_DEBUG("clickMouse: %p", Java::mapper->GetMethodID("Minecraft", "clickMouse").methodId);
 
-  CFieldID theMinecraftF = Java::mapper->GetFieldID("Minecraft", "theMinecraft");
-  jobject theMinecraft = Java::mapper->GetField<jobject>(theMinecraftF, nullptr);
-
-  CFieldID rightClickDelayTimerF = Java::mapper->GetFieldID("Minecraft", "rightClickDelayTimer");
-  CMethodID clickMouseM = Java::mapper->GetMethodID("Minecraft", "clickMouse");
-
   while (isRunning)
   {
     if (GetAsyncKeyState(VK_END) & 0x8000)
       isRunning = false;
 
-    LOG_INFO("Right Click Delay Timer: %d", Java::mapper->GetField<int>(rightClickDelayTimerF, theMinecraft));
-    Java::mapper->SetField<int>(rightClickDelayTimerF, 0, theMinecraft);
+    LOG_INFO("Right Click Delay Timer: %d", SDK::minecraft->GetRightClickDelayTimer());
+    SDK::minecraft->SetRightClickDelayTimer(0);
 
     if (GetAsyncKeyState(VK_XBUTTON2))
     {
-      Java::mapper->CallMethod<void>(clickMouseM, theMinecraft);
+      SDK::minecraft->ClickMouse();
     }
 
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
