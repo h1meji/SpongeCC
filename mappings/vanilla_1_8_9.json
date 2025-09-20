@@ -1,0 +1,34 @@
+{
+  "mc_version": "1.8.9",
+  "Minecraft": {
+    "name": "ave",
+    "fields": {
+      "theMinecraft": "S|Lave;|S",
+      "rightClickDelayTimer": "N|I|ap",
+      "currentScreen": "N|Laxu;|m",
+      "objectMouseOver": "N|Lauh;|s"
+    },
+    "methods": {
+      "clickMouse": "N|()V|aw"
+    }
+  },
+  "GuiInventory": {
+    "name": "azc"
+  },
+  "MovingObjectPosition": {
+    "name": "auh",
+    "fields": {
+      "typeOfHit": "N|Lauh$a;|a",
+      "hitVec": "N|Laui;|c",
+      "entityHit": "N|Lpk;|d"
+    }
+  },
+  "MovingObjectPosition$MovingObjectType": {
+    "name": "auh$a",
+    "fields": {
+      "MISS": "S|Lauh$a;|a",
+      "BLOCK": "S|Lauh$a;|b",
+      "ENTITY": "S|Lauh$a;|c"
+    }
+  }
+}

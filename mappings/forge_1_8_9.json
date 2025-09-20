@@ -1,0 +1,34 @@
+{
+  "mc_version": "1.8.9",
+  "Minecraft": {
+    "name": "net/minecraft/client/Minecraft",
+    "fields": {
+      "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|field_71432_P",
+      "rightClickDelayTimer": "N|I|field_71467_ac",
+      "currentScreen": "N|Lnet/minecraft/client/gui/GuiScreen;|field_71462_r",
+      "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|field_71476_x"
+    },
+    "methods": {
+      "clickMouse": "N|()V|func_147116_af"
+    }
+  },
+  "GuiInventory": {
+    "name": "net/minecraft/client/gui/inventory/GuiInventory"
+  },
+  "MovingObjectPosition": {
+    "name": "net/minecraft/util/MovingObjectPosition",
+    "fields": {
+      "typeOfHit": "N|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|field_72313_a",
+      "hitVec": "N|Lnet/minecraft/util/Vec3;|field_72307_f",
+      "entityHit": "N|Lnet/minecraft/entity/Entity;|field_72308_g"
+    }
+  },
+  "MovingObjectPosition$MovingObjectType": {
+    "name": "net/minecraft/util/MovingObjectPosition$MovingObjectType",
+    "fields": {
+      "MISS": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|MISS",
+      "BLOCK": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|BLOCK",
+      "ENTITY": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|ENTITY"
+    }
+  }
+}

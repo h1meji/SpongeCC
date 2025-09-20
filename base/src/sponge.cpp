@@ -5,6 +5,8 @@
 #include "gui/gui.h"
 #include "java/java.h"
 #include "sdk/sdk.h"
+#include "modules/modules.h"
+#include "sdk/clientCache.h"
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
@@ -17,10 +19,7 @@ DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 
 void Sponge::Initialize()
 {
-  if (!Logger::Initialize() ||
-      !Gui::Initialize() ||
-      !Java::Initialize() ||
-      !SDK::Initialize())
+  if (!Logger::Initialize() || !Gui::Initialize() || !Java::Initialize() || !SDK::Initialize() || !Modules::Initialize())
   {
     LOG_ERROR("%s failed to initialize!", ClientName);
     return;
@@ -32,32 +31,28 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
+  Modules::Shutdown();
   SDK::Shutdown();
   Java::Shutdown();
   Gui::Shutdown();
   Logger::Shutdown();
+
   FreeLibraryAndExitThread(hModule, 0);
 }
 
 void Sponge::MainLoop()
 {
-  // LOG_DEBUG("MINECRAFT: %p", Java::mapper->GetClass("Minecraft"));
-  // LOG_DEBUG("theMinecraft: %p", Java::mapper->GetFieldID("Minecraft", "theMinecraft").fieldId);
-  // LOG_DEBUG("rightClickDelayTimer: %p", Java::mapper->GetFieldID("Minecraft", "rightClickDelayTimer").fieldId);
-  // LOG_DEBUG("clickMouse: %p", Java::mapper->GetMethodID("Minecraft", "clickMouse").methodId);
-
   while (isRunning)
   {
     if (GetAsyncKeyState(VK_END) & 0x8000)
       isRunning = false;
 
-    LOG_INFO("Right Click Delay Timer: %d", SDK::minecraft->GetRightClickDelayTimer());
-    SDK::minecraft->SetRightClickDelayTimer(0);
+    if (!ClientCache::Validate())
+      continue;
 
-    if (GetAsyncKeyState(VK_XBUTTON2))
-    {
-      SDK::minecraft->ClickMouse();
-    }
+    ClientCache::Update();
+
+    Modules::UpdateModules();
 
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
   }

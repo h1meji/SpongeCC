@@ -1,0 +1,17 @@
+{
+  "lunar": {
+    "Minecraft": "net/minecraft/client/Minecraft",
+    "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|theMinecraft",
+    "launchedVersion": "N|Ljava/lang/String;|launchedVersion"
+  },
+  "vanilla_1_8_9": {
+    "Minecraft": "ave",
+    "theMinecraft": "S|Lave;|S",
+    "launchedVersion": "N|Ljava/lang/String;|al"
+  },
+  "forge_1_8_9": {
+    "Minecraft": "net/minecraft/client/Minecraft",
+    "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|field_71432_P",
+    "launchedVersion": "N|Ljava/lang/String;|field_110447_Z"
+  }
+}

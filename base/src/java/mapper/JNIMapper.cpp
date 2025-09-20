@@ -2,8 +2,9 @@
 
 #include "util/logger.h"
 #include "util/strings.h"
+#include"java/java.h"
 
-JNIMapper::JNIMapper(const uint8_t *data, JNIEnv *env, jvmtiEnv *tiEnv) : env(env), tienv(tiEnv), classLoader(nullptr), findClassMethod(nullptr)
+JNIMapper::JNIMapper(const uint8_t *data, JNIEnv *env, jvmtiEnv *tiEnv) : env(env), tiEnv(tiEnv)
 {
   if (!env)
   {
@@ -14,9 +15,6 @@ JNIMapper::JNIMapper(const uint8_t *data, JNIEnv *env, jvmtiEnv *tiEnv) : env(en
   // Turn "data" into nlohmann::json.
   mappings = nlohmann::json::parse(data);
   LOG_INFO("Loaded %d mappings from JSON data", mappings.size() - 1);
-
-  // Load all classes.
-  SetupClassLoader();
 
   // Get all mapped classes.
   for (auto &[key, value] : mappings.items())
@@ -59,8 +57,6 @@ JNIMapper::JNIMapper(const uint8_t *data, JNIEnv *env, jvmtiEnv *tiEnv) : env(en
 
 void JNIMapper::Shutdown()
 {
-  CleanUpClassLoader();
-
   for (auto &[key, value] : classes)
   {
     env->DeleteLocalRef(value);
@@ -109,44 +105,7 @@ jclass JNIMapper::GetClass(const std::string &className, bool useMappings)
     classPath = className;
   }
 
-  jclass foundClass = nullptr;
-
-  if (classLoader && findClassMethod)
-  {
-    jint classCount = 0;
-    jclass *classes = nullptr;
-
-    tienv->GetLoadedClasses(&classCount, &classes);
-
-    for (int i = 0; i < classCount; ++i)
-    {
-      char *signatureBuffer = nullptr;
-
-      tienv->GetClassSignature(classes[i], &signatureBuffer, nullptr);
-      std::string signature = signatureBuffer;
-      tienv->Deallocate((unsigned char *)signatureBuffer);
-
-      signature = signature.substr(1);
-      signature.pop_back();
-      if (signature == classPath)
-      {
-        foundClass = (jclass)env->NewLocalRef(classes[i]);
-      }
-      env->DeleteLocalRef(classes[i]);
-    }
-    tienv->Deallocate((unsigned char *)classes);
-  }
-
-  if (!foundClass)
-  {
-    foundClass = env->FindClass(classPath.c_str());
-    if (env->ExceptionCheck())
-    {
-      env->ExceptionClear();
-    }
-  }
-
-  return foundClass;
+  return Sponge::Java::GetClass(classPath);
 }
 
 CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &fieldName)
@@ -172,14 +131,14 @@ CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &
 
   if (!env)
   {
-    LOG_ERROR("Cannot get field id '%s' of '%s' - JNI environment is null", fieldName, className);
+    LOG_ERROR("Cannot get field id '%s' of '%s' - JNI environment is null", fieldName.c_str(), className.c_str());
     return CFieldID();
   }
 
   jclass clazz = GetClass(className);
   if (!clazz)
   {
-    LOG_ERROR("Failed to get class %s of field %s", className, fieldName);
+    LOG_ERROR("Failed to get class %s of field %s", className.c_str(), fieldName.c_str());
     return CFieldID();
   }
 
@@ -246,14 +205,14 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
 
   if (!env)
   {
-    LOG_ERROR("Cannot get method id '%s' of '%s' - JNI environment is null", methodName, className);
+    LOG_ERROR("Cannot get method id '%s' of '%s' - JNI environment is null", methodName.c_str(), className.c_str());
     return CMethodID();
   }
 
   jclass clazz = GetClass(className);
   if (!clazz)
   {
-    LOG_ERROR("Failed to get class %s of method %s", className, methodName);
+    LOG_ERROR("Failed to get class %s of method %s", className.c_str(), methodName.c_str());
     return CMethodID();
   }
 
@@ -295,158 +254,6 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
   }
 
   return CMethodID(methodId, decodedSig.isStatic, clazz);
-}
-
-bool JNIMapper::SetupClassLoader()
-{
-  if (classLoader)
-  {
-    LOG_INFO("ClassLoader already initialized, skipping setup");
-    return true;
-  }
-
-  if (!env)
-  {
-    LOG_ERROR("JNI environment is null - cannot initialize ClassLoader");
-    return false;
-  }
-
-  jclass threadClass = env->FindClass("java/lang/Thread");
-  jclass mapClass = env->FindClass("java/util/Map");
-  jclass setClass = env->FindClass("java/util/Set");
-  jclass classLoaderClass = env->FindClass("java/lang/ClassLoader");
-
-  if (!threadClass || !mapClass || !setClass || !classLoaderClass)
-  {
-    LOG_ERROR("Failed to locate one or more required Java classes (Thread, Map, Set, ClassLoader)");
-    return false;
-  }
-
-  jmethodID getAllStackTracesMethod = env->GetStaticMethodID(threadClass, "getAllStackTraces", "()Ljava/util/Map;");
-  jmethodID keySetMethod = env->GetMethodID(mapClass, "keySet", "()Ljava/util/Set;");
-  jmethodID toArrayMethod = env->GetMethodID(setClass, "toArray", "()[Ljava/lang/Object;");
-  jmethodID getContextClassLoaderMethod = env->GetMethodID(threadClass, "getContextClassLoader", "()Ljava/lang/ClassLoader;");
-  jmethodID currentThreadMethod = env->GetStaticMethodID(threadClass, "currentThread", "()Ljava/lang/Thread;");
-  findClassMethod = env->GetMethodID(classLoaderClass, "findClass", "(Ljava/lang/String;)Ljava/lang/Class;");
-
-  if (!getAllStackTracesMethod || !keySetMethod || !toArrayMethod || !getContextClassLoaderMethod || !currentThreadMethod || !findClassMethod)
-  {
-    LOG_ERROR("Failed to retrieve one or more required method IDs for Java reflection");
-    return false;
-  }
-
-  jobject stackTracesMap = env->CallStaticObjectMethod(threadClass, getAllStackTracesMethod);
-  if (!stackTracesMap)
-  {
-    LOG_ERROR("Failed to retrieve thread stack traces map");
-    return false;
-  }
-
-  jobject threadsSet = env->CallObjectMethod(stackTracesMap, keySetMethod);
-  if (!threadsSet)
-  {
-    LOG_ERROR("Failed to extract threads set from stack traces map");
-    env->DeleteLocalRef(stackTracesMap);
-    return false;
-  }
-
-  jobjectArray threadsArray = (jobjectArray)env->CallObjectMethod(threadsSet, toArrayMethod);
-  if (!threadsArray)
-  {
-    LOG_ERROR("Failed to convert threads set to array");
-    env->DeleteLocalRef(stackTracesMap);
-    env->DeleteLocalRef(threadsSet);
-    return false;
-  }
-
-  jint threadsCount = env->GetArrayLength(threadsArray);
-  LOG_INFO("Found %d active threads to search through", threadsCount);
-
-  bool foundClassLoader = false;
-
-  std::string targetClassNameString = mappings["Minecraft"]["name"].get<std::string>();
-  const char *targetClassName = targetClassNameString.c_str();
-  LOG_INFO("Searching for ClassLoader capable of loading target class: '%s'", targetClassName);
-
-  jstring targetClassNameStr = env->NewStringUTF(targetClassName);
-  if (!targetClassNameStr)
-  {
-    LOG_ERROR("Failed to create Java string for target class name: '%s'", targetClassName);
-    env->DeleteLocalRef(threadsArray);
-    env->DeleteLocalRef(stackTracesMap);
-    env->DeleteLocalRef(threadsSet);
-    return false;
-  }
-
-  int threadsSearched = 0;
-  int classLoadersTested = 0;
-
-  for (jint i = 0; i < threadsCount && !foundClassLoader; i++)
-  {
-    jobject thread = env->GetObjectArrayElement(threadsArray, i);
-    if (!thread)
-      continue;
-
-    jobject threadClassLoader = env->CallObjectMethod(thread, getContextClassLoaderMethod);
-
-    if (threadClassLoader)
-    {
-      classLoadersTested++;
-      jobject minecraftClass = env->CallObjectMethod(threadClassLoader, findClassMethod, targetClassNameStr);
-
-      if (env->ExceptionCheck())
-        env->ExceptionClear();
-
-      if (minecraftClass)
-      {
-        classLoader = threadClassLoader;
-        foundClassLoader = true;
-
-        LOG_INFO("ClassLoader found! Successfully located suitable ClassLoader in thread %d/%d", i + 1, threadsCount);
-
-        env->DeleteLocalRef(minecraftClass);
-        env->DeleteLocalRef(thread);
-        break;
-      }
-    }
-
-    env->DeleteLocalRef(thread);
-  }
-
-  env->DeleteLocalRef(targetClassNameStr);
-  env->DeleteLocalRef(threadsArray);
-  env->DeleteLocalRef(stackTracesMap);
-  env->DeleteLocalRef(threadsSet);
-
-  if (!foundClassLoader)
-  {
-    LOG_ERROR("Target class '%s' could not be loaded by any available ClassLoader", targetClassName);
-  }
-
-  return foundClassLoader;
-}
-
-void JNIMapper::CleanUpClassLoader()
-{
-  LOG_INFO("Cleaning up ClassLoader resources...");
-
-  if (!classLoader)
-  {
-    LOG_INFO("ClassLoader already null, nothing to clean up");
-    return;
-  }
-
-  if (!env)
-  {
-    LOG_WARNING("JNI environment is null during cleanup - potential memory leak");
-    classLoader = nullptr;
-    return;
-  }
-
-  env->DeleteLocalRef(classLoader);
-  classLoader = nullptr;
-
-  LOG_INFO("ClassLoader cleanup completed successfully");
 }
 
 DecodedSig::DecodedSig(std::string encoded)

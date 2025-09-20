@@ -4,8 +4,11 @@
 
 #include <iostream>
 #include <string>
+#include <fstream>
+#include <filesystem>
 
 #include <windows.h>
+#include <shlobj.h>
 
 #include "sponge.h"
 
@@ -24,7 +27,18 @@ namespace Logger
 #ifndef NDEBUG
   inline FILE *m_out = nullptr;
   inline FILE *m_err = nullptr;
+  inline std::ofstream m_logFile;
 #endif
+
+  inline std::string GetTimestamp()
+  {
+    std::time_t now = std::time(nullptr);
+    struct tm timeInfo;
+    localtime_s(&timeInfo, &now);
+    char buffer[80];
+    std::strftime(buffer, sizeof(buffer), "%d/%m/%Y %H:%M:%S", &timeInfo);
+    return buffer;
+  }
 
   inline bool Initialize()
   {
@@ -38,6 +52,27 @@ namespace Logger
 
     freopen_s(&m_out, "CONOUT$", "w", stdout);
     freopen_s(&m_err, "CONOUT$", "w", stderr);
+
+    // Open a log file in the documents folder with the name SpongeCC-<timestamp>.log
+    std::string documentsPath;
+    char path[MAX_PATH];
+    if (SHGetFolderPathA(NULL, CSIDL_PERSONAL, NULL, 0, path) == S_OK)
+    {
+      documentsPath = std::string(path);
+
+      std::time_t now = std::time(nullptr);
+      struct tm timeInfo;
+      localtime_s(&timeInfo, &now);
+      char buffer[80];
+      std::strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H-%M-%S", &timeInfo);
+
+      std::string logFileName = documentsPath + "/SpongeCC-" + buffer + ".log";
+      m_logFile.open(logFileName, std::ios::out | std::ios::app);
+      if (!m_logFile.is_open())
+      {
+        std::cerr << "Failed to open log file: " << logFileName << std::endl;
+      }
+    }
 
     std::cout << ">>> " << Sponge::ClientName << " <<<\n"
               << std::endl;
@@ -53,17 +88,12 @@ namespace Logger
     if (m_err)
       fclose(m_err);
     FreeConsole();
-#endif
-  }
 
-  inline std::string GetTimestamp()
-  {
-    std::time_t now = std::time(nullptr);
-    struct tm timeInfo;
-    localtime_s(&timeInfo, &now);
-    char buffer[80];
-    std::strftime(buffer, sizeof(buffer), "%d/%m/%Y %H:%M:%S", &timeInfo);
-    return buffer;
+    if (m_logFile.is_open())
+    {
+      m_logFile.close();
+    }
+#endif
   }
 
   inline std::string LevelToString(Level level)
@@ -93,6 +123,13 @@ namespace Logger
     va_end(args);
 
     std::cout << "[" << GetTimestamp() << "] [" << LevelToString(level) << "] " << buffer << "\n";
+
+    m_logFile.flush();
+    if (m_logFile.is_open())
+    {
+      m_logFile << "[" << GetTimestamp() << "] [" << LevelToString(level) << "] " << buffer << "\n";
+    }
+
 #endif
   }
 

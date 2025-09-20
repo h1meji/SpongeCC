@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <thread>
 #include <chrono>
+#include <random>
+
 #include <windows.h>
 
 // ImGui

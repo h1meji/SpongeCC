@@ -61,15 +61,9 @@ public:
   T CallMethod(CMethodID methodId, jobject instance, Args... args);
 
 private:
-  bool SetupClassLoader();
-  void CleanUpClassLoader();
-
-private:
   JNIEnv *env;
-  jvmtiEnv *tienv;
+  jvmtiEnv *tiEnv;
   nlohmann::json mappings;
-  jobject classLoader;
-  jmethodID findClassMethod;
 
   std::map<std::string, jclass> classes;
   std::map<std::string, CFieldID> fields;
