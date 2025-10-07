@@ -6,6 +6,8 @@
 #include "config/config.h"
 #include "util/logger.h"
 
+#include "notification/notification.h"
+
 void Sponge::Gui::RenderMenu()
 {
   ImGui::Begin("Sponge Menu");
@@ -44,7 +46,10 @@ void Sponge::Gui::RenderMenu()
   if (ImGui::Button("Save Config"))
   {
     if (Config::SaveConfig(buffer))
+    {
       LOG_INFO("Saved config: %s", buffer);
+      Notification::AddNotification(("Saved config: " + std::string(buffer)).c_str(), ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
+    }
   }
   // Load selected config button
   static int selectedIndex = 0;
@@ -54,7 +59,10 @@ void Sponge::Gui::RenderMenu()
   if (ImGui::Button(buttonText.c_str()) && selectedIndex < configs.size())
   {
     if (Config::LoadConfig(selectedIndex))
+    {
       LOG_INFO("Loaded config: %d", selectedIndex);
+      Notification::AddNotification(("Loaded config: " + std::to_string(selectedIndex)).c_str(), ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
+    }
   }
   // Selection box of configs
   for (int i = 0; i < configs.size(); i++)

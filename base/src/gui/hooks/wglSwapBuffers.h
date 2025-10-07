@@ -106,6 +106,7 @@ namespace Sponge::Gui
                      ImGuiWindowFlags_NoBackground);
 
     RenderOverlay();
+    RenderHud();
 
     ImGui::End();
     ImGui::PopStyleVar();

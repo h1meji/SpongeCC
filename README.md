@@ -14,4 +14,4 @@ The base project is a C++ client that can be used to create other clients. It in
 - [ ] Hooking of Minecraft methods.
 - [x] Module system.
 - [x] Config system.
-- [ ] Notification system.
+- [x] Notification system.

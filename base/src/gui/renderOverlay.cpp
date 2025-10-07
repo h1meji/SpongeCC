@@ -1,9 +1,9 @@
 #include "gui.h"
 #include "pch.h"
 
-#include "sponge.h"
-
+//
+// Function for rendering non-staic items such as Player ESP.
+//
 void Sponge::Gui::RenderOverlay()
 {
-  ImGui::Text("%s %s", Sponge::ClientName, Sponge::ClientVersion);
 }
