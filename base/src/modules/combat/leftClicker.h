@@ -9,6 +9,7 @@
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
 #include "util/keys.h"
+#include "config/settings.h"
 
 class LeftClicker : public ModuleBase
 {
@@ -48,7 +49,7 @@ public:
 
       std::random_device rd;
       std::mt19937 gen(rd());
-      std::uniform_int_distribution<> distrib(m_minCps, m_maxCps);
+      std::uniform_int_distribution<> distrib(Sponge::Settings::LeftClicker::MinCps, Sponge::Settings::LeftClicker::MaxCps);
       m_nextCps = distrib(gen);
     }
   }
@@ -57,32 +58,26 @@ public:
   void RenderHud() {};
   void RenderMenu()
   {
-    ImGui::Checkbox("Enabled##lc", &this->enabled);
-    ImGui::SliderInt("Min CPS##lc", &m_minCps, 1, m_maxCps, "%d CPS");
-    ImGui::SliderInt("Max CPS##lc", &m_maxCps, m_minCps, 30, "%d CPS");
+    ImGui::Checkbox("Enabled##lc", &Sponge::Settings::LeftClicker::Enabled);
+    ImGui::SliderInt("Min CPS##lc", &Sponge::Settings::LeftClicker::MinCps, 1, Sponge::Settings::LeftClicker::MaxCps, "%d CPS");
+    ImGui::SliderInt("Max CPS##lc", &Sponge::Settings::LeftClicker::MaxCps, Sponge::Settings::LeftClicker::MinCps, 30, "%d CPS");
   }
 
-  bool IsEnabled() { return enabled; }
-  void SetEnabled(bool v) { enabled = v; }
+  bool IsEnabled() { return Sponge::Settings::LeftClicker::Enabled; }
+  void SetEnabled(bool v) { Sponge::Settings::LeftClicker::Enabled = v; }
   bool Toggle()
   {
-    enabled = !enabled;
-    return enabled;
+    Sponge::Settings::LeftClicker::Enabled = !Sponge::Settings::LeftClicker::Enabled;
+    return Sponge::Settings::LeftClicker::Enabled;
   }
 
   std::string GetName() { return m_name; }
   Sponge::Modules::Category GetCategory() { return m_category; }
-  int GetKey() { return key; }
+  int GetKey() { return Sponge::Settings::LeftClicker::Key; }
 
 private:
   std::string m_name = "Left Clicker";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::COMBAT;
-
-  bool enabled = true;
-  int key = 0x0;
-
-  int m_minCps = 15;
-  int m_maxCps = 20;
 
   long m_lastClickTime = 0;
   int m_nextCps = 10;

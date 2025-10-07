@@ -9,6 +9,7 @@
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
 #include "util/keys.h"
+#include "config/settings.h"
 
 class NoRightClickDelay : public ModuleBase
 {
@@ -25,26 +26,22 @@ public:
   void RenderHud() {};
   void RenderMenu()
   {
-    ImGui::Checkbox("Enabled##nrcd", &this->enabled);
+    ImGui::Checkbox("Enabled##nrcd", &Sponge::Settings::NoRightClickDelay::Enabled);
   }
 
-  bool IsEnabled() { return enabled; }
-  void SetEnabled(bool v) { enabled = v; }
+  bool IsEnabled() { return Sponge::Settings::NoRightClickDelay::Enabled; }
+  void SetEnabled(bool v) { Sponge::Settings::NoRightClickDelay::Enabled = v; }
   bool Toggle()
   {
-    enabled = !enabled;
-    return enabled;
+    Sponge::Settings::NoRightClickDelay::Enabled = !Sponge::Settings::NoRightClickDelay::Enabled;
+    return Sponge::Settings::NoRightClickDelay::Enabled;
   }
 
   std::string GetName() { return m_name; }
   Sponge::Modules::Category GetCategory() { return m_category; }
-  int GetKey() { return key; }
+  int GetKey() { return Sponge::Settings::NoRightClickDelay::Key; }
 
 private:
   std::string m_name = "No Right Click Delay";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::UTIL;
-
-  bool enabled = true;
-  int key = 0x0;
-
 };

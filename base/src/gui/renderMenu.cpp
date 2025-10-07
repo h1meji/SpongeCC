@@ -3,6 +3,8 @@
 
 #include "sponge.h"
 #include "modules/modules.h"
+#include "config/config.h"
+#include "util/logger.h"
 
 void Sponge::Gui::RenderMenu()
 {
@@ -28,6 +30,43 @@ void Sponge::Gui::RenderMenu()
   }
 
   ImGui::EndTabBar();
+
+  ImGui::End();
+
+  //
+  // Config Menu
+  //
+  ImGui::Begin("Config Menu");
+
+  // Input + save button
+  static char buffer[256] = "";
+  ImGui::InputText("Config Name", buffer, sizeof(buffer));
+  if (ImGui::Button("Save Config"))
+  {
+    if (Config::SaveConfig(buffer))
+      LOG_INFO("Saved config: %s", buffer);
+  }
+  // Load selected config button
+  static int selectedIndex = 0;
+  std::vector<std::string> configs = Config::GetConfigList();
+
+  std::string buttonText = "Load '" + configs[selectedIndex] + "'";
+  if (ImGui::Button(buttonText.c_str()) && selectedIndex < configs.size())
+  {
+    if (Config::LoadConfig(selectedIndex))
+      LOG_INFO("Loaded config: %d", selectedIndex);
+  }
+  // Selection box of configs
+  for (int i = 0; i < configs.size(); i++)
+  {
+    std::string name = configs[i];
+    bool isSelected = i == selectedIndex;
+
+    if (ImGui::Selectable(name.c_str(), isSelected))
+    {
+      selectedIndex = i;
+    }
+  }
 
   ImGui::End();
 }

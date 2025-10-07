@@ -9,8 +9,9 @@ This repository includes multiple "projects", each with its own purpose:
 
 ## base/
 The base project is a C++ client that can be used to create other clients. It includes the following features:
-- ImGui menu and overlay rendering.
-- JNI integration for Java interaction.
-- Hooking of Minecraft methods.
-- Module system.
-- Config system.
+- [x] ImGui menu and overlay rendering.
+- [x] JNI integration for Java interaction.
+- [ ] Hooking of Minecraft methods.
+- [x] Module system.
+- [x] Config system.
+- [ ] Notification system.
