@@ -47,6 +47,20 @@ std::string Sponge::Config::GetConfigPath()
   return path;
 }
 
+std::string Sponge::Config::GetLogPath()
+{
+  std::string clientParentPath = GetClientParentPath();
+  if (clientParentPath == "")
+    return "";
+
+  std::string path = (std::filesystem::path(clientParentPath) / std::filesystem::path("logs")).string();
+
+  if (!std::filesystem::exists(path))
+    std::filesystem::create_directories(path);
+
+  return path;
+}
+
 std::vector<std::string> Sponge::Config::GetConfigList()
 {
   std::vector<std::string> configs;

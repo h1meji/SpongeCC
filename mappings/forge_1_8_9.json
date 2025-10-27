@@ -1,12 +1,12 @@
 {
-  "mc_version": "1.8.9",
   "Minecraft": {
     "name": "net/minecraft/client/Minecraft",
     "fields": {
       "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|field_71432_P",
       "rightClickDelayTimer": "N|I|field_71467_ac",
       "currentScreen": "N|Lnet/minecraft/client/gui/GuiScreen;|field_71462_r",
-      "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|field_71476_x"
+      "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|field_71476_x",
+      "renderManager": "N|Lnet/minecraft/client/renderer/entity/RenderManager;|field_175616_W"
     },
     "methods": {
       "clickMouse": "N|()V|func_147116_af"
@@ -29,6 +29,21 @@
       "MISS": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|MISS",
       "BLOCK": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|BLOCK",
       "ENTITY": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|ENTITY"
+    }
+  },
+  "ActiveRenderInfo": {
+    "name": "net/minecraft/client/renderer/ActiveRenderInfo",
+    "fields": {
+      "MODELVIEW": "S|Ljava/nio/FloatBuffer;|field_178812_b",
+      "PROJECTION": "S|Ljava/nio/FloatBuffer;|field_178813_c"
+    }
+  },
+  "RenderManager": {
+    "name": "net/minecraft/client/renderer/entity/RenderManager",
+    "fields": {
+      "renderPosX": "N|D|field_78725_b",
+      "renderPosY": "N|D|field_78726_c",
+      "renderPosZ": "N|D|field_78723_d"
     }
   }
 }

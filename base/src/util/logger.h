@@ -13,6 +13,7 @@
 #include "sponge.h"
 
 #include "util/strings.h"
+#include "config/config.h"
 
 namespace Logger
 {
@@ -53,20 +54,17 @@ namespace Logger
     freopen_s(&m_out, "CONOUT$", "w", stdout);
     freopen_s(&m_err, "CONOUT$", "w", stderr);
 
-    // Open a log file in the documents folder with the name SpongeCC-<timestamp>.log
-    std::string documentsPath;
-    char path[MAX_PATH];
-    if (SHGetFolderPathA(NULL, CSIDL_PERSONAL, NULL, 0, path) == S_OK)
+    // Open a log file in the documents folder with the name <timestamp>.log
+    std::string logsFolderPath = Sponge::Config::GetLogPath();
+    if (logsFolderPath != "")
     {
-      documentsPath = std::string(path);
-
       std::time_t now = std::time(nullptr);
       struct tm timeInfo;
       localtime_s(&timeInfo, &now);
       char buffer[80];
       std::strftime(buffer, sizeof(buffer), "%Y-%m-%d_%H-%M-%S", &timeInfo);
 
-      std::string logFileName = documentsPath + "/SpongeCC-" + buffer + ".log";
+      std::string logFileName = logsFolderPath + "/" + buffer + ".log";
       m_logFile.open(logFileName, std::ios::out | std::ios::app);
       if (!m_logFile.is_open())
       {

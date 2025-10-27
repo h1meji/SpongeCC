@@ -23,6 +23,7 @@ namespace Sponge
     std::string GetDocumentsPath();
     std::string GetClientParentPath();
     std::string GetConfigPath();
+    std::string GetLogPath();
 
     //
     // Config functions

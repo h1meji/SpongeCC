@@ -19,7 +19,7 @@ DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 
 void Sponge::Initialize()
 {
-  if (!Logger::Initialize() || !Gui::Initialize() || !Java::Initialize() || !SDK::Initialize() || !Modules::Initialize())
+  if (!Logger::Initialize() || !Gui::Initialize() || !Java::Initialize() || !SDK::Initialize() /*|| !Modules::Initialize()*/)
   {
     LOG_ERROR("%s failed to initialize!", ClientName);
     return;
@@ -31,7 +31,7 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
-  Modules::Shutdown();
+  // Modules::Shutdown();
   SDK::Shutdown();
   Java::Shutdown();
   Gui::Shutdown();
@@ -44,16 +44,19 @@ void Sponge::MainLoop()
 {
   while (isRunning)
   {
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+
     if (GetAsyncKeyState(VK_END) & 0x8000)
+    {
       isRunning = false;
+      break;
+    }
 
     if (!ClientCache::Validate())
       continue;
 
     ClientCache::Update();
 
-    Modules::UpdateModules();
-
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    // Modules::UpdateModules();
   }
 }

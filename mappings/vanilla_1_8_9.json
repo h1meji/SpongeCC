@@ -1,12 +1,12 @@
 {
-  "mc_version": "1.8.9",
   "Minecraft": {
     "name": "ave",
     "fields": {
       "theMinecraft": "S|Lave;|S",
       "rightClickDelayTimer": "N|I|ap",
       "currentScreen": "N|Laxu;|m",
-      "objectMouseOver": "N|Lauh;|s"
+      "objectMouseOver": "N|Lauh;|s",
+      "renderManager": "N|Lbiu;|aa"
     },
     "methods": {
       "clickMouse": "N|()V|aw"
@@ -29,6 +29,21 @@
       "MISS": "S|Lauh$a;|a",
       "BLOCK": "S|Lauh$a;|b",
       "ENTITY": "S|Lauh$a;|c"
+    }
+  },
+  "ActiveRenderInfo": {
+    "name": "auz",
+    "fields": {
+      "MODELVIEW": "S|Ljava/nio/FloatBuffer;|b",
+      "PROJECTION": "S|Ljava/nio/FloatBuffer;|c"
+    }
+  },
+  "RenderManager": {
+    "name": "biu",
+    "fields": {
+      "renderPosX": "N|D|o",
+      "renderPosY": "N|D|p",
+      "renderPosZ": "N|D|q"
     }
   }
 }

@@ -1,12 +1,13 @@
 {
-  "mc_version": "1.8.9",
   "Minecraft": {
     "name": "net/minecraft/client/Minecraft",
     "fields": {
       "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|theMinecraft",
       "rightClickDelayTimer": "N|I|rightClickDelayTimer",
       "currentScreen": "N|Lnet/minecraft/client/gui/GuiScreen;|currentScreen",
-      "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|objectMouseOver"
+      "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|objectMouseOver",
+      "renderManager": "N|Lnet/minecraft/client/renderer/entity/RenderManager;|renderManager",
+      "thePlayer": "N|Lnet/minecraft/client/entity/EntityPlayerSP;|thePlayer"
     },
     "methods": {
       "clickMouse": "N|()V|clickMouse"
@@ -30,5 +31,50 @@
       "BLOCK": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|BLOCK",
       "ENTITY": "S|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|ENTITY"
     }
+  },
+  "ActiveRenderInfo": {
+    "name": "net/minecraft/client/renderer/ActiveRenderInfo",
+    "fields": {
+      "MODELVIEW": "S|Ljava/nio/FloatBuffer;|MODELVIEW",
+      "PROJECTION": "S|Ljava/nio/FloatBuffer;|PROJECTION"
+    }
+  },
+  "RenderManager": {
+    "name": "net/minecraft/client/renderer/entity/RenderManager",
+    "fields": {
+      "renderPosX": "N|D|renderPosX",
+      "renderPosY": "N|D|renderPosY",
+      "renderPosZ": "N|D|renderPosZ",
+      "viewerPosX": "N|D|viewerPosX",
+      "viewerPosY": "N|D|viewerPosY",
+      "viewerPosZ": "N|D|viewerPosZ"
+    }
+  },
+  "Entity": {
+    "name": "net/minecraft/entity/Entity",
+    "fields": {
+      "height": "N|F|height",
+      "posX": "N|D|posX",
+      "posY": "N|D|posY",
+      "posZ": "N|D|posZ",
+      "lastTickPosX": "N|D|lastTickPosX",
+      "lastTickPosY": "N|D|lastTickPosY",
+      "lastTickPosZ": "N|D|lastTickPosZ"
+    },
+    "methods": {
+      "getEyeHeight": "N|()F|getEyeHeight"
+    }
+  },
+  "EntityPlayerSP": {
+    "name": "net/minecraft/client/entity/EntityPlayerSP"
+  },
+  "AbstractClientPlayer": {
+    "name": "net/minecraft/client/entity/AbstractClientPlayer"
+  },
+  "EntityPlayer": {
+    "name": "net/minecraft/entity/player/EntityPlayer"
+  },
+  "EntityLivingBase": {
+    "name": "net/minecraft/entity/EntityLivingBase"
   }
 }

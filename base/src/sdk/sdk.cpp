@@ -4,6 +4,7 @@
 bool Sponge::SDK::Initialize()
 {
   minecraft = std::make_unique<Minecraft>();
+  activeRenderInfo = std::make_unique<ActiveRenderInfo>();
 
   return true;
 }
