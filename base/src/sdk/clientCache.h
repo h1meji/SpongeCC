@@ -31,7 +31,7 @@ namespace Sponge::ClientCache
 
   inline bool Validate()
   {
-    return SDK::minecraft->GetInstance() != nullptr && SDK::minecraft->GetThePlayer() != nullptr;
+    return SDK::minecraft->GetInstance() != nullptr && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
   }
 
   inline void Update()
@@ -42,21 +42,21 @@ namespace Sponge::ClientCache
     isInGui = SDK::minecraft->IsInGui();
     isInInventory = SDK::minecraft->IsInInventory();
 
-    MovingObjectPosition *movingObjectPos = SDK::minecraft->GetMovingObjectPosition();
-    isLookingAtBlock = movingObjectPos ? movingObjectPos->IsTypeOfBlock() : false;
+    MovingObjectPosition movingObjectPos = SDK::minecraft->GetMovingObjectPosition();
+    isLookingAtBlock = movingObjectPos.IsTypeOfBlock();
 
     modelView = SDK::activeRenderInfo->GetModelView();
     projection = SDK::activeRenderInfo->GetProjection();
 
-    renderPosition = SDK::minecraft->GetRenderManager()->GetRenderPos();
-    viewerPosition = SDK::minecraft->GetRenderManager()->GetViewerPos();
+    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos();
+    viewerPosition = SDK::minecraft->GetRenderManager().GetViewerPos();
 
     // Player
-    EntityPlayerSP *thePlayer = SDK::minecraft->GetThePlayer();
-    Vector3 pos = thePlayer->GetPosition();
-    Vector3 lastTickPos = thePlayer->GetLastTickPosition();
-    float eyeHeight = thePlayer->GetEyeHeight();
-    float height = thePlayer->GetHeight();
+    EntityPlayerSP thePlayer = SDK::minecraft->GetThePlayer();
+    Vector3 pos = thePlayer.GetPosition();
+    Vector3 lastTickPos = thePlayer.GetLastTickPosition();
+    float eyeHeight = thePlayer.GetEyeHeight();
+    float height = thePlayer.GetHeight();
     player = EntityCache(pos, lastTickPos, eyeHeight, height);
 
     // Fix values

@@ -10,19 +10,9 @@ public:
   MovingObjectPosition() {}
   MovingObjectPosition(jobject instance) : m_instance(instance)
   {
-    if (instance != nullptr)
-    {
-      m_instance = Sponge::Java::env->NewGlobalRef(instance);
-      Sponge::Java::env->DeleteLocalRef(instance);
-    }
-  };
+  }
   ~MovingObjectPosition()
   {
-    if (m_instance != nullptr)
-    {
-      Sponge::Java::env->DeleteGlobalRef(m_instance);
-      m_instance = nullptr;
-    }
   }
 
   jobject GetInstance() { return m_instance; }
