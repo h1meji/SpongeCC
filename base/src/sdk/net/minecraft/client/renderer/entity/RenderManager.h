@@ -9,12 +9,22 @@ class RenderManager
 {
 public:
   RenderManager() {};
-  RenderManager(jobject instance) : m_instance(instance) {};
+  RenderManager(jobject instance) : m_instance(instance)
+  {
+    if (instance != nullptr)
+    {
+      m_instance = Sponge::Java::env->NewGlobalRef(instance);
+      Sponge::Java::env->DeleteLocalRef(instance);
+    }
+  };
 
   ~RenderManager()
   {
     if (m_instance != nullptr)
-      Sponge::Java::env->DeleteLocalRef(m_instance);
+    {
+      Sponge::Java::env->DeleteGlobalRef(m_instance);
+      m_instance = nullptr;
+    }
   }
 
   jobject GetInstance() { return m_instance; }

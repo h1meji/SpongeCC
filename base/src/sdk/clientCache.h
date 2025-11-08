@@ -39,23 +39,27 @@ namespace Sponge::ClientCache
     if (!Validate())
       return;
 
-    // isInGui = SDK::minecraft->IsInGui();
-    // isInInventory = SDK::minecraft->IsInInventory();
-    // isLookingAtBlock = SDK::minecraft->GetMovingObjectPosition()->IsTypeOfBlock();
+    isInGui = SDK::minecraft->IsInGui();
+    isInInventory = SDK::minecraft->IsInInventory();
 
-    // modelView = SDK::activeRenderInfo->GetModelView();
-    // projection = SDK::activeRenderInfo->GetProjection();
-    // renderPosition = SDK::minecraft->GetRenderManager()->GetRenderPos();
-    // viewerPosition = SDK::minecraft->GetRenderManager()->GetViewerPos();
+    MovingObjectPosition *movingObjectPos = SDK::minecraft->GetMovingObjectPosition();
+    isLookingAtBlock = movingObjectPos ? movingObjectPos->IsTypeOfBlock() : false;
 
-    // // Player
-    // Vector3 pos = SDK::minecraft->GetThePlayer()->GetPosition();
-    // Vector3 lastTickPos = SDK::minecraft->GetThePlayer()->GetLastTickPosition();
-    // float eyeHeight = SDK::minecraft->GetThePlayer()->GetEyeHeight();
-    // float height = SDK::minecraft->GetThePlayer()->GetHeight();
-    // player = EntityCache(pos, lastTickPos, eyeHeight, height);
+    modelView = SDK::activeRenderInfo->GetModelView();
+    projection = SDK::activeRenderInfo->GetProjection();
 
-    // // Fix values
-    // renderPosition += Vector3(0.f, player.eyeHeight, 0.f) * 2.f; // I don't know why this has to go times 2, but it works!
+    renderPosition = SDK::minecraft->GetRenderManager()->GetRenderPos();
+    viewerPosition = SDK::minecraft->GetRenderManager()->GetViewerPos();
+
+    // Player
+    EntityPlayerSP *thePlayer = SDK::minecraft->GetThePlayer();
+    Vector3 pos = thePlayer->GetPosition();
+    Vector3 lastTickPos = thePlayer->GetLastTickPosition();
+    float eyeHeight = thePlayer->GetEyeHeight();
+    float height = thePlayer->GetHeight();
+    player = EntityCache(pos, lastTickPos, eyeHeight, height);
+
+    // Fix values
+    renderPosition += Vector3(0.f, player.eyeHeight, 0.f) * 2.f; // I don't know why this has to go times 2, but it works!
   }
 }

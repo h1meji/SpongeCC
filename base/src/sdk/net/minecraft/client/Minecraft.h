@@ -15,6 +15,19 @@ public:
     CFieldID theMinecraftF = Sponge::Java::mapper->GetFieldID("Minecraft", "theMinecraft");
     m_instance = Sponge::Java::mapper->GetField<jobject>(theMinecraftF, nullptr);
     LOG_INFO("Minecraft instance: %p", m_instance);
+
+    // Instances
+    CFieldID objectMouseOverF = Sponge::Java::mapper->GetFieldID("Minecraft", "objectMouseOver");
+    jobject objectMouseOverObj = Sponge::Java::mapper->GetField<jobject>(objectMouseOverF, m_instance);
+    movingObjectPosition = std::make_unique<MovingObjectPosition>(objectMouseOverObj);
+
+    CFieldID renderManagerF = Sponge::Java::mapper->GetFieldID("Minecraft", "renderManager");
+    jobject renderManagerObj = Sponge::Java::mapper->GetField<jobject>(renderManagerF, m_instance);
+    renderManager = std::make_unique<RenderManager>(renderManagerObj);
+
+    CFieldID thePlayerF = Sponge::Java::mapper->GetFieldID("Minecraft", "thePlayer");
+    jobject thePlayerObj = Sponge::Java::mapper->GetField<jobject>(thePlayerF, m_instance);
+    thePlayer = std::make_unique<EntityPlayerSP>(thePlayerObj);
   }
 
   ~Minecraft()
@@ -54,36 +67,18 @@ public:
     return Sponge::Java::env->IsInstanceOf(Sponge::Java::mapper->GetField<jobject>(currentScreenF, m_instance), guiInventoryClass);
   }
 
-  MovingObjectPosition* GetMovingObjectPosition()
+  MovingObjectPosition *GetMovingObjectPosition()
   {
-    if (movingObjectPosition == nullptr || movingObjectPosition->GetInstance() == nullptr)
-    {
-      CFieldID objectMouseOverF = Sponge::Java::mapper->GetFieldID("Minecraft", "objectMouseOver");
-      jobject obj = Sponge::Java::mapper->GetField<jobject>(objectMouseOverF, m_instance);
-      movingObjectPosition = std::make_unique<MovingObjectPosition>(obj);
-    }
     return movingObjectPosition.get();
   }
 
-  RenderManager* GetRenderManager()
+  RenderManager *GetRenderManager()
   {
-    if (renderManager == nullptr || renderManager->GetInstance() == nullptr)
-    {
-      CFieldID renderManagerF = Sponge::Java::mapper->GetFieldID("Minecraft", "renderManager");
-      jobject obj = Sponge::Java::mapper->GetField<jobject>(renderManagerF, m_instance);
-      renderManager = std::make_unique<RenderManager>(obj);
-    }
     return renderManager.get();
   }
 
-  EntityPlayerSP* GetThePlayer()
+  EntityPlayerSP *GetThePlayer()
   {
-    if (thePlayer == nullptr || thePlayer->GetInstance() == nullptr)
-    {
-      CFieldID thePlayerF = Sponge::Java::mapper->GetFieldID("Minecraft", "thePlayer");
-      jobject obj = Sponge::Java::mapper->GetField<jobject>(thePlayerF, m_instance);
-      thePlayer = std::make_unique<EntityPlayerSP>(obj);
-    }
     return thePlayer.get();
   }
 
