@@ -10,11 +10,29 @@
 //
 void Sponge::Gui::RenderHud()
 {
+  static auto lastTime = std::chrono::high_resolution_clock::now();
+  static uint32_t frames = 0;
+  frames++;
+  auto now = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> elapsed = now - lastTime;
+  if (elapsed.count() >= 1.0)
+  {
+    Sponge::hudFps = frames / elapsed.count();
+    frames = 0;
+    lastTime = now;
+  }
+
   for (const std::unique_ptr<ModuleBase> &module : Sponge::Modules::m_modules)
   {
     module->RenderHud();
   }
 
   ImGui::Text("%s %s", Sponge::ClientName, Sponge::ClientVersion);
+
+  // Debug renders
+  ImGui::Text("Hud FPS: %f", Sponge::hudFps);
+  ImGui::Text("Overlay FPS: %f", Sponge::overlayFps);
+  ImGui::Text("UPS: %f", Sponge::ups);
+
   Notification::Render();
 }

@@ -18,4 +18,9 @@ namespace Sponge
   // Client Settings
   inline const char *ClientVersion = "0.0.1-base";
   inline const char *ClientName = "SpongeCC";
+
+  // Debug vars
+  inline float hudFps = 0.f;
+  inline float overlayFps = 0.f;
+  inline float ups = 0.f;
 }

@@ -44,6 +44,18 @@ void Sponge::MainLoop()
 {
   while (isRunning)
   {
+    static auto lastTime = std::chrono::high_resolution_clock::now();
+    static uint32_t frames = 0;
+    frames++;
+    auto now = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = now - lastTime;
+    if (elapsed.count() >= 1.0)
+    {
+      Sponge::ups = frames / elapsed.count();
+      frames = 0;
+      lastTime = now;
+    }
+
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
 
     if (GetAsyncKeyState(VK_END) & 0x8000)

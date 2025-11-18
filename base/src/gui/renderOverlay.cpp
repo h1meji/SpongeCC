@@ -10,6 +10,18 @@
 //
 void Sponge::Gui::RenderOverlay()
 {
+  static auto lastTime = std::chrono::high_resolution_clock::now();
+  static uint32_t frames = 0;
+  frames++;
+  auto now = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> elapsed = now - lastTime;
+  if (elapsed.count() >= 1.0)
+  {
+    Sponge::overlayFps = frames / elapsed.count();
+    frames = 0;
+    lastTime = now;
+  }
+
   for (const std::unique_ptr<ModuleBase> &module : Sponge::Modules::m_modules)
   {
     module->RenderOverlay();
