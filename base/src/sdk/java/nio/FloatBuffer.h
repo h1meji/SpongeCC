@@ -15,7 +15,25 @@ public:
   FloatBuffer(jobject instance)
       : m_instance(instance)
   {
-    EnsureInitialized();
+    static std::once_flag initFlag;
+    std::call_once(initFlag, []()
+                   {
+      JNIEnv *env = Sponge::Java::env;
+      jclass localClazz = Sponge::Java::GetClass("java/nio/FloatBuffer");
+      s_class = static_cast<jclass>(env->NewGlobalRef(localClazz));
+      env->DeleteLocalRef(localClazz);
+
+      jmethodID getMethodId = env->GetMethodID(s_class, "get", "(I)F");
+      s_getId = CMethodID(getMethodId, false, s_class);
+
+      jmethodID hasArrayMethodId = env->GetMethodID(s_class, "hasArray", "()Z");
+      s_hasArrayId = CMethodID(hasArrayMethodId, false, s_class);
+
+      jmethodID arrayMethodId = env->GetMethodID(s_class, "array", "()[F");
+      s_arrayId = CMethodID(arrayMethodId, false, s_class);
+
+      jmethodID arrayOffsetMethodId = env->GetMethodID(s_class, "arrayOffset", "()I");
+      s_arrayOffsetId = CMethodID(arrayOffsetMethodId, false, s_class); });
   }
 
   jobject GetInstance() { return m_instance; }
@@ -64,29 +82,6 @@ public:
   }
 
 private:
-  static void EnsureInitialized()
-  {
-    static std::once_flag initFlag;
-    std::call_once(initFlag, []()
-                   {
-      JNIEnv *env = Sponge::Java::env;
-      jclass localClazz = Sponge::Java::GetClass("java/nio/FloatBuffer");
-      s_class = static_cast<jclass>(env->NewGlobalRef(localClazz));
-      env->DeleteLocalRef(localClazz);
-
-      jmethodID getMethodId = env->GetMethodID(s_class, "get", "(I)F");
-      s_getId = CMethodID(getMethodId, false, s_class);
-
-      jmethodID hasArrayMethodId = env->GetMethodID(s_class, "hasArray", "()Z");
-      s_hasArrayId = CMethodID(hasArrayMethodId, false, s_class);
-
-      jmethodID arrayMethodId = env->GetMethodID(s_class, "array", "()[F");
-      s_arrayId = CMethodID(arrayMethodId, false, s_class);
-
-      jmethodID arrayOffsetMethodId = env->GetMethodID(s_class, "arrayOffset", "()I");
-      s_arrayOffsetId = CMethodID(arrayOffsetMethodId, false, s_class); });
-  }
-
   jobject m_instance;
 
   inline static jclass s_class = nullptr;
