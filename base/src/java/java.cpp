@@ -233,20 +233,16 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
     DecodedSig theMinecraftDec(theMinecraft);
     DecodedSig launchedVersionDec(launchedVersion);
 
-    LOG_DEBUG("Checking: %s", name.c_str());
+    LOG_INFO("Checking: %s", name.c_str());
 
     jclass minecraftClass = GetClass(Minecraft.c_str());
-    LOG_DEBUG("> Minecraft Class: %p", minecraftClass);
     if (minecraftClass)
     {
       jfieldID theMinecraftField = env->GetStaticFieldID(minecraftClass, theMinecraftDec.name.c_str(), theMinecraftDec.sig.c_str());
       jfieldID launchedVersionField = env->GetFieldID(minecraftClass, launchedVersionDec.name.c_str(), launchedVersionDec.sig.c_str());
-      LOG_DEBUG("> theMinecraft fieldId: %p", theMinecraftField);
-      LOG_DEBUG("> launchedVersion fieldId: %p", launchedVersionField);
       if (theMinecraftField && launchedVersionField)
       {
         jobject theMinecraftObj = env->GetStaticObjectField(minecraftClass, theMinecraftField);
-        LOG_DEBUG("> theMinecraft instance: %p", theMinecraftObj);
         if (theMinecraftObj)
         {
           jstring launchedVersionStrObj = (jstring)env->GetObjectField(theMinecraftObj, launchedVersionField);
@@ -255,9 +251,6 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
             const char *chars = env->GetStringUTFChars(launchedVersionStrObj, nullptr);
             std::string launchedVersionStr(chars);
             env->ReleaseStringUTFChars(launchedVersionStrObj, chars);
-
-            LOG_DEBUG("Forge Version String: %s", launchedVersionStr.c_str());
-
             return launchedVersionStr;
           }
         }
@@ -274,7 +267,6 @@ Sponge::Java::MinecraftVersion Sponge::Java::GetMinecraftVersion()
 
   // Lunar Client
   std::string lunarVersion = CheckVersion(mappings, "lunar");
-  LOG_DEBUG("Lunar Version: %s", lunarVersion.c_str());
   if (lunarVersion == "1.8.9")
     return LUNAR_1_8_9;
 
