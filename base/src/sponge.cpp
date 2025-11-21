@@ -51,7 +51,7 @@ void Sponge::MainLoop()
     std::chrono::duration<double> elapsed = now - lastTime;
     if (elapsed.count() >= 1.0)
     {
-      Sponge::ups = frames / elapsed.count();
+      Sponge::ups = frames / static_cast<float>(elapsed.count());
       frames = 0;
       lastTime = now;
     }

@@ -17,7 +17,7 @@ void Sponge::Gui::RenderHud()
   std::chrono::duration<double> elapsed = now - lastTime;
   if (elapsed.count() >= 1.0)
   {
-    Sponge::hudFps = frames / elapsed.count();
+    Sponge::hudFps = frames / static_cast<float>(elapsed.count());
     frames = 0;
     lastTime = now;
   }

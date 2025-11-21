@@ -17,7 +17,7 @@ void Sponge::Gui::RenderOverlay()
   std::chrono::duration<double> elapsed = now - lastTime;
   if (elapsed.count() >= 1.0)
   {
-    Sponge::overlayFps = frames / elapsed.count();
+    Sponge::overlayFps = frames / static_cast<float>(elapsed.count());
     frames = 0;
     lastTime = now;
   }

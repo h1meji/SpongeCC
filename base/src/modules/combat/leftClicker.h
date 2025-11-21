@@ -32,7 +32,7 @@ public:
     }
     m_fix = false;
 
-    long milli = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    long milli = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
     if (m_lastClickTime == 0)
       m_lastClickTime = milli;
     if ((milli - m_lastClickTime) < (1000 / m_nextCps))

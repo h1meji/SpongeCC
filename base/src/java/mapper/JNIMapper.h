@@ -124,9 +124,10 @@ inline T JNIMapper::GetField(CFieldID fieldId, jobject instance)
   }
   else if constexpr (std::is_same_v<T, long>)
   {
-    return fieldId.isStatic
-               ? env->GetStaticLongField(fieldId.clazz, fieldId.fieldId)
-               : env->GetLongField(instance, fieldId.fieldId);
+    return static_cast<T>(
+        fieldId.isStatic
+            ? env->GetStaticLongField(fieldId.clazz, fieldId.fieldId)
+            : env->GetLongField(instance, fieldId.fieldId));
   }
   else if constexpr (std::is_same_v<T, float>)
   {
@@ -234,63 +235,63 @@ inline T JNIMapper::CallMethod(CMethodID methodId, jobject instance, Args... arg
 
   if constexpr (std::is_same_v<T, jobject>)
   {
-    methodId.isStatic
-        ? env->CallStaticObjectMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallObjectMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticObjectMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallObjectMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, bool>)
   {
-    methodId.isStatic
-        ? env->CallStaticBooleanMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallBooleanMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticBooleanMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallBooleanMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, byte>)
   {
-    methodId.isStatic
-        ? env->CallStaticByteMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallByteMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticByteMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallByteMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, char>)
   {
-    methodId.isStatic
-        ? env->CallStaticCharMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallCharMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticCharMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallCharMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, short>)
   {
-    methodId.isStatic
-        ? env->CallStaticShortMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallShortMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticShortMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallShortMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, int>)
   {
-    methodId.isStatic
-        ? env->CallStaticIntMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallIntMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticIntMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallIntMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, long>)
   {
-    methodId.isStatic
-        ? env->CallStaticLongMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallLongMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticLongMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallLongMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, float>)
   {
-    methodId.isStatic
-        ? env->CallStaticFloatMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallFloatMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticFloatMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallFloatMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, double>)
   {
-    methodId.isStatic
-        ? env->CallStaticDoubleMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallDoubleMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticDoubleMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallDoubleMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, void>)
   {
-    methodId.isStatic
-        ? env->CallStaticVoidMethod(methodId.clazz, methodId.methodId, args...)
-        : env->CallVoidMethod(instance, methodId.methodId, args...);
+    return methodId.isStatic
+               ? env->CallStaticVoidMethod(methodId.clazz, methodId.methodId, args...)
+               : env->CallVoidMethod(instance, methodId.methodId, args...);
   }
   else
   {

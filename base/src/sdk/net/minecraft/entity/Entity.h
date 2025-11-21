@@ -66,7 +66,7 @@ public:
 
   Vector3 GetPosition()
   {
-    return Vector3(GetPosX(), GetPosY(), GetPosZ());
+    return Vector3(static_cast<float>(GetPosX()), static_cast<float>(GetPosY()), static_cast<float>(GetPosZ()));
   }
 
   double GetLastTickPosX()
@@ -98,7 +98,7 @@ public:
 
   Vector3 GetLastTickPosition()
   {
-    return Vector3(GetLastTickPosX(), GetLastTickPosY(), GetLastTickPosZ());
+    return Vector3(static_cast<float>(GetLastTickPosX()), static_cast<float>(GetLastTickPosY()), static_cast<float>(GetLastTickPosZ()));
   }
 
 protected:

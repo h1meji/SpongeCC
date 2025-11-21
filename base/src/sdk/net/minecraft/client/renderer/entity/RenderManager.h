@@ -58,7 +58,7 @@ public:
 
   Vector3 GetRenderPos()
   {
-    return Vector3(GetRenderPosX(), GetRenderPosY(), GetRenderPosZ());
+    return Vector3(static_cast<float>(GetRenderPosX()), static_cast<float>(GetRenderPosY()), static_cast<float>(GetRenderPosZ()));
   }
 
   double GetViewerPosX()
@@ -90,7 +90,7 @@ public:
 
   Vector3 GetViewerPos()
   {
-    return Vector3(GetViewerPosX(), GetViewerPosY(), GetViewerPosZ());
+    return Vector3(static_cast<float>(GetViewerPosX()), static_cast<float>(GetViewerPosY()), static_cast<float>(GetViewerPosZ()));
   }
 
 private:

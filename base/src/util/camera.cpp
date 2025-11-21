@@ -11,7 +11,7 @@ Vector3 CameraUtils::GetCameraPosition(const Matrix4 &modelView)
   return Vector3(inversed.m[3][0], inversed.m[3][1], inversed.m[3][2]);
 }
 
-bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition, const Matrix4 &modelView, const Matrix4 &projection, int screenWidth, int screenHeight)
+bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition, const Matrix4 &modelView, const Matrix4 &projection, float screenWidth, float screenHeight)
 {
   Vector4 clip = Math::Multiply(
       Math::Multiply(
