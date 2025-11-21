@@ -23,10 +23,10 @@ public:
       return false;
 
     CFieldID typeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "typeOfHit");
-    jint type = Sponge::Java::mapper->GetField<jint>(typeF, m_instance);
+    int type = Sponge::Java::mapper->GetField<int>(typeF, m_instance);
 
     CFieldID blockTypeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition$MovingObjectType", "BLOCK");
-    jint blockType = Sponge::Java::mapper->GetField<jint>(blockTypeF);
+    int blockType = Sponge::Java::mapper->GetField<int>(blockTypeF);
 
     return (type == blockType);
   }

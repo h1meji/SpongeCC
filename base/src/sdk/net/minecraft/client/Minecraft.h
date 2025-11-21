@@ -6,6 +6,8 @@
 #include "sdk/net/minecraft/util/MovingObjectPosition.h"
 #include "sdk/net/minecraft/client/renderer/entity/RenderManager.h"
 #include "sdk/net/minecraft/client/entity/EntityPlayerSP.h"
+#include "sdk/net/minecraft/client/multiplayer/WorldClient.h"
+#include "sdk/net/minecraft/util/Timer.h"
 
 class Minecraft
 {
@@ -75,5 +77,19 @@ public:
     CFieldID thePlayerF = Sponge::Java::mapper->GetFieldID("Minecraft", "thePlayer");
     jobject thePlayerObj = Sponge::Java::mapper->GetField<jobject>(thePlayerF, this->GetInstance());
     return EntityPlayerSP(thePlayerObj);
+  }
+
+  WorldClient GetTheWorld()
+  {
+    CFieldID theWorldF = Sponge::Java::mapper->GetFieldID("Minecraft", "theWorld");
+    jobject theWorldObj = Sponge::Java::mapper->GetField<jobject>(theWorldF, this->GetInstance());
+    return WorldClient(theWorldObj);
+  }
+
+  Timer GetTimer()
+  {
+    CFieldID timerF = Sponge::Java::mapper->GetFieldID("Minecraft", "timer");
+    jobject timerObj = Sponge::Java::mapper->GetField<jobject>(timerF, this->GetInstance());
+    return Timer(timerObj);
   }
 };

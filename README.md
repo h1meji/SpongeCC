@@ -15,3 +15,8 @@ The base project is a C++ client that can be used to create other clients. It in
 - [x] Module system.
 - [x] Config system.
 - [x] Notification system.
+
+Modules:
+- [x] (Left) Auto Clicker
+- [x] No Right Click Delay
+- [ ] Player ESP

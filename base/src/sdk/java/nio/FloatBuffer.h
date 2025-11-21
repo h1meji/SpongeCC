@@ -1,7 +1,6 @@
 #pragma once
 
 #include <jni/jni.h>
-#include <chrono>
 #include <cstring>
 #include <mutex>
 
@@ -12,27 +11,25 @@
 class FloatBuffer
 {
 public:
-  FloatBuffer(jobject instance)
-      : m_instance(instance)
+  FloatBuffer(jobject instance) : m_instance(instance)
   {
     static std::once_flag initFlag;
     std::call_once(initFlag, []()
                    {
-      JNIEnv *env = Sponge::Java::env;
       jclass localClazz = Sponge::Java::GetClass("java/nio/FloatBuffer");
-      s_class = static_cast<jclass>(env->NewGlobalRef(localClazz));
-      env->DeleteLocalRef(localClazz);
+      s_class = static_cast<jclass>(Sponge::Java::env->NewGlobalRef(localClazz));
+      Sponge::Java::env->DeleteLocalRef(localClazz);
 
-      jmethodID getMethodId = env->GetMethodID(s_class, "get", "(I)F");
+      jmethodID getMethodId = Sponge::Java::env->GetMethodID(s_class, "get", "(I)F");
       s_getId = CMethodID(getMethodId, false, s_class);
 
-      jmethodID hasArrayMethodId = env->GetMethodID(s_class, "hasArray", "()Z");
+      jmethodID hasArrayMethodId = Sponge::Java::env->GetMethodID(s_class, "hasArray", "()Z");
       s_hasArrayId = CMethodID(hasArrayMethodId, false, s_class);
 
-      jmethodID arrayMethodId = env->GetMethodID(s_class, "array", "()[F");
+      jmethodID arrayMethodId = Sponge::Java::env->GetMethodID(s_class, "array", "()[F");
       s_arrayId = CMethodID(arrayMethodId, false, s_class);
 
-      jmethodID arrayOffsetMethodId = env->GetMethodID(s_class, "arrayOffset", "()I");
+      jmethodID arrayOffsetMethodId = Sponge::Java::env->GetMethodID(s_class, "arrayOffset", "()I");
       s_arrayOffsetId = CMethodID(arrayOffsetMethodId, false, s_class); });
   }
 

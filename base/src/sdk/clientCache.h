@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "sdk/sdk.h"
 #include "util/geometry.h"
 
@@ -12,8 +14,16 @@ struct EntityCache
   float height;
 
   EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height)
-      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height) {}
+      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height)
+  {
+  }
+
   EntityCache() {}
+
+  Vector3 GetRenderPos(Vector3 renderPos, float renderPartialTicks)
+  {
+    return renderPos - this->lastTickPos + (this->lastTickPos - this->pos) * renderPartialTicks;
+  }
 };
 
 namespace Sponge::ClientCache
@@ -22,12 +32,15 @@ namespace Sponge::ClientCache
   inline bool isInInventory = false;
   inline bool isLookingAtBlock = false;
 
+  inline float renderPartialTicks = 1.f;
+
   inline Matrix4 modelView;
   inline Matrix4 projection;
   inline Vector3 renderPosition;
   inline Vector3 viewerPosition;
 
   inline EntityCache player;
+  inline std::vector<EntityCache> players;
 
   inline bool Validate()
   {
@@ -45,10 +58,12 @@ namespace Sponge::ClientCache
     MovingObjectPosition movingObjectPos = SDK::minecraft->GetMovingObjectPosition();
     isLookingAtBlock = movingObjectPos.IsTypeOfBlock();
 
+    renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
+
     modelView = SDK::activeRenderInfo->GetModelView();
     projection = SDK::activeRenderInfo->GetProjection();
 
-    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos();
+    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos() + (Vector3(0.f, player.eyeHeight, 0.f) * 2.f); // I don't know why this has to go times 2, but it works!
     viewerPosition = SDK::minecraft->GetRenderManager().GetViewerPos();
 
     // Player
@@ -59,7 +74,21 @@ namespace Sponge::ClientCache
     float height = thePlayer.GetHeight();
     player = EntityCache(pos, lastTickPos, eyeHeight, height);
 
-    // Fix values
-    renderPosition += Vector3(0.f, player.eyeHeight, 0.f) * 2.f; // I don't know why this has to go times 2, but it works!
+    // Player List
+    std::vector<EntityCache> tempPlayers;
+    for (EntityPlayer plyr : SDK::minecraft->GetTheWorld().GetPlayerEntities())
+    {
+      Vector3 pos = plyr.GetPosition();
+      Vector3 lastTickPos = plyr.GetLastTickPosition();
+      float eyeHeight = plyr.GetEyeHeight();
+      float height = plyr.GetHeight();
+
+      // Check for local player
+      if (pos == player.pos)
+        continue;
+
+      tempPlayers.push_back(EntityCache(pos, lastTickPos, eyeHeight, height));
+    }
+    players = tempPlayers;
   }
 }

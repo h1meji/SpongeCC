@@ -7,7 +7,9 @@
       "currentScreen": "N|Lnet/minecraft/client/gui/GuiScreen;|currentScreen",
       "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|objectMouseOver",
       "renderManager": "N|Lnet/minecraft/client/renderer/entity/RenderManager;|renderManager",
-      "thePlayer": "N|Lnet/minecraft/client/entity/EntityPlayerSP;|thePlayer"
+      "thePlayer": "N|Lnet/minecraft/client/entity/EntityPlayerSP;|thePlayer",
+      "theWorld": "N|Lnet/minecraft/client/multiplayer/WorldClient;|theWorld",
+      "timer": "N|Lnet/minecraft/util/Timer;|timer"
     },
     "methods": {
       "clickMouse": "N|()V|clickMouse"
@@ -76,5 +78,20 @@
   },
   "EntityLivingBase": {
     "name": "net/minecraft/entity/EntityLivingBase"
+  },
+  "WorldClient": {
+    "name": "net/minecraft/client/multiplayer/WorldClient"
+  },
+  "World": {
+    "name": "net/minecraft/world/World",
+    "fields": {
+      "playerEntities": "N|Ljava/util/List;|playerEntities"
+    }
+  },
+  "Timer": {
+    "name": "net/minecraft/util/Timer",
+    "fields": {
+      "renderPartialTicks": "N|F|renderPartialTicks"
+    }
   }
 }
