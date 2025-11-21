@@ -38,8 +38,14 @@ bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition
   return true;
 }
 
-bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition)
+bool CameraUtils::WorldToScreenS(const Vector3 &position, Vector2 &screenPosition)
 {
   ImVec2 screenSize = ImGui::GetIO().DisplaySize;
   return WorldToScreen(Sponge::ClientCache::renderPosition - position, screenPosition, Sponge::ClientCache::modelView, Sponge::ClientCache::projection, screenSize.x, screenSize.y);
+}
+
+bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition)
+{
+  ImVec2 screenSize = ImGui::GetIO().DisplaySize;
+  return WorldToScreen(position, screenPosition, Sponge::ClientCache::modelView, Sponge::ClientCache::projection, screenSize.x, screenSize.y);
 }

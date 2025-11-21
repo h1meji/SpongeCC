@@ -27,9 +27,12 @@ void Sponge::Gui::RenderOverlay()
     module->RenderOverlay();
   }
 
-  Vector2 screenPos;
-  if (CameraUtils::WorldToScreen(Vector3(0.f, 64.f, 0.f), screenPos))
+  for (auto plyr : ClientCache::players)
   {
-    ImGui::GetWindowDrawList()->AddCircleFilled(screenPos.ToImVec2(), 10.f, IM_COL32(255, 255, 255, 255));
+    Vector2 screenPos;
+    if (CameraUtils::WorldToScreen(plyr.GetRenderPos(ClientCache::renderPosition, ClientCache::renderPartialTicks), screenPos))
+    {
+      ImGui::GetWindowDrawList()->AddCircleFilled(screenPos.ToImVec2(), 10.f, IM_COL32(255, 255, 255, 255), 3);
+    }
   }
 }
