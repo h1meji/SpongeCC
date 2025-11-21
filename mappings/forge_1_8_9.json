@@ -6,7 +6,8 @@
       "rightClickDelayTimer": "N|I|field_71467_ac",
       "currentScreen": "N|Lnet/minecraft/client/gui/GuiScreen;|field_71462_r",
       "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|field_71476_x",
-      "renderManager": "N|Lnet/minecraft/client/renderer/entity/RenderManager;|field_175616_W"
+      "renderManager": "N|Lnet/minecraft/client/renderer/entity/RenderManager;|field_175616_W",
+      "thePlayer": "N|Lnet/minecraft/client/entity/EntityPlayerSP;|field_71439_g"
     },
     "methods": {
       "clickMouse": "N|()V|func_147116_af"
@@ -43,7 +44,37 @@
     "fields": {
       "renderPosX": "N|D|field_78725_b",
       "renderPosY": "N|D|field_78726_c",
-      "renderPosZ": "N|D|field_78723_d"
+      "renderPosZ": "N|D|field_78723_d",
+      "viewerPosX": "N|D|field_78730_l",
+      "viewerPosY": "N|D|field_78731_m",
+      "viewerPosZ": "N|D|field_78728_n"
     }
+  },
+  "Entity": {
+    "name": "net/minecraft/entity/Entity",
+    "fields": {
+      "height": "N|F|field_70131_O",
+      "posX": "N|D|field_70165_t",
+      "posY": "N|D|field_70163_u",
+      "posZ": "N|D|field_70161_v",
+      "lastTickPosX": "N|D|field_70142_S",
+      "lastTickPosY": "N|D|field_70137_T",
+      "lastTickPosZ": "N|D|field_70159_w"
+    },
+    "methods": {
+      "getEyeHeight": "N|()F|func_70047_e"
+    }
+  },
+  "EntityPlayerSP": {
+    "name": "net/minecraft/client/entity/EntityPlayerSP"
+  },
+  "AbstractClientPlayer": {
+    "name": "net/minecraft/client/entity/AbstractClientPlayer"
+  },
+  "EntityPlayer": {
+    "name": "net/minecraft/entity/player/EntityPlayer"
+  },
+  "EntityLivingBase": {
+    "name": "net/minecraft/entity/EntityLivingBase"
   }
 }

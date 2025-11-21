@@ -6,7 +6,8 @@
       "rightClickDelayTimer": "N|I|ap",
       "currentScreen": "N|Laxu;|m",
       "objectMouseOver": "N|Lauh;|s",
-      "renderManager": "N|Lbiu;|aa"
+      "renderManager": "N|Lbiu;|aa",
+      "thePlayer": "N|Lbew;|h"
     },
     "methods": {
       "clickMouse": "N|()V|aw"
@@ -43,7 +44,37 @@
     "fields": {
       "renderPosX": "N|D|o",
       "renderPosY": "N|D|p",
-      "renderPosZ": "N|D|q"
+      "renderPosZ": "N|D|q",
+      "viewerPosX": "N|D|h",
+      "viewerPosY": "N|D|i",
+      "viewerPosZ": "N|D|j"
     }
+  },
+  "Entity": {
+    "name": "pk",
+    "fields": {
+      "height": "N|F|K",
+      "posX": "N|D|s",
+      "posY": "N|D|t",
+      "posZ": "N|D|u",
+      "lastTickPosX": "N|D|P",
+      "lastTickPosY": "N|D|Q",
+      "lastTickPosZ": "N|D|R"
+    },
+    "methods": {
+      "getEyeHeight": "N|()F|aS"
+    }
+  },
+  "EntityPlayerSP": {
+    "name": "bew"
+  },
+  "AbstractClientPlayer": {
+    "name": "bet"
+  },
+  "EntityPlayer": {
+    "name": "wn"
+  },
+  "EntityLivingBase": {
+    "name": "pr"
   }
 }
