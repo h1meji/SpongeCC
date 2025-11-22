@@ -4,6 +4,7 @@
 
 #include "java/java.h"
 #include "util/geometry.h"
+#include "sdk/java/lang/String.h"
 
 class Entity
 {
@@ -99,6 +100,15 @@ public:
   Vector3 GetLastTickPosition()
   {
     return Vector3(static_cast<float>(GetLastTickPosX()), static_cast<float>(GetLastTickPosY()), static_cast<float>(GetLastTickPosZ()));
+  }
+
+  std::string GetName()
+  {
+    if (m_instance == nullptr)
+      return "";
+
+    CMethodID getNameM = Sponge::Java::mapper->GetMethodID("Entity", "getName");
+    return String::String(Sponge::Java::mapper->CallMethod<jobject>(getNameM, this->GetInstance())).ToString();
   }
 
 protected:

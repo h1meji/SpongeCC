@@ -1,6 +1,8 @@
 #include "gui.h"
 #include "pch.h"
 
+#include <format>
+
 #include "modules/modules.h"
 #include "util/camera.h"
 #include "sdk/clientCache.h"
@@ -32,7 +34,9 @@ void Sponge::Gui::RenderOverlay()
     Vector2 screenPos;
     if (CameraUtils::WorldToScreen(plyr.GetRenderPos(ClientCache::renderPosition, ClientCache::renderPartialTicks), screenPos))
     {
-      ImGui::GetWindowDrawList()->AddCircleFilled(screenPos.ToImVec2(), 10.f, IM_COL32(255, 255, 255, 255), 3);
+      std::string text = std::format("{} | {:.2f}/{:.2f}", plyr.name, plyr.health, plyr.maxHealth);
+
+      ImGui::GetWindowDrawList()->AddText(screenPos.ToImVec2(), IM_COL32(255, 255, 255, 255), text.c_str());
     }
   }
 }

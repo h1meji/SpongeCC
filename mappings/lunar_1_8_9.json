@@ -64,7 +64,8 @@
       "lastTickPosZ": "N|D|lastTickPosZ"
     },
     "methods": {
-      "getEyeHeight": "N|()F|getEyeHeight"
+      "getEyeHeight": "N|()F|getEyeHeight",
+      "getName": "N|()Ljava/lang/String;|getName"
     }
   },
   "EntityPlayerSP": {
@@ -77,7 +78,11 @@
     "name": "net/minecraft/entity/player/EntityPlayer"
   },
   "EntityLivingBase": {
-    "name": "net/minecraft/entity/EntityLivingBase"
+    "name": "net/minecraft/entity/EntityLivingBase",
+    "methods": {
+      "getHealth": "N|()F|getHealth",
+      "getMaxHealth": "N|()F|getMaxHealth"
+    }
   },
   "WorldClient": {
     "name": "net/minecraft/client/multiplayer/WorldClient"

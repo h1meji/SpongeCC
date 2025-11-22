@@ -10,12 +10,25 @@ struct EntityCache
   Vector3 pos;
   Vector3 lastTickPos;
   float eyeHeight;
-
   float height;
+  std::string name;
+  float health;
+  float maxHealth;
 
-  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height)
-      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height)
+  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, std::string name, float health, float maxHealth)
+      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), name(name), health(health), maxHealth(maxHealth)
   {
+  }
+
+  EntityCache(EntityPlayer plyr)
+  {
+    this->pos = plyr.GetPosition();
+    this->lastTickPos = plyr.GetLastTickPosition();
+    this->eyeHeight = plyr.GetEyeHeight();
+    this->height = plyr.GetHeight();
+    this->name = plyr.GetName();
+    this->health = plyr.GetHealth();
+    this->maxHealth = plyr.GetMaxHealth();
   }
 
   EntityCache() {}
@@ -68,26 +81,19 @@ namespace Sponge::ClientCache
 
     // Player
     EntityPlayerSP thePlayer = SDK::minecraft->GetThePlayer();
-    Vector3 pos = thePlayer.GetPosition();
-    Vector3 lastTickPos = thePlayer.GetLastTickPosition();
-    float eyeHeight = thePlayer.GetEyeHeight();
-    float height = thePlayer.GetHeight();
-    player = EntityCache(pos, lastTickPos, eyeHeight, height);
+    player = EntityCache(thePlayer);
 
     // Player List
     std::vector<EntityCache> tempPlayers;
     for (EntityPlayer plyr : SDK::minecraft->GetTheWorld().GetPlayerEntities())
     {
       Vector3 pos = plyr.GetPosition();
-      Vector3 lastTickPos = plyr.GetLastTickPosition();
-      float eyeHeight = plyr.GetEyeHeight();
-      float height = plyr.GetHeight();
 
       // Check for local player
       if (pos == player.pos)
         continue;
 
-      tempPlayers.push_back(EntityCache(pos, lastTickPos, eyeHeight, height));
+      tempPlayers.push_back(EntityCache(plyr));
     }
     players = tempPlayers;
   }
