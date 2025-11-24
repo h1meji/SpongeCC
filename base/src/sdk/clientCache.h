@@ -87,10 +87,10 @@ namespace Sponge::ClientCache
     std::vector<EntityCache> tempPlayers;
     for (EntityPlayer plyr : SDK::minecraft->GetTheWorld().GetPlayerEntities())
     {
-      Vector3 pos = plyr.GetPosition();
+      std::string name = plyr.GetName();
 
       // Check for local player
-      if (pos == player.pos)
+      if (name == player.name)
         continue;
 
       tempPlayers.push_back(EntityCache(plyr));
