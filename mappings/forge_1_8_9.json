@@ -7,7 +7,9 @@
       "currentScreen": "N|Lnet/minecraft/client/gui/GuiScreen;|field_71462_r",
       "objectMouseOver": "N|Lnet/minecraft/util/MovingObjectPosition;|field_71476_x",
       "renderManager": "N|Lnet/minecraft/client/renderer/entity/RenderManager;|field_175616_W",
-      "thePlayer": "N|Lnet/minecraft/client/entity/EntityPlayerSP;|field_71439_g"
+      "thePlayer": "N|Lnet/minecraft/client/entity/EntityPlayerSP;|field_71439_g",
+      "theWorld": "N|Lnet/minecraft/client/multiplayer/WorldClient;|field_71441_e",
+      "timer": "N|Lnet/minecraft/util/Timer;|field_71428_T"
     },
     "methods": {
       "clickMouse": "N|()V|func_147116_af"
@@ -59,10 +61,11 @@
       "posZ": "N|D|field_70161_v",
       "lastTickPosX": "N|D|field_70142_S",
       "lastTickPosY": "N|D|field_70137_T",
-      "lastTickPosZ": "N|D|field_70159_w"
+      "lastTickPosZ": "N|D|field_70136_U"
     },
     "methods": {
-      "getEyeHeight": "N|()F|func_70047_e"
+      "getEyeHeight": "N|()F|func_70047_e",
+      "getName": "N|()Ljava/lang/String;|func_70005_c_"
     }
   },
   "EntityPlayerSP": {
@@ -75,6 +78,25 @@
     "name": "net/minecraft/entity/player/EntityPlayer"
   },
   "EntityLivingBase": {
-    "name": "net/minecraft/entity/EntityLivingBase"
+    "name": "net/minecraft/entity/EntityLivingBase",
+    "methods": {
+      "getHealth": "N|()F|func_110143_aJ",
+      "getMaxHealth": "N|()F|func_110138_aP"
+    }
+  },
+  "WorldClient": {
+    "name": "net/minecraft/client/multiplayer/WorldClient"
+  },
+  "World": {
+    "name": "net/minecraft/world/World",
+    "fields": {
+      "playerEntities": "N|Ljava/util/List;|field_73010_i"
+    }
+  },
+  "Timer": {
+    "name": "net/minecraft/util/Timer",
+    "fields": {
+      "renderPartialTicks": "N|F|field_74281_c"
+    }
   }
 }

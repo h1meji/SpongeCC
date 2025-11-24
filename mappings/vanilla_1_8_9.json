@@ -7,7 +7,9 @@
       "currentScreen": "N|Laxu;|m",
       "objectMouseOver": "N|Lauh;|s",
       "renderManager": "N|Lbiu;|aa",
-      "thePlayer": "N|Lbew;|h"
+      "thePlayer": "N|Lbew;|h",
+      "theWorld": "N|Lbdb;|f",
+      "timer": "N|Lavl;|Y"
     },
     "methods": {
       "clickMouse": "N|()V|aw"
@@ -62,7 +64,8 @@
       "lastTickPosZ": "N|D|R"
     },
     "methods": {
-      "getEyeHeight": "N|()F|aS"
+      "getEyeHeight": "N|()F|aS",
+      "getName": "N|()Ljava/lang/String;|e_"
     }
   },
   "EntityPlayerSP": {
@@ -75,6 +78,25 @@
     "name": "wn"
   },
   "EntityLivingBase": {
-    "name": "pr"
+    "name": "pr",
+    "methods": {
+      "getHealth": "N|()F|bn",
+      "getMaxHealth": "N|()F|bu"
+    }
+  },
+  "WorldClient": {
+    "name": "bdb"
+  },
+  "World": {
+    "name": "adm",
+    "fields": {
+      "playerEntities": "N|Ljava/util/List;|j"
+    }
+  },
+  "Timer": {
+    "name": "avl",
+    "fields": {
+      "renderPartialTicks": "N|F|c"
+    }
   }
 }

@@ -43,7 +43,7 @@ struct CMethodID
 class JNIMapper
 {
 public:
-  JNIMapper(const uint8_t *data, JNIEnv *env, jvmtiEnv *tiEnv);
+  JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv);
   void Shutdown();
 
 public:

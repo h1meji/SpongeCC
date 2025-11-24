@@ -2,9 +2,9 @@
 
 #include "util/logger.h"
 #include "util/strings.h"
-#include"java/java.h"
+#include "java/java.h"
 
-JNIMapper::JNIMapper(const uint8_t *data, JNIEnv *env, jvmtiEnv *tiEnv) : env(env), tiEnv(tiEnv)
+JNIMapper::JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv) : env(env), tiEnv(tiEnv)
 {
   if (!env)
   {
@@ -13,45 +13,53 @@ JNIMapper::JNIMapper(const uint8_t *data, JNIEnv *env, jvmtiEnv *tiEnv) : env(en
   }
 
   // Turn "data" into nlohmann::json.
-  mappings = nlohmann::json::parse(data);
-  LOG_INFO("Loaded %d mappings from JSON data", mappings.size() - 1);
-
-  // Get all mapped classes.
-  for (auto &[key, value] : mappings.items())
+  try
   {
-    jclass clazz = GetClass(key);
-    if (clazz)
-    {
-      classes[key] = clazz;
-      LOG_DEBUG("Added '%s' to the class map. (%p)", key.c_str(), clazz);
-    }
+    std::string jsonStr(reinterpret_cast<const char *>(data), length);
+    mappings = nlohmann::json::parse(jsonStr);
+    LOG_INFO("Loaded %d mappings from JSON data", mappings.size() - 1);
 
-    // Get all mapped fields and methods.
-    if (mappings[key].contains("fields"))
+    // Get all mapped classes.
+    for (auto &[key, value] : mappings.items())
     {
-      for (auto &[fKey, fValue] : mappings[key]["fields"].items())
+      jclass clazz = GetClass(key);
+      if (clazz)
       {
-        CFieldID fieldId = GetFieldID(key, fKey);
-        if (fieldId.fieldId)
+        classes[key] = clazz;
+        LOG_DEBUG("Added '%s' to the class map. (%p)", key.c_str(), clazz);
+      }
+
+      // Get all mapped fields and methods.
+      if (mappings[key].contains("fields"))
+      {
+        for (auto &[fKey, fValue] : mappings[key]["fields"].items())
         {
-          fields[key + ":" + fKey] = fieldId;
-          LOG_DEBUG("Added '%s' to the fields map. (%p)", fKey.c_str(), fieldId.fieldId);
+          CFieldID fieldId = GetFieldID(key, fKey);
+          if (fieldId.fieldId)
+          {
+            fields[key + ":" + fKey] = fieldId;
+            LOG_DEBUG("Added '%s' to the fields map. (%p)", fKey.c_str(), fieldId.fieldId);
+          }
+        }
+      }
+
+      if (mappings[key].contains("methods"))
+      {
+        for (auto &[mKey, mValue] : mappings[key]["methods"].items())
+        {
+          CMethodID methodId = GetMethodID(key, mKey);
+          if (methodId.methodId)
+          {
+            methods[key + ":" + mKey] = methodId;
+            LOG_DEBUG("Added '%s' to the methods map. (%p)", mKey.c_str(), methodId.methodId);
+          }
         }
       }
     }
-
-    if (mappings[key].contains("methods"))
-    {
-      for (auto &[mKey, mValue] : mappings[key]["methods"].items())
-      {
-        CMethodID methodId = GetMethodID(key, mKey);
-        if (methodId.methodId)
-        {
-          methods[key + ":" + mKey] = methodId;
-          LOG_DEBUG("Added '%s' to the methods map. (%p)", mKey.c_str(), methodId.methodId);
-        }
-      }
-    }
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << e.what() << '\n';
   }
 }
 

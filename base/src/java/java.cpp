@@ -115,15 +115,18 @@ bool Sponge::Java::Initialize()
   switch (minecraftVersion)
   {
   case LUNAR_1_8_9:
-    mapper = std::make_unique<JNIMapper>(lunar_1_8_9, env, tiEnv);
+    LOG_INFO("Initializing JNIMapper with Lunar Client 1.8.9 mapping");
+    mapper = std::make_unique<JNIMapper>(lunar_1_8_9, sizeof(lunar_1_8_9), env, tiEnv);
     LOG_INFO("JNIMapper initialized with Lunar Client 1.8.9 mapping");
     break;
   case VANILLA_1_8_9:
-    mapper = std::make_unique<JNIMapper>(vanilla_1_8_9, env, tiEnv);
+    LOG_INFO("Initializing JNIMapper with Vanilla 1.8.9 mapping");
+    mapper = std::make_unique<JNIMapper>(vanilla_1_8_9, sizeof(vanilla_1_8_9), env, tiEnv);
     LOG_INFO("JNIMapper initialized with Vanilla 1.8.9 mapping");
     break;
   case FORGE_1_8_9:
-    mapper = std::make_unique<JNIMapper>(forge_1_8_9, env, tiEnv);
+    LOG_INFO("Initializing JNIMapper with Forge 1.8.9 mapping");
+    mapper = std::make_unique<JNIMapper>(forge_1_8_9, sizeof(forge_1_8_9), env, tiEnv);
     LOG_INFO("JNIMapper initialized with Forge 1.8.9 mapping");
     break;
   default:
@@ -263,7 +266,8 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
 
 Sponge::Java::MinecraftVersion Sponge::Java::GetMinecraftVersion()
 {
-  nlohmann::json mappings = nlohmann::json::parse(versions);
+  std::string versionsStr(reinterpret_cast<const char *>(versions), sizeof(versions));
+  nlohmann::json mappings = nlohmann::json::parse(versionsStr);
 
   // Lunar Client
   std::string lunarVersion = CheckVersion(mappings, "lunar");
