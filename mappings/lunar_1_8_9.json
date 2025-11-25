@@ -56,6 +56,7 @@
     "name": "net/minecraft/entity/Entity",
     "fields": {
       "height": "N|F|height",
+      "width": "N|F|width",
       "posX": "N|D|posX",
       "posY": "N|D|posY",
       "posZ": "N|D|posZ",

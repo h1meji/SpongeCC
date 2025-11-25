@@ -38,6 +38,15 @@ public:
     return Sponge::Java::mapper->GetField<float>(heightF, m_instance);
   }
 
+  float GetWidth()
+  {
+    if (m_instance == nullptr)
+      return 0.f;
+
+    CFieldID widthF = Sponge::Java::mapper->GetFieldID("Entity", "width");
+    return Sponge::Java::mapper->GetField<float>(widthF, m_instance);
+  }
+
   double GetPosX()
   {
     if (m_instance == nullptr)

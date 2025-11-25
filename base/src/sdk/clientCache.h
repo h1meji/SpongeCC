@@ -10,13 +10,14 @@ struct EntityCache
   Vector3 pos;
   Vector3 lastTickPos;
   float eyeHeight;
+  float width;
   float height;
   std::string name;
   float health;
   float maxHealth;
 
-  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, std::string name, float health, float maxHealth)
-      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), name(name), health(health), maxHealth(maxHealth)
+  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, float width, std::string name, float health, float maxHealth)
+      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), width(width), name(name), health(health), maxHealth(maxHealth)
   {
   }
 
@@ -26,6 +27,7 @@ struct EntityCache
     this->lastTickPos = plyr.GetLastTickPosition();
     this->eyeHeight = plyr.GetEyeHeight();
     this->height = plyr.GetHeight();
+    this->width = plyr.GetWidth();
     this->name = plyr.GetName();
     this->health = plyr.GetHealth();
     this->maxHealth = plyr.GetMaxHealth();
