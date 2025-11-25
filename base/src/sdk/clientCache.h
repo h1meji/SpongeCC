@@ -41,6 +41,8 @@ struct EntityCache
 
 namespace Sponge::ClientCache
 {
+  inline bool isValid = false;
+
   inline bool isInGui = false;
   inline bool isInInventory = false;
   inline bool isLookingAtBlock = false;
@@ -57,7 +59,8 @@ namespace Sponge::ClientCache
 
   inline bool Validate()
   {
-    return SDK::minecraft->GetInstance() != nullptr && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
+    isValid = SDK::minecraft->GetInstance() != nullptr && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
+    return isValid;
   }
 
   inline void Update()
