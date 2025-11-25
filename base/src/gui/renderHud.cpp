@@ -22,10 +22,7 @@ void Sponge::Gui::RenderHud()
     lastTime = now;
   }
 
-  for (const std::unique_ptr<ModuleBase> &module : Sponge::Modules::m_modules)
-  {
-    module->RenderHud();
-  }
+  Sponge::Modules::RenderHud();
 
   ImGui::Text("%s %s", Sponge::ClientName, Sponge::ClientVersion);
 

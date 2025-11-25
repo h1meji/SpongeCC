@@ -24,19 +24,5 @@ void Sponge::Gui::RenderOverlay()
     lastTime = now;
   }
 
-  for (const std::unique_ptr<ModuleBase> &module : Sponge::Modules::m_modules)
-  {
-    module->RenderOverlay();
-  }
-
-  for (auto plyr : ClientCache::players)
-  {
-    Vector2 screenPos;
-    if (CameraUtils::WorldToScreen(plyr.GetRenderPos(ClientCache::renderPosition, ClientCache::renderPartialTicks), screenPos))
-    {
-      std::string text = std::format("{} | {:.2f}/{:.2f}", plyr.name, plyr.health, plyr.maxHealth);
-
-      ImGui::GetWindowDrawList()->AddText(screenPos.ToImVec2(), IM_COL32(255, 255, 255, 255), text.c_str());
-    }
-  }
+  Sponge::Modules::RenderOverlay();
 }
