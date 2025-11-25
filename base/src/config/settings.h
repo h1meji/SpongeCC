@@ -23,5 +23,16 @@ namespace Sponge
       inline bool Enabled = false;
       inline int Key = 0x0;
     }
+
+    //
+    // Player ESP
+    //
+    namespace PlayerESP
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+      inline bool ShowName = true;
+      inline bool ShowHealth = true;
+    }
   }
 }
