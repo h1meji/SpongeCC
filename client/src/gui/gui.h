@@ -1,0 +1,32 @@
+#pragma once
+
+#include <windows.h>
+
+#include <imgui/imgui.h>
+
+namespace Sponge::Gui
+{
+  inline bool initialized = false;
+  inline bool menuOpen = false;
+
+  inline int menuKey = VK_INSERT; // Default key to open the menu
+
+  bool Initialize();
+  void Shutdown();
+
+  void RenderMenu();
+  void RenderHud();
+  void RenderOverlay();
+
+  bool InstallHooks();
+  void UninstallHooks();
+
+  void SetupImGuiStyle();
+
+  inline HWND windowHandle = nullptr;
+  inline HDC deviceContext = nullptr;
+
+  inline HGLRC originalGLContext = nullptr;
+  inline HGLRC menuGLContext = nullptr;
+  inline ImGuiContext* imGuiContext = nullptr;
+}

@@ -1,0 +1,95 @@
+#pragma once
+
+#include <jni/jni.h>
+
+#include "java/java.h"
+#include "sdk/net/minecraft/util/MovingObjectPosition.h"
+#include "sdk/net/minecraft/client/renderer/entity/RenderManager.h"
+#include "sdk/net/minecraft/client/entity/EntityPlayerSP.h"
+#include "sdk/net/minecraft/client/multiplayer/WorldClient.h"
+#include "sdk/net/minecraft/util/Timer.h"
+
+class Minecraft
+{
+public:
+  Minecraft()
+  {
+    LOG_INFO("Minecraft instance: %p", this->GetInstance());
+  }
+
+  ~Minecraft()
+  {
+  }
+
+  jobject GetInstance()
+  {
+    CFieldID theMinecraftF = Sponge::Java::mapper->GetFieldID("Minecraft", "theMinecraft");
+    return Sponge::Java::mapper->GetField<jobject>(theMinecraftF, nullptr);
+  }
+
+  void ClickMouse()
+  {
+    CMethodID clickMouseM = Sponge::Java::mapper->GetMethodID("Minecraft", "clickMouse");
+    Sponge::Java::mapper->CallMethod<void>(clickMouseM, this->GetInstance());
+  }
+
+  void SetRightClickDelayTimer(int val)
+  {
+    CFieldID rightClickDelayTimerF = Sponge::Java::mapper->GetFieldID("Minecraft", "rightClickDelayTimer");
+    Sponge::Java::mapper->SetField<int>(rightClickDelayTimerF, val, this->GetInstance());
+  }
+
+  int GetRightClickDelayTimer()
+  {
+    CFieldID rightClickDelayTimerF = Sponge::Java::mapper->GetFieldID("Minecraft", "rightClickDelayTimer");
+    return Sponge::Java::mapper->GetField<int>(rightClickDelayTimerF, this->GetInstance());
+  }
+
+  bool IsInGui()
+  {
+    CFieldID currentScreenF = Sponge::Java::mapper->GetFieldID("Minecraft", "currentScreen");
+    return Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance()) != nullptr;
+  }
+
+  bool IsInInventory()
+  {
+    jclass guiInventoryClass = Sponge::Java::mapper->GetClass("GuiInventory");
+    CFieldID currentScreenF = Sponge::Java::mapper->GetFieldID("Minecraft", "currentScreen");
+    return Sponge::Java::env->IsInstanceOf(Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance()), guiInventoryClass);
+  }
+
+  MovingObjectPosition GetMovingObjectPosition()
+  {
+    CFieldID objectMouseOverF = Sponge::Java::mapper->GetFieldID("Minecraft", "objectMouseOver");
+    jobject objectMouseOverObj = Sponge::Java::mapper->GetField<jobject>(objectMouseOverF, this->GetInstance());
+    return MovingObjectPosition(objectMouseOverObj);
+  }
+
+  RenderManager GetRenderManager()
+  {
+    CFieldID renderManagerF = Sponge::Java::mapper->GetFieldID("Minecraft", "renderManager");
+    jobject renderManagerObj = Sponge::Java::mapper->GetField<jobject>(renderManagerF, this->GetInstance());
+    return RenderManager(renderManagerObj);
+  }
+
+  EntityPlayerSP GetThePlayer()
+  {
+    CFieldID thePlayerF = Sponge::Java::mapper->GetFieldID("Minecraft", "thePlayer");
+    jobject thePlayerObj = Sponge::Java::mapper->GetField<jobject>(thePlayerF, this->GetInstance());
+    return EntityPlayerSP(thePlayerObj);
+  }
+
+  WorldClient GetTheWorld()
+  {
+    CFieldID theWorldF = Sponge::Java::mapper->GetFieldID("Minecraft", "theWorld");
+    jobject theWorldObj = Sponge::Java::mapper->GetField<jobject>(theWorldF, this->GetInstance());
+    return WorldClient(theWorldObj);
+  }
+
+  Timer GetTimer()
+  {
+    CFieldID timerF = Sponge::Java::mapper->GetFieldID("Minecraft", "timer");
+    jobject timerObj = Sponge::Java::mapper->GetField<jobject>(timerF, this->GetInstance());
+    return Timer(timerObj);
+  }
+};

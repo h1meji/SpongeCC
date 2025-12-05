@@ -1,0 +1,189 @@
+#include "config.h"
+#include "pch.h"
+
+#include <shlobj.h>
+#include <fstream>
+
+#include "util/logger.h"
+#include "settings.h"
+
+std::string Sponge::Config::GetDocumentsPath()
+{
+  char path[MAX_PATH];
+
+  if (SHGetFolderPathA(NULL, CSIDL_PERSONAL, NULL, 0, path) == S_OK)
+    return std::string(path);
+
+  LOG_ERROR("Failed to get Documents folder");
+
+  return "";
+}
+
+std::string Sponge::Config::GetClientParentPath()
+{
+  std::string documentsPath = GetDocumentsPath();
+  if (documentsPath == "")
+    return "";
+
+  std::string path = (std::filesystem::path(documentsPath) / std::filesystem::path(PARENT_FOLDER_NAME)).string();
+
+  if (!std::filesystem::exists(path))
+    std::filesystem::create_directories(path);
+
+  return path;
+}
+
+std::string Sponge::Config::GetConfigPath()
+{
+  std::string clientParentPath = GetClientParentPath();
+  if (clientParentPath == "")
+    return "";
+
+  std::string path = (std::filesystem::path(clientParentPath) / std::filesystem::path("config")).string();
+
+  if (!std::filesystem::exists(path))
+    std::filesystem::create_directories(path);
+
+  return path;
+}
+
+std::string Sponge::Config::GetLogPath()
+{
+  std::string clientParentPath = GetClientParentPath();
+  if (clientParentPath == "")
+    return "";
+
+  std::string path = (std::filesystem::path(clientParentPath) / std::filesystem::path("logs")).string();
+
+  if (!std::filesystem::exists(path))
+    std::filesystem::create_directories(path);
+
+  return path;
+}
+
+std::vector<std::string> Sponge::Config::GetConfigList()
+{
+  std::vector<std::string> configs;
+  std::string path = GetConfigPath();
+
+  if (path == "")
+    return configs;
+
+  for (const std::filesystem::path &file : std::filesystem::directory_iterator(path))
+  {
+    if (file.extension() == FILE_SUFFIX)
+      configs.push_back(file.filename().replace_extension("").string());
+  }
+
+  return configs;
+}
+
+bool Sponge::Config::LoadConfig(int index)
+{
+  std::vector<std::string> configs = GetConfigList();
+  if (index > configs.size() - 1)
+  {
+    LOG_ERROR("Failed to load config '%d', index out of range", index);
+    return false;
+  }
+
+  std::string name = configs[index];
+  std::ifstream file(std::filesystem::path(GetConfigPath()) / name.append(FILE_SUFFIX));
+  if (!file.is_open())
+  {
+    LOG_ERROR("Failed to load config '%s', cannot open config file", name.c_str());
+    return false;
+  }
+
+  try
+  {
+    json j;
+    file >> j;
+    file.close();
+
+    if (!LoadSettingsFromJson(j))
+      return false;
+  }
+  catch (const std::exception &e)
+  {
+    LOG_ERROR("Failed to load config '%s': %s", name.c_str(), e.what());
+    return false;
+  }
+
+  return true;
+}
+
+bool Sponge::Config::SaveConfig(std::string name)
+{
+  json j;
+  if (!SaveSettingsToJson(j))
+    return false;
+
+  std::ofstream file(std::filesystem::path(GetConfigPath()) / name.append(FILE_SUFFIX));
+  if (!file.is_open())
+  {
+    LOG_ERROR("Failed to save config '%s', cannot open config file", name.c_str());
+    return false;
+  }
+
+  file << j.dump();
+  file.close();
+
+  return true;
+}
+
+bool Sponge::Config::RemoveConfig(int index)
+{
+  std::vector<std::string> configs = GetConfigList();
+  if (index > configs.size() - 1)
+  {
+    LOG_ERROR("Failed to load config '%d', index out of range", index);
+    return false;
+  }
+
+  std::string name = configs[index];
+  std::string file = (std::filesystem::path(GetConfigPath()) / name / FILE_SUFFIX).string();
+
+  return std::filesystem::remove(file);
+}
+
+bool Sponge::Config::IsValidObject(const json &j, std::string key)
+{
+  return j.contains(key) && j[key].is_object();
+}
+
+bool Sponge::Config::LoadSettingsFromJson(const json &j)
+{
+  if (IsValidObject(j, "LeftClicker"))
+  {
+    const auto &leftClicker = j["LeftClicker"];
+    Settings::LeftClicker::Enabled = leftClicker.value("Enabled", false);
+    Settings::LeftClicker::Key = leftClicker.value("Key", 0x0);
+    Settings::LeftClicker::MinCps = leftClicker.value("MinCps", 15);
+    Settings::LeftClicker::MaxCps = leftClicker.value("MaxCps", 20);
+  }
+
+  if (IsValidObject(j, "NoRightClickDelay"))
+  {
+    const auto &noRightClickDelay = j["NoRightClickDelay"];
+    Settings::NoRightClickDelay::Enabled = noRightClickDelay.value("Enabled", false);
+    Settings::NoRightClickDelay::Key = noRightClickDelay.value("Key", 0x0);
+  }
+
+  return true;
+}
+
+bool Sponge::Config::SaveSettingsToJson(json &j)
+{
+  j["LeftClicker"] = {
+      {"Enabled", Settings::LeftClicker::Enabled},
+      {"Key", Settings::LeftClicker::Key},
+      {"MinCps", Settings::LeftClicker::MinCps},
+      {"MaxCps", Settings::LeftClicker::MaxCps}};
+
+  j["NoRightClickDelay"] = {
+      {"Enabled", Settings::NoRightClickDelay::Enabled},
+      {"Key", Settings::NoRightClickDelay::Key}};
+
+  return true;
+}
