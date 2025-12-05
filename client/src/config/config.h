@@ -14,8 +14,8 @@ namespace Sponge
     inline const std::string FILE_SUFFIX = ".config";
     inline const std::string PARENT_FOLDER_NAME = "SpongeCC";
 
-    bool LoadSettingsFromJson(const json& j);
-    bool SaveSettingsToJson(json& j);
+    bool LoadSettingsFromJson(const json &j);
+    bool SaveSettingsToJson(json &j);
 
     //
     // Folder getters
@@ -40,6 +40,6 @@ namespace Sponge
     //
     // Helper functions
     //
-    bool IsValidObject(const json& j, std::string key);
+    bool IsValidObject(const json &j, std::string key);
   }
 }

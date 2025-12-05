@@ -28,5 +28,5 @@ namespace Sponge::Gui
 
   inline HGLRC originalGLContext = nullptr;
   inline HGLRC menuGLContext = nullptr;
-  inline ImGuiContext* imGuiContext = nullptr;
+  inline ImGuiContext *imGuiContext = nullptr;
 }

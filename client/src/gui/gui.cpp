@@ -31,7 +31,7 @@ void Sponge::Gui::Shutdown()
 
 bool Sponge::Gui::InstallHooks()
 {
-    if (MH_Initialize() != MH_OK)
+  if (MH_Initialize() != MH_OK)
   {
     LOG_ERROR("Failed to initialize MinHook");
     return false;
@@ -85,4 +85,6 @@ void Sponge::Gui::UninstallHooks()
 
 void Sponge::Gui::SetupImGuiStyle()
 {
+  ImGuiStyle &style = ImGui::GetStyle();
+  ImVec4 *colors = style.Colors;
 }
