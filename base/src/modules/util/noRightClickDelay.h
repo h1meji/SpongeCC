@@ -1,10 +1,5 @@
 #pragma once
 
-#include <chrono>
-#include <random>
-
-#include <windows.h>
-
 #include "modules/moduleBase.h"
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
