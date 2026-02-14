@@ -7,6 +7,7 @@
 #include "sdk/sdk.h"
 #include "modules/modules.h"
 #include "sdk/clientCache.h"
+#include "util/performance.h"
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
@@ -44,17 +45,7 @@ void Sponge::MainLoop()
 {
   while (isRunning)
   {
-    static auto lastTime = std::chrono::high_resolution_clock::now();
-    static uint32_t frames = 0;
-    frames++;
-    auto now = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double> elapsed = now - lastTime;
-    if (elapsed.count() >= 1.0)
-    {
-      Sponge::ups = frames / static_cast<float>(elapsed.count());
-      frames = 0;
-      lastTime = now;
-    }
+    Performance::UpdateCall();
 
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
 

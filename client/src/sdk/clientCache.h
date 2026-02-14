@@ -44,6 +44,9 @@ struct EntityCache
 namespace Sponge::ClientCache
 {
   inline bool isValid = false;
+  inline float fps = 400.f;
+  inline float ping = 5.f;
+  inline float tps = 20.f;
 
   inline bool isInGui = false;
   inline bool isInInventory = false;
@@ -101,5 +104,10 @@ namespace Sponge::ClientCache
       tempPlayers.push_back(EntityCache(plyr));
     }
     players = tempPlayers;
+
+    // fake stats
+    fps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);
+    ping += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);
+    tps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);
   }
 }

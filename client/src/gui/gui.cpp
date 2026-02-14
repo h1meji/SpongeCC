@@ -87,4 +87,10 @@ void Sponge::Gui::SetupImGuiStyle()
 {
   ImGuiStyle &style = ImGui::GetStyle();
   ImVec4 *colors = style.Colors;
+
+  style.WindowRounding = 10.f;
+  style.WindowPadding = ImVec2(10.f, 10.f);
+
+  colors[ImGuiCol_WindowBg] = ImVec4(0.f, 0.f, 0.f, .8f);
+  colors[ImGuiCol_Text] = ImVec4(1.f, 1.f, 1.f, 1.f);
 }
