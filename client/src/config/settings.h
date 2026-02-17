@@ -5,6 +5,23 @@ namespace Sponge
   namespace Settings
   {
     //
+    // Style Settings
+    //
+    namespace Style
+    {
+      inline bool lowercase = true;
+      inline int window_rounding = 5;
+      inline int hud_rounding = 3;
+      inline float accent_color[4] = {0.471f, 0.282f, 0.667f, 1.f};
+      inline float accent_color2[4] = {0.627f, 0.478f, 0.78f, 1.f};
+      inline float background_color[4] = {0.f, 0.f, 0.f, 0.8f};
+      inline float hud_background_color[4] = {0.f, 0.f, 0.f, 0.8f};
+      inline float text_color[4] = {1.f, 1.f, 1.f, 1.f};
+      inline float red_color[4] = {0.976f, 0.388f, 0.388f, 1.f};
+      inline float green_color[4] = {0.459f, 0.976f, 0.388f, 1.f};
+    }
+
+    //
     // Left Clicker
     //
     namespace LeftClicker
