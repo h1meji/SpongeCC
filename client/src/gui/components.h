@@ -5,8 +5,25 @@
 #include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
 
+#include "config/settings.h"
+
 namespace Sponge::Gui::Components
 {
+  inline std::string StyleFormat(const char *text)
+  {
+    if (!text)
+      return "";
+
+    std::string result(text);
+    if (Settings::Style::lowercase)
+    {
+      std::transform(result.begin(), result.end(), result.begin(),
+                     [](unsigned char c)
+                     { return std::tolower(c); });
+    }
+    return result;
+  }
+
   inline void DrawMiniGraph(const char *label, std::vector<float> &history, int maxSamples = 100)
   {
     // limit history size
