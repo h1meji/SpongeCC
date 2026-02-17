@@ -33,4 +33,15 @@ namespace Sponge::Gui
   inline float NormalizeRGB(int n) { return n / 255.f; }
   inline int DenormalizeRGB(float n) { return n * 255; }
   inline ImVec4 NormalizeRGB(int r, int g, int b, int a = 255) { return ImVec4(NormalizeRGB(r), NormalizeRGB(g), NormalizeRGB(b), NormalizeRGB(a)); }
+
+  inline ImVec4 FloatToImVec4(float *col) { return ImVec4{col[0], col[1], col[2], col[3]}; }
+
+  namespace Fonts
+  {
+    inline ImFont *Inter8;
+    inline ImFont *Inter10;
+    inline ImFont *Inter12;
+    inline ImFont *Inter14;
+    inline ImFont *Inter16;
+  }
 }

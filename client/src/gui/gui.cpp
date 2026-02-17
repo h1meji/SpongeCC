@@ -3,6 +3,8 @@
 
 #include "util/logger.h"
 #include "gui/hooks/wglSwapBuffers.h"
+#include "config/settings.h"
+#include "assets/fonts/inter.h"
 
 bool Sponge::Gui::Initialize()
 {
@@ -85,11 +87,25 @@ void Sponge::Gui::UninstallHooks()
 
 void Sponge::Gui::SetupImGuiStyle()
 {
+  ImGuiIO &io = ImGui::GetIO();
   ImGuiStyle &style = ImGui::GetStyle();
   ImVec4 *colors = style.Colors;
 
-  style.WindowRounding = 10.f;
+  io.IniFilename = nullptr;
+  io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
+
+  Fonts::Inter8 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 12);
+  Fonts::Inter10 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 14);
+  Fonts::Inter12 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 16);
+  Fonts::Inter14 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 18);
+  Fonts::Inter16 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 20);
+
+  io.Fonts->Build();
+  io.FontDefault = Fonts::Inter14;
+
+  style.WindowRounding = Settings::Style::window_rounding;
   style.WindowPadding = ImVec2(10.f, 10.f);
+  style.WindowBorderSize = 0.f;
 
   colors[ImGuiCol_WindowBg] = ImVec4(0.f, 0.f, 0.f, .8f);
   colors[ImGuiCol_Text] = ImVec4(1.f, 1.f, 1.f, 1.f);
