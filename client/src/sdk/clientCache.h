@@ -44,6 +44,8 @@ struct EntityCache
 namespace Sponge::ClientCache
 {
   inline bool isValid = false;
+  inline bool isInGame = false;
+
   inline float fps = 400.f;
   inline float ping = 5.f;
   inline float tps = 20.f;
@@ -64,13 +66,26 @@ namespace Sponge::ClientCache
 
   inline bool Validate()
   {
-    isValid = SDK::minecraft->GetInstance() != nullptr && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
+    isValid = SDK::minecraft->GetInstance() != nullptr;
+    isInGame = isValid == false ? false : isInGame; // prob wont call "IsInGame()" if game isnt valid, so prevent "isInGame" from being true.
     return isValid;
+  }
+
+  inline bool IsInGame()
+  {
+    isInGame = isValid && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
+    return isInGame;
   }
 
   inline void Update()
   {
     if (!Validate())
+      return;
+
+    // Put here things that can be done in the main menu. example: FPS
+    fps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f); // FAKE STATS ATM
+
+    if (!IsInGame())
       return;
 
     isInGui = SDK::minecraft->IsInGui();
@@ -105,9 +120,7 @@ namespace Sponge::ClientCache
     }
     players = tempPlayers;
 
-    // fake stats
-    fps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);
-    ping += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);
-    tps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);
+    ping += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f); // FAKE STATS ATM
+    tps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);  // FAKE STATS ATM
   }
 }

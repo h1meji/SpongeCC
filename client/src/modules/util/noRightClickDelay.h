@@ -11,7 +11,7 @@ class NoRightClickDelay : public ModuleBase
 public:
   void Update()
   {
-    if (Sponge::ClientCache::isInGui || Sponge::Gui::menuOpen)
+    if (!Sponge::ClientCache::isInGame || Sponge::ClientCache::isInGui || Sponge::Gui::menuOpen)
       return;
 
     Sponge::SDK::minecraft->SetRightClickDelayTimer(0);
