@@ -8,6 +8,7 @@
 #include "modules/modules.h"
 #include "sdk/clientCache.h"
 #include "util/performance.h"
+#include "notification/notification.h"
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
@@ -45,7 +46,8 @@ void Sponge::MainLoop()
 {
   while (isRunning)
   {
-    Performance::UpdateCall();
+    if (!Performance::UpdateCall())
+      Notification::AddNotification("UPS HAS BEEN LOW FOR A LONG TIME, CLIENT IS NOT WORKING OPTIMALLY. REINJECT WHEN POSSIBLE!", ImVec4(1.f, 0.f, 0.f, 1.f), 11.f);
 
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
 

@@ -93,18 +93,47 @@ namespace Performance
     }
   }
 
-  inline void UpdateCall()
+  inline bool UpdateCall()
   {
+    constexpr float LOW_UPS_THRESHOLD = 20.f;
+    constexpr double REQUIRED_BAD_TIME = 10.0;
+
     static auto lastTime = std::chrono::high_resolution_clock::now();
+    static auto lastCheckTime = lastTime;
+
     static uint32_t frames = 0;
+    static double lowUpsDuration = 0.0;
+
     frames++;
+
     auto now = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed = now - lastTime;
+
     if (elapsed.count() >= 1.0)
     {
       ups = frames / static_cast<float>(elapsed.count());
       frames = 0;
       lastTime = now;
+
+      std::chrono::duration<double> checkElapsed = now - lastCheckTime;
+      lastCheckTime = now;
+
+      if (ups < LOW_UPS_THRESHOLD)
+      {
+        lowUpsDuration += checkElapsed.count();
+      }
+      else
+      {
+        lowUpsDuration = 0.0; // reset if UPS recovers
+      }
     }
+
+    if (lowUpsDuration >= REQUIRED_BAD_TIME)
+    {
+      lowUpsDuration = 0.0;
+      return false;
+    }
+
+    return true;
   }
 };
