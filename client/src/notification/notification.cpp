@@ -36,6 +36,7 @@ void Sponge::Notification::Render()
     ImGui::SetNextWindowPos(ImVec2(screenSize.x - padding, y), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
 
     ImGui::Begin(("##toast" + std::to_string(i)).c_str(), nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove);
+    ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow()); // TO DO: this is a simple solution, but still flikers. maybe "mod" imgui library to include some custom window flag.
 
     ImGui::Text("%s", toast.message.c_str());
     ImVec2 windowSize = ImGui::GetWindowSize();
