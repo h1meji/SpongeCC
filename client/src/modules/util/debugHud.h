@@ -48,11 +48,12 @@ public:
   void RenderHud()
   {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
-
-    ImGui::SetNextWindowSize(ImVec2(0.0, 245.0));
-    ImGui::Begin("debug hud", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize);
-
-    ImGui::Text("debug stats");
+    
+    ImGui::SetNextWindowSize(ImVec2(0.f, 0.f));
+    ImGui::Begin("debug_hud", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize);
+    
+    ImGui::PushFont(Sponge::Gui::Fonts::Inter12);
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("Debug Stats").c_str());
 
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);
 
@@ -72,19 +73,19 @@ public:
 
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 5);
 
-    ImGui::Text("Overlay FPS");
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("Overlay FPS").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Performance::overlayFps);
     ImGui::SameLine(139);
     Sponge::Gui::Components::DrawMiniGraph("##overlayFpsGraph", overlayFpsV, Sponge::Settings::DebugHUD::MaxGraphSize);
 
-    ImGui::Text("HUD FPS");
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("HUD FPS").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Performance::hudFps);
     ImGui::SameLine(139);
     Sponge::Gui::Components::DrawMiniGraph("##hudFpsGraph", hudFpsV, Sponge::Settings::DebugHUD::MaxGraphSize);
 
-    ImGui::Text("UPS", Performance::ups);
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("UPS").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Performance::ups);
     ImGui::SameLine(139);
@@ -92,14 +93,14 @@ public:
 
     ImGui::NewLine();
 
-    ImGui::Text("CPU%%");
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("CPU%%").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Performance::cpu);
     ImGui::SameLine(139);
     Sponge::Gui::Components::DrawMiniGraph("##cpuGraph", cpuV, Sponge::Settings::DebugHUD::MaxGraphSize);
 
     // ImGui::Text("GPU%        %f.1", Performance::gpu);
-    ImGui::Text("RAM%%");
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("RAM%%").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Performance::ram);
     ImGui::SameLine(139);
@@ -107,23 +108,24 @@ public:
 
     ImGui::NewLine();
 
-    ImGui::Text("InGame FPS");
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("InGame FPS").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Sponge::ClientCache::fps);
     ImGui::SameLine(139);
     Sponge::Gui::Components::DrawMiniGraph("##igFpsGraph", igFpsV, Sponge::Settings::DebugHUD::MaxGraphSize);
 
-    ImGui::Text("Ping");
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("Ping").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Sponge::ClientCache::ping);
     ImGui::SameLine(139);
     Sponge::Gui::Components::DrawMiniGraph("##pingGraph", pingV, Sponge::Settings::DebugHUD::MaxGraphSize);
 
-    ImGui::Text("TPS");
+    ImGui::Text(Sponge::Gui::Components::StyleFormat("TPS").c_str());
     ImGui::SameLine(96);
     ImGui::Text("%3.1f", Sponge::ClientCache::tps);
     ImGui::SameLine(139);
     Sponge::Gui::Components::DrawMiniGraph("##tpsGraph", tpsV, Sponge::Settings::DebugHUD::MaxGraphSize);
+    ImGui::PopFont();
 
     ImGui::End();
 

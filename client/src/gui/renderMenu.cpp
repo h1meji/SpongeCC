@@ -5,6 +5,7 @@
 #include "modules/modules.h"
 #include "config/config.h"
 #include "util/logger.h"
+#include "config/settings.h"
 
 #include "notification/notification.h"
 
@@ -20,6 +21,13 @@ void Sponge::Gui::RenderMenu()
   ImGui::Separator();
 
   ImGui::BeginTabBar("menu_tabs");
+
+  if (ImGui::BeginTabItem("Style"))
+  {
+    ImGui::Checkbox("Lowercase Style", &Settings::Style::lowercase);
+
+    ImGui::EndTabItem();
+  }
 
   for (const std::unique_ptr<ModuleBase> &module : Sponge::Modules::m_modules)
   {
