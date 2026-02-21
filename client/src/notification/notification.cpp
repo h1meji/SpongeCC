@@ -8,11 +8,12 @@ void Sponge::Notification::AddNotification(const std::string &message, const ImV
 
 void Sponge::Notification::Render()
 {
-  const float padding = 10.0f;
-  const float spacing = 6.0f;
-  const ImVec2 screenSize = ImGui::GetIO().DisplaySize;
+  const float FADE_DURATION = 1.f;
+  const float PADDING = 10.0f;
+  const float SPACING = 6.0f;
+  const ImVec2 SCREEN_SIZE = ImGui::GetIO().DisplaySize;
 
-  float y = screenSize.y - padding;
+  float y = SCREEN_SIZE.y - PADDING;
 
   for (int i = static_cast<int>(toasts.size()) - 1; i >= 0; i--)
   {
@@ -25,7 +26,7 @@ void Sponge::Notification::Render()
       continue;
     }
 
-    float alpha = 1.0f - (elapsed / toast.lifetime);
+    float alpha = std::clamp((toast.lifetime - elapsed) / FADE_DURATION, 0.f, 1.f);
     ImVec4 color = toast.color;
     color.w = alpha;
 
@@ -33,7 +34,7 @@ void Sponge::Notification::Render()
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1.0f, 1.0f, 1.0f, alpha));
 
     ImGui::SetNextWindowBgAlpha(alpha);
-    ImGui::SetNextWindowPos(ImVec2(screenSize.x - padding, y), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+    ImGui::SetNextWindowPos(ImVec2(SCREEN_SIZE.x - PADDING, y), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
 
     ImGui::Begin(("##toast" + std::to_string(i)).c_str(), nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove);
     ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow()); // TO DO: this is a simple solution, but still flikers. maybe "mod" imgui library to include some custom window flag.
@@ -44,6 +45,6 @@ void Sponge::Notification::Render()
 
     ImGui::PopStyleColor(2);
 
-    y -= windowSize.y + spacing;
+    y -= windowSize.y + SPACING;
   }
 }
