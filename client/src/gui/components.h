@@ -44,4 +44,19 @@ namespace Sponge::Gui::Components
 
     ImGui::PopStyleColor(1);
   }
+
+  inline void HorizontalSeperator()
+  {
+    ImVec2 windowPos = ImGui::GetWindowPos();
+    ImVec2 windowSize = ImGui::GetWindowSize();
+
+    ImVec2 cursorPos = ImGui::GetCursorScreenPos();
+    ImGui::GetWindowDrawList()->AddLine(
+        ImVec2(cursorPos.x, windowPos.y + 7),
+        ImVec2(cursorPos.x, windowPos.y + windowSize.y - 8),
+        ImGui::GetColorU32(ImGuiCol_Separator),
+        2.0f);
+
+    ImGui::Dummy(ImVec2(2, 0)); // advance cursor
+  }
 }
