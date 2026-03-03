@@ -61,5 +61,21 @@ namespace Sponge
       inline int Key = 0x0;
       inline int MaxGraphSize = 25;
     }
+
+    //
+    // Info Dock
+    //
+    namespace InfoDock
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+      inline bool ShowFPS = true;
+      inline bool ShowPing = true;
+      inline bool ShowTPS = true;
+      inline bool ShowSpeed = true;
+      inline bool ShowCoords = true;
+      inline bool ShowUsername = true;
+      inline bool ShowIRLTime = true;
+    }
   }
 }

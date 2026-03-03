@@ -5,6 +5,7 @@
 #include "modules/util/noRightClickDelay.h"
 #include "modules/visual/playerEsp.h"
 #include "modules/util/debugHud.h"
+#include "modules/util/infoDock.h"
 
 bool Sponge::Modules::Initialize()
 {
@@ -12,6 +13,7 @@ bool Sponge::Modules::Initialize()
   m_modules.push_back(std::make_unique<NoRightClickDelay>());
   m_modules.push_back(std::make_unique<PlayerESP>());
   m_modules.push_back(std::make_unique<DebugHUD>());
+  m_modules.push_back(std::make_unique<InfoDock>());
 
   return true;
 }
