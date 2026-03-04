@@ -27,11 +27,6 @@ bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition
   if (ndc.z < 1 || ndc.z > 1.15)
     return false;
 
-  float invW = 1.0f / ndc.z;
-  ndc.x *= invW;
-  ndc.y *= invW;
-  ndc.z *= invW;
-
   screenPosition.x = (ndc.x * 0.5f + 0.5f) * screenWidth;
   screenPosition.y = (1.0f - (ndc.y * 0.5f + 0.5f)) * screenHeight;
 
