@@ -18,6 +18,7 @@ The base project is a C++ client that can be used to create other clients. It in
 - [x] Module system.
 - [x] Config system.
 - [x] Notification system.
+- [ ] Linux & Window support.
 
 Modules:
 
@@ -30,4 +31,45 @@ Modules:
 **Known Issues** _(can’t reliably reproduce these yet, so no solid fix for now)_:
 
 - Random crashes can occur when detaching the client.
-- Sometimes the `MovingObjectPosition$MovingObjectType` fields can’t be found — usually fixed by reinjecting.
+- Sometimes the `MovingObjectPosition$MovingObjectType` fields can’t be found, usually fixed by reinjecting.
+- UPS can be low when injecting in the main menu, and then joining a world/serer. Usually fixed by reinjecting, a warning is implemented so you will not miss it.
+
+## client/
+
+The main client that can be used in Minecraft. This is a fully build client with extensive features, like:
+
+- [ ] Friends system
+- [ ] Custom menu and hud style
+- [ ] More module settings
+- [ ] Multi-threading
+
+Modules:
+
+- [x] (Left) Auto Clicker
+- [ ] (Right) Auto Clicker
+- [x] No Right Click Delay
+- [x] Player ESP
+- [ ] Tracers
+- [ ] Nametags
+- [ ] Aim Assist
+- [ ] Reach
+- [ ] Radar
+- [ ] Bridge Assist
+- [ ] Velocity
+- [ ] Sprint Reset
+- [ ] Sprint
+- [ ] Chest Stealer
+
+## injector/
+
+The main injector for the client, and can also be used for other .ddl's/.so's. It includes the following features:
+
+- [ ] Custom menu style
+- [ ] Custom dll/so path
+- [ ] Auto-inject
+- [ ] Java process selector
+- [ ] Auto-updater
+- [ ] Manual PID injection
+- [ ] Status indicator
+- [ ] Hotkey injection
+- [ ] CLI mode
