@@ -52,7 +52,7 @@ public:
     ImGui::SetNextWindowSize(ImVec2(0.f, 0.f));
     ImGui::Begin("debug_hud", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize);
     
-    ImGui::PushFont(Sponge::Gui::Fonts::Inter12);
+    ImGui::PushFont(Sponge::Gui::Fonts::JetBrains12);
     ImGui::Text(Sponge::Gui::Components::StyleFormat("Debug Stats").c_str());
 
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 7);

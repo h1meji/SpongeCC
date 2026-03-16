@@ -27,7 +27,7 @@ void Sponge::Gui::RenderHud()
 
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2);
 
-    ImGui::PushFont(Fonts::Inter14);
+    ImGui::PushFont(Fonts::JetBrains14);
 
     ImGui::TextColored(FloatToImVec4(Settings::Style::accent_color), Components::StyleFormat(Sponge::ClientName).c_str());
 

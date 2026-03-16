@@ -4,7 +4,7 @@
 #include "util/logger.h"
 #include "gui/hooks/wglSwapBuffers.h"
 #include "config/settings.h"
-#include "assets/fonts/inter.h"
+#include "assets/fonts/jetbrains.h"
 
 bool Sponge::Gui::Initialize()
 {
@@ -94,14 +94,14 @@ void Sponge::Gui::SetupImGuiStyle()
   io.IniFilename = nullptr;
   io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
 
-  Fonts::Inter8 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 12);
-  Fonts::Inter10 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 14);
-  Fonts::Inter12 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 16);
-  Fonts::Inter14 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 18);
-  Fonts::Inter16 = io.Fonts->AddFontFromMemoryTTF(inter_font, sizeof(inter_font), 20);
+  Fonts::JetBrains8 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 12);
+  Fonts::JetBrains10 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 14);
+  Fonts::JetBrains12 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 16);
+  Fonts::JetBrains14 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 18);
+  Fonts::JetBrains16 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 20);
 
   io.Fonts->Build();
-  io.FontDefault = Fonts::Inter14;
+  io.FontDefault = Fonts::JetBrains14;
 
   style.WindowRounding = Settings::Style::window_rounding;
   style.WindowPadding = ImVec2(10.f, 10.f);

@@ -34,7 +34,7 @@ public:
 
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2);
 
-    ImGui::PushFont(Sponge::Gui::Fonts::Inter14);
+    ImGui::PushFont(Sponge::Gui::Fonts::JetBrains14);
 
     if (Sponge::Settings::InfoDock::ShowFPS)
     {
@@ -96,7 +96,13 @@ public:
       float distance = Sponge::ClientCache::player.pos.Distance(Sponge::ClientCache::player.lastTickPos);
       float speed = distance / 0.05f; // 0.05 is when tps = 20
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", speed);
+      char speedStr[16];
+      snprintf(speedStr, sizeof(speedStr), "%.1f", speed);
+      float numWidth = ImGui::CalcTextSize("00.0").x; // fixed reserved width
+      float actualWidth = ImGui::CalcTextSize(speedStr).x;
+      ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (numWidth - actualWidth)); // right-align
+
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%s", speedStr);
       ImGui::SameLine();
       ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("BPS").c_str());
 

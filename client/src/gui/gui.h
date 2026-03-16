@@ -38,10 +38,10 @@ namespace Sponge::Gui
 
   namespace Fonts
   {
-    inline ImFont *Inter8;
-    inline ImFont *Inter10;
-    inline ImFont *Inter12;
-    inline ImFont *Inter14;
-    inline ImFont *Inter16;
+    inline ImFont *JetBrains8;
+    inline ImFont *JetBrains10;
+    inline ImFont *JetBrains12;
+    inline ImFont *JetBrains14;
+    inline ImFont *JetBrains16;
   }
 }
