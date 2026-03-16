@@ -13,7 +13,7 @@ public:
 
   float GetHealth()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.f;
 
     CMethodID getHealthM = Sponge::Java::mapper->GetMethodID("EntityLivingBase", "getHealth");
@@ -22,7 +22,7 @@ public:
 
   float GetMaxHealth()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.f;
 
     CMethodID getMaxHealthM = Sponge::Java::mapper->GetMethodID("EntityLivingBase", "getMaxHealth");

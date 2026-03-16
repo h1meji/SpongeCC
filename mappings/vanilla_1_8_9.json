@@ -12,7 +12,9 @@
       "timer": "N|Lavl;|Y"
     },
     "methods": {
-      "clickMouse": "N|()V|aw"
+      "getDebugFPS": "S|()I|ai",
+      "clickMouse": "N|()V|aw",
+      "getSession": "N|()Lavm;|L"
     }
   },
   "GuiInventory": {
@@ -73,7 +75,10 @@
     "name": "bew"
   },
   "AbstractClientPlayer": {
-    "name": "bet"
+    "name": "bet",
+    "methods": {
+      "getPlayerInfo": "N|()Lbdc;|b"
+    }
   },
   "EntityPlayer": {
     "name": "wn"
@@ -92,12 +97,27 @@
     "name": "adm",
     "fields": {
       "playerEntities": "N|Ljava/util/List;|j"
+    },
+    "methods": {
+      "getTotalWorldTime": "N|()J|K"
     }
   },
   "Timer": {
     "name": "avl",
     "fields": {
       "renderPartialTicks": "N|F|c"
+    }
+  },
+  "NetworkPlayerInfo": {
+    "name": "bdc",
+    "methods": {
+      "getResponseTime": "N|()I|c"
+    }
+  },
+  "Session": {
+    "name": "avm",
+    "methods": {
+      "getUsername": "N|()Ljava/lang/String;|c"
     }
   }
 }

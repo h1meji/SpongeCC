@@ -12,7 +12,9 @@
       "timer": "N|Lnet/minecraft/util/Timer;|timer"
     },
     "methods": {
-      "clickMouse": "N|()V|clickMouse"
+      "getDebugFPS": "S|()I|getDebugFPS",
+      "clickMouse": "N|()V|clickMouse",
+      "getSession": "N|()Lnet/minecraft/util/Session;|getSession"
     }
   },
   "GuiInventory": {
@@ -73,7 +75,10 @@
     "name": "net/minecraft/client/entity/EntityPlayerSP"
   },
   "AbstractClientPlayer": {
-    "name": "net/minecraft/client/entity/AbstractClientPlayer"
+    "name": "net/minecraft/client/entity/AbstractClientPlayer",
+    "methods": {
+      "getPlayerInfo": "N|()Lnet/minecraft/client/network/NetworkPlayerInfo;|getPlayerInfo"
+    }
   },
   "EntityPlayer": {
     "name": "net/minecraft/entity/player/EntityPlayer"
@@ -92,12 +97,27 @@
     "name": "net/minecraft/world/World",
     "fields": {
       "playerEntities": "N|Ljava/util/List;|playerEntities"
+    },
+    "methods": {
+      "getTotalWorldTime": "N|()J|getTotalWorldTime"
     }
   },
   "Timer": {
     "name": "net/minecraft/util/Timer",
     "fields": {
       "renderPartialTicks": "N|F|renderPartialTicks"
+    }
+  },
+  "NetworkPlayerInfo": {
+    "name": "net/minecraft/client/network/NetworkPlayerInfo",
+    "methods": {
+      "getResponseTime": "N|()I|getResponseTime"
+    }
+  },
+  "Session": {
+    "name": "net/minecraft/util/Session",
+    "methods": {
+      "getUsername": "N|()Ljava/lang/String;|getUsername"
     }
   }
 }

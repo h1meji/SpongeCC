@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <chrono>
 
 #include "sdk/sdk.h"
 #include "util/geometry.h"
@@ -46,9 +47,11 @@ namespace Sponge::ClientCache
   inline bool isValid = false;
   inline bool isInGame = false;
 
-  inline float fps = 400.f;
-  inline float ping = 5.f;
-  inline float tps = 20.f;
+  inline float fps = 0.f;
+  inline float ping = 0.f;
+  inline float tps = 0.f;
+
+  inline std::string username = "";
 
   inline bool isInGui = false;
   inline bool isInInventory = false;
@@ -83,7 +86,8 @@ namespace Sponge::ClientCache
       return;
 
     // Put here things that can be done in the main menu. example: FPS
-    fps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f); // FAKE STATS ATM
+    fps = SDK::minecraft->GetFPS();
+    username = SDK::minecraft->GetSession().GetUsername();
 
     if (!IsInGame())
       return;
@@ -107,8 +111,9 @@ namespace Sponge::ClientCache
     player = EntityCache(thePlayer);
 
     // Player List
+    WorldClient theWorld = SDK::minecraft->GetTheWorld();
     std::vector<EntityCache> tempPlayers;
-    for (EntityPlayer plyr : SDK::minecraft->GetTheWorld().GetPlayerEntities())
+    for (EntityPlayer plyr : theWorld.GetPlayerEntities())
     {
       std::string name = plyr.GetName();
 
@@ -120,7 +125,26 @@ namespace Sponge::ClientCache
     }
     players = tempPlayers;
 
-    ping += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f); // FAKE STATS ATM
-    tps += ((rand() / (float)RAND_MAX) * 5.0f) * (rand() % 2 ? 1.0f : -1.0f);  // FAKE STATS ATM
+    ping = thePlayer.GetNetworkPlayerInfo().GetResponseTime();
+
+    // TPS
+    static long lastTick = theWorld.GetTotalWorldTime();
+    static auto lastTime = std::chrono::steady_clock::now();
+
+    long newTick = theWorld.GetTotalWorldTime();
+    auto newTime = std::chrono::steady_clock::now();
+
+    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(newTime - lastTime).count();
+    if (elapsed >= 1000)
+    {
+      long tickDelta = newTick - lastTick;
+      double seconds = elapsed / 1000.0;
+      double newTPS = tickDelta / seconds;
+
+      tps = newTPS > 20.f ? 20.f : newTPS;
+
+      lastTick = newTick;
+      lastTime = newTime;
+    }
   }
 }

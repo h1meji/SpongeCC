@@ -20,7 +20,7 @@ public:
 
   float GetRenderPartialTicks()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.f;
 
     CFieldID rptF = Sponge::Java::mapper->GetFieldID("Timer", "renderPartialTicks");

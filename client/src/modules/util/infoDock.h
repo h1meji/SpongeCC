@@ -92,7 +92,11 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", 5.2f);
+      // Calculate speed by using lastTickPos and pos
+      float distance = Sponge::ClientCache::player.pos.Distance(Sponge::ClientCache::player.lastTickPos);
+      float speed = distance / 0.05f; // 0.05 is when tps = 20
+
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", speed);
       ImGui::SameLine();
       ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("BPS").c_str());
 
@@ -108,17 +112,17 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", 0.0f);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", Sponge::ClientCache::player.pos.x);
 
       ImGui::SameLine();
       ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("/").c_str());
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", 0.0f);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", Sponge::ClientCache::player.pos.y);
 
       ImGui::SameLine();
       ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("/").c_str());
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", 0.0f);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", Sponge::ClientCache::player.pos.z);
 
       ImGui::SameLine();
       first = false;
@@ -132,7 +136,7 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "HimejiMC");
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), Sponge::ClientCache::username.c_str());
 
       ImGui::SameLine();
       first = false;
@@ -146,7 +150,13 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "00:00:00");
+      std::time_t now = std::time(nullptr);
+      struct tm timeInfo;
+      localtime_s(&timeInfo, &now);
+      char buffer[80];
+      std::strftime(buffer, sizeof(buffer), "%H:%M:%S", &timeInfo);
+
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), buffer);
 
       ImGui::SameLine();
       first = false;

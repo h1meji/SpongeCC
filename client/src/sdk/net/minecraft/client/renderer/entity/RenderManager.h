@@ -20,7 +20,7 @@ public:
 
   ~RenderManager()
   {
-    if (m_instance != nullptr)
+    if (this->GetInstance() != nullptr)
     {
       Sponge::Java::env->DeleteGlobalRef(m_instance);
       m_instance = nullptr;
@@ -31,29 +31,29 @@ public:
 
   double GetRenderPosX()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID renderPosXF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosX");
-    return Sponge::Java::mapper->GetField<double>(renderPosXF, m_instance);
+    return Sponge::Java::mapper->GetField<double>(renderPosXF, this->GetInstance());
   }
 
   double GetRenderPosY()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID renderPosYF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosY");
-    return Sponge::Java::mapper->GetField<double>(renderPosYF, m_instance);
+    return Sponge::Java::mapper->GetField<double>(renderPosYF, this->GetInstance());
   }
 
   double GetRenderPosZ()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID renderPosZF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosZ");
-    return Sponge::Java::mapper->GetField<double>(renderPosZF, m_instance);
+    return Sponge::Java::mapper->GetField<double>(renderPosZF, this->GetInstance());
   }
 
   Vector3 GetRenderPos()
@@ -63,29 +63,29 @@ public:
 
   double GetViewerPosX()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID viewerPosXF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosX");
-    return Sponge::Java::mapper->GetField<double>(viewerPosXF, m_instance);
+    return Sponge::Java::mapper->GetField<double>(viewerPosXF, this->GetInstance());
   }
 
   double GetViewerPosY()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID viewerPosYF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosY");
-    return Sponge::Java::mapper->GetField<double>(viewerPosYF, m_instance);
+    return Sponge::Java::mapper->GetField<double>(viewerPosYF, this->GetInstance());
   }
 
   double GetViewerPosZ()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID viewerPosZF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosZ");
-    return Sponge::Java::mapper->GetField<double>(viewerPosZF, m_instance);
+    return Sponge::Java::mapper->GetField<double>(viewerPosZF, this->GetInstance());
   }
 
   Vector3 GetViewerPos()

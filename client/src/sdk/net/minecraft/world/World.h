@@ -35,6 +35,15 @@ public:
     return players;
   }
 
+  long GetTotalWorldTime()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0;
+
+    CMethodID getTotalWorldTimeM = Sponge::Java::mapper->GetMethodID("World", "getTotalWorldTime");
+    return Sponge::Java::mapper->CallMethod<long>(getTotalWorldTimeM, this->GetInstance());
+  }
+
 protected:
   jobject m_instance;
 };

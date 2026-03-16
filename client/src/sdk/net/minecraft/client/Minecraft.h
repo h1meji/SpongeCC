@@ -8,6 +8,7 @@
 #include "sdk/net/minecraft/client/entity/EntityPlayerSP.h"
 #include "sdk/net/minecraft/client/multiplayer/WorldClient.h"
 #include "sdk/net/minecraft/util/Timer.h"
+#include "sdk/net/minecraft/util/Session.h"
 
 class Minecraft
 {
@@ -91,5 +92,18 @@ public:
     CFieldID timerF = Sponge::Java::mapper->GetFieldID("Minecraft", "timer");
     jobject timerObj = Sponge::Java::mapper->GetField<jobject>(timerF, this->GetInstance());
     return Timer(timerObj);
+  }
+
+  int GetFPS()
+  {
+    CMethodID getDebugFPSM = Sponge::Java::mapper->GetMethodID("Minecraft", "getDebugFPS");
+    return Sponge::Java::mapper->CallMethod<int>(getDebugFPSM, nullptr);
+  }
+
+  Session GetSession()
+  {
+    CMethodID getSessionM = Sponge::Java::mapper->GetMethodID("Minecraft", "getSession");
+    jobject sessionObj = Sponge::Java::mapper->CallMethod<jobject>(getSessionM, this->GetInstance());
+    return Session(sessionObj);
   }
 };
