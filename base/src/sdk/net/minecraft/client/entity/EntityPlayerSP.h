@@ -3,7 +3,7 @@
 #include <jni/jni.h>
 
 #include "java/java.h"
-#include "sdk/net/minecraft/entity/player/AbstractClientPlayer.h"
+#include "sdk/net/minecraft/client/entity/AbstractClientPlayer.h"
 
 class EntityPlayerSP : public AbstractClientPlayer
 {
