@@ -6,6 +6,7 @@
 #include <imgui/imgui_internal.h>
 
 #include "config/settings.h"
+#include "gui/gui.h"
 
 namespace Sponge::Gui::Components
 {
@@ -45,7 +46,7 @@ namespace Sponge::Gui::Components
     ImGui::PopStyleColor(1);
   }
 
-  inline void HorizontalSeperator()
+  inline void VerticalSeperator()
   {
     ImVec2 windowPos = ImGui::GetWindowPos();
     ImVec2 windowSize = ImGui::GetWindowSize();
@@ -58,5 +59,12 @@ namespace Sponge::Gui::Components
         2.0f);
 
     ImGui::Dummy(ImVec2(2, 0)); // advance cursor
+  }
+
+  inline void ColoredText(const char *text, float *col, ImFont *font = Fonts::JetBrains14)
+  {
+    ImGui::PushFont(font);
+    ImGui::TextColored(FloatToImVec4(col), Components::StyleFormat(text).c_str());
+    ImGui::PopFont();
   }
 }

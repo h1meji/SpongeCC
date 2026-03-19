@@ -40,7 +40,7 @@ public:
     {
       if (!first)
       {
-        Sponge::Gui::Components::HorizontalSeperator();
+        Sponge::Gui::Components::VerticalSeperator();
         ImGui::SameLine();
       }
 
@@ -56,7 +56,7 @@ public:
     {
       if (!first)
       {
-        Sponge::Gui::Components::HorizontalSeperator();
+        Sponge::Gui::Components::VerticalSeperator();
         ImGui::SameLine();
       }
 
@@ -72,7 +72,7 @@ public:
     {
       if (!first)
       {
-        Sponge::Gui::Components::HorizontalSeperator();
+        Sponge::Gui::Components::VerticalSeperator();
         ImGui::SameLine();
       }
 
@@ -88,7 +88,7 @@ public:
     {
       if (!first)
       {
-        Sponge::Gui::Components::HorizontalSeperator();
+        Sponge::Gui::Components::VerticalSeperator();
         ImGui::SameLine();
       }
 
@@ -114,7 +114,7 @@ public:
     {
       if (!first)
       {
-        Sponge::Gui::Components::HorizontalSeperator();
+        Sponge::Gui::Components::VerticalSeperator();
         ImGui::SameLine();
       }
 
@@ -138,7 +138,7 @@ public:
     {
       if (!first)
       {
-        Sponge::Gui::Components::HorizontalSeperator();
+        Sponge::Gui::Components::VerticalSeperator();
         ImGui::SameLine();
       }
 
@@ -152,7 +152,7 @@ public:
     {
       if (!first)
       {
-        Sponge::Gui::Components::HorizontalSeperator();
+        Sponge::Gui::Components::VerticalSeperator();
         ImGui::SameLine();
       }
 

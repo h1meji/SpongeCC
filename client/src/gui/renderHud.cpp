@@ -33,7 +33,7 @@ void Sponge::Gui::RenderHud()
 
     ImGui::SameLine();
 
-    Components::HorizontalSeperator();
+    Components::VerticalSeperator();
 
     ImGui::SameLine();
 
