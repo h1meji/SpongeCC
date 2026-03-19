@@ -19,7 +19,7 @@ public:
 
   bool IsTypeOfBlock()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return false;
 
     CFieldID typeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "typeOfHit");

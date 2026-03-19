@@ -31,7 +31,7 @@ public:
 
   double GetRenderPosX()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID renderPosXF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosX");
@@ -40,7 +40,7 @@ public:
 
   double GetRenderPosY()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID renderPosYF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosY");
@@ -49,7 +49,7 @@ public:
 
   double GetRenderPosZ()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID renderPosZF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosZ");
@@ -63,7 +63,7 @@ public:
 
   double GetViewerPosX()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID viewerPosXF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosX");
@@ -72,7 +72,7 @@ public:
 
   double GetViewerPosY()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID viewerPosYF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosY");
@@ -81,7 +81,7 @@ public:
 
   double GetViewerPosZ()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.0;
 
     CFieldID viewerPosZF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosZ");

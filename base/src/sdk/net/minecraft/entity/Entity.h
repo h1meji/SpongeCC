@@ -22,7 +22,7 @@ public:
 
   float GetEyeHeight()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.f;
 
     CMethodID getEyeHeightM = Sponge::Java::mapper->GetMethodID("Entity", "getEyeHeight");
@@ -31,7 +31,7 @@ public:
 
   float GetHeight()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.f;
 
     CFieldID heightF = Sponge::Java::mapper->GetFieldID("Entity", "height");
@@ -40,7 +40,7 @@ public:
 
   float GetWidth()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.f;
 
     CFieldID widthF = Sponge::Java::mapper->GetFieldID("Entity", "width");
@@ -49,7 +49,7 @@ public:
 
   double GetPosX()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.;
 
     CFieldID posXF = Sponge::Java::mapper->GetFieldID("Entity", "posX");
@@ -58,7 +58,7 @@ public:
 
   double GetPosY()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.;
 
     CFieldID posYF = Sponge::Java::mapper->GetFieldID("Entity", "posY");
@@ -67,7 +67,7 @@ public:
 
   double GetPosZ()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.;
 
     CFieldID posZF = Sponge::Java::mapper->GetFieldID("Entity", "posZ");
@@ -81,7 +81,7 @@ public:
 
   double GetLastTickPosX()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.;
 
     CFieldID lastTickPosXF = Sponge::Java::mapper->GetFieldID("Entity", "lastTickPosX");
@@ -90,7 +90,7 @@ public:
 
   double GetLastTickPosY()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.;
 
     CFieldID lastTickPosYF = Sponge::Java::mapper->GetFieldID("Entity", "lastTickPosY");
@@ -99,7 +99,7 @@ public:
 
   double GetLastTickPosZ()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return 0.;
 
     CFieldID lastTickPosZF = Sponge::Java::mapper->GetFieldID("Entity", "lastTickPosZ");
@@ -113,7 +113,7 @@ public:
 
   std::string GetName()
   {
-    if (m_instance == nullptr)
+    if (this->GetInstance() == nullptr)
       return "";
 
     CMethodID getNameM = Sponge::Java::mapper->GetMethodID("Entity", "getName");
