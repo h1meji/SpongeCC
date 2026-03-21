@@ -13,38 +13,38 @@
 //
 void Sponge::Gui::RenderHud()
 {
-    Performance::HudCall();
+  Performance::HudCall();
 
-    Sponge::Modules::RenderHud();
+  Sponge::Modules::RenderHud();
 
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, Settings::Style::hud_rounding);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, FloatToImVec4(Settings::Style::hud_background_color));
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, Settings::Style::hud_rounding);
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
+  ImGui::PushStyleColor(ImGuiCol_WindowBg, FloatToImVec4(Settings::Style::hud_background_color));
 
-    ImGui::SetNextWindowSize(ImVec2(0, 35));
-    ImGui::SetNextWindowPos(ImVec2(10, 10));
-    ImGui::Begin("title_bar", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus);
+  ImGui::SetNextWindowSize(ImVec2(0, 35));
+  ImGui::SetNextWindowPos(ImVec2(10, 10));
+  ImGui::Begin("title_bar", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus);
 
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2);
+  ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2);
 
-    ImGui::PushFont(Fonts::JetBrains14);
+  ImGui::PushFont(Fonts::JetBrains14);
 
-    ImGui::TextColored(FloatToImVec4(Settings::Style::accent_color), Components::StyleFormat(Sponge::ClientName).c_str());
+  ImGui::TextColored(FloatToImVec4(Settings::Style::accent_color), Components::StyleFormat(Sponge::ClientName).c_str());
 
-    ImGui::SameLine();
+  ImGui::SameLine();
 
-    Components::VerticalSeperator();
+  Components::VerticalSeperator();
 
-    ImGui::SameLine();
+  ImGui::SameLine();
 
-    ImGui::TextColored(FloatToImVec4(Settings::Style::text_color), Components::StyleFormat(Sponge::ClientVersion).c_str());
+  ImGui::TextColored(FloatToImVec4(Settings::Style::text_color), Components::StyleFormat(Sponge::ClientVersion).c_str());
 
-    ImGui::PopFont();
+  ImGui::PopFont();
 
-    ImGui::End();
+  ImGui::End();
 
-    Notification::Render();
+  Notification::Render();
 
-    ImGui::PopStyleColor(1);
-    ImGui::PopStyleVar(2);
+  ImGui::PopStyleColor(1);
+  ImGui::PopStyleVar(2);
 }

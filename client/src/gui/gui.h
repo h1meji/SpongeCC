@@ -43,5 +43,10 @@ namespace Sponge::Gui
     inline ImFont *JetBrains12;
     inline ImFont *JetBrains14;
     inline ImFont *JetBrains16;
+
+    inline ImVec2 CalcTextSize(ImFont *font, float size, const char *text)
+    {
+        return font->CalcTextSizeA(size + 4, FLT_MAX, 0.0f, text);
+    }
   }
 }
