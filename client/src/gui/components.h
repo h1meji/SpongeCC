@@ -106,4 +106,280 @@ namespace Sponge::Gui::Components
 
     return pressed;
   }
+
+  // behaviors
+  inline bool CheckboxBehavior(const char *label, bool *v)
+  {
+    ImGuiWindow *window = ImGui::GetCurrentWindow();
+    if (window->SkipItems)
+      return false;
+
+    ImGuiContext &g = *GImGui;
+    const ImGuiStyle &style = g.Style;
+    const ImGuiID id = window->GetID(label);
+    const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
+
+    const float square_sz = ImGui::GetFrameHeight();
+    const ImVec2 pos = window->DC.CursorPos;
+    const ImVec2 total_bb_max(pos.x + square_sz + (label_size.x > 0.0f ? style.ItemInnerSpacing.x + label_size.x : 0.0f), pos.y + label_size.y + style.FramePadding.y * 2.0f);
+    const ImRect total_bb(pos, total_bb_max);
+    ImGui::ItemSize(total_bb, style.FramePadding.y);
+    if (!ImGui::ItemAdd(total_bb, id))
+    {
+      IMGUI_TEST_ENGINE_ITEM_INFO(id, label, g.LastItemData.StatusFlags | ImGuiItemStatusFlags_Checkable | (*v ? ImGuiItemStatusFlags_Checked : 0));
+      return false;
+    }
+
+    bool hovered, held;
+    bool pressed = ImGui::ButtonBehavior(total_bb, id, &hovered, &held);
+    if (pressed)
+    {
+      *v = !(*v);
+      ImGui::MarkItemEdited(id);
+    }
+
+    const ImVec2 check_bb_max(pos.x + square_sz, pos.y + square_sz);
+    const ImRect check_bb(pos, check_bb_max);
+    ImGui::RenderNavHighlight(total_bb, id);
+    ImGui::RenderFrame(check_bb.Min, check_bb.Max, ImGui::GetColorU32((held && hovered) ? ImGuiCol_FrameBgActive : hovered ? ImGuiCol_FrameBgHovered
+                                                                                                                           : ImGuiCol_FrameBg),
+                       true, style.FrameRounding);
+    ImU32 check_col = ImGui::GetColorU32(ImGuiCol_CheckMark);
+    bool mixed_value = (g.LastItemData.ItemFlags & ImGuiItemFlags_MixedValue) != 0;
+    if (mixed_value)
+    {
+      // Undocumented tristate/mixed/indeterminate checkbox (#2644)
+      // This may seem awkwardly designed because the aim is to make ImGuiItemFlags_MixedValue supported by all widgets (not just checkbox)
+      ImVec2 pad(ImMax(1.0f, IM_FLOOR(square_sz / 3.6f)), ImMax(1.0f, IM_FLOOR(square_sz / 3.6f)));
+      ImVec2 min_r(check_bb.Min.x + pad.x, check_bb.Min.y + pad.y);
+      ImVec2 max_r(check_bb.Max.x - pad.x, check_bb.Max.y - pad.y);
+      window->DrawList->AddRectFilled(min_r, max_r, check_col, style.FrameRounding);
+    }
+    else if (*v)
+    {
+      const float pad = 2.0f;
+      // ImGui::RenderCheckMark(window->DrawList, check_bb.Min + ImVec2(pad, pad), check_col, square_sz - pad * 2.0f);
+      window->DrawList->AddRectFilled(ImVec2(check_bb.Min.x + pad, check_bb.Min.y + pad), ImVec2(check_bb.Max.x - pad, check_bb.Max.y - pad), check_col, style.FrameRounding);
+    }
+
+    ImVec2 label_pos = ImVec2(check_bb.Max.x + style.ItemInnerSpacing.x, check_bb.Min.y + style.FramePadding.y);
+    if (g.LogEnabled)
+      ImGui::LogRenderedText(&label_pos, mixed_value ? "[~]" : *v ? "[x]"
+                                                                  : "[ ]");
+    if (label_size.x > 0.0f)
+      ImGui::RenderText(label_pos, label);
+
+    IMGUI_TEST_ENGINE_ITEM_INFO(id, label, g.LastItemData.StatusFlags | ImGuiItemStatusFlags_Checkable | (*v ? ImGuiItemStatusFlags_Checked : 0));
+    return pressed;
+  }
+
+  inline bool SliderBehaviour(const char *label, ImGuiDataType data_type, void *p_data, const void *p_min, const void *p_max, const char *format, ImGuiSliderFlags flags)
+  {
+    ImGuiWindow *window = ImGui::GetCurrentWindow();
+    if (window->SkipItems)
+      return false;
+
+    ImGuiContext &g = *GImGui;
+    const ImGuiStyle &style = g.Style;
+    const ImGuiID id = window->GetID(label);
+    const float w = 440;
+
+    const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
+    const ImRect frame_bb(window->DC.CursorPos, window->DC.CursorPos + ImVec2(w, label_size.y + style.FramePadding.y));
+    const ImRect total_bb(frame_bb.Min, frame_bb.Max);
+
+    const bool temp_input_allowed = (flags & ImGuiSliderFlags_NoInput) == 0;
+    ImGui::ItemSize(total_bb, style.FramePadding.y);
+    if (!ImGui::ItemAdd(total_bb, id, &frame_bb, temp_input_allowed ? ImGuiItemFlags_Inputable : 0))
+      return false;
+
+    // Default format string when passing NULL
+    if (format == NULL)
+      format = ImGui::DataTypeGetInfo(data_type)->PrintFmt;
+
+    const bool hovered = ImGui::ItemHoverable(frame_bb, id, g.LastItemData.ItemFlags);
+    bool temp_input_is_active = temp_input_allowed && ImGui::TempInputIsActive(id);
+    if (!temp_input_is_active)
+    {
+      // Tabbing or Ctrl+Click on Slider turns it into an input box
+      const bool clicked = hovered && ImGui::IsMouseClicked(0, ImGuiInputFlags_None, id);
+      const bool make_active = (clicked || g.NavActivateId == id);
+      if (make_active && clicked)
+        ImGui::SetKeyOwner(ImGuiKey_MouseLeft, id);
+      if (make_active && temp_input_allowed)
+        if ((clicked && g.IO.KeyCtrl) || (g.NavActivateId == id && (g.NavActivateFlags & ImGuiActivateFlags_PreferInput)))
+          temp_input_is_active = true;
+
+      // Store initial value (not used by main lib but available as a convenience but some mods e.g. to revert)
+      if (make_active)
+        memcpy(&g.ActiveIdValueOnActivation, p_data, ImGui::DataTypeGetInfo(data_type)->Size);
+
+      if (make_active && !temp_input_is_active)
+      {
+        ImGui::SetActiveID(id, window);
+        ImGui::SetFocusID(id, window);
+        ImGui::FocusWindow(window);
+        g.ActiveIdUsingNavDirMask |= (1 << ImGuiDir_Left) | (1 << ImGuiDir_Right);
+      }
+    }
+
+    if (temp_input_is_active)
+    {
+      // Only clamp Ctrl+Click input when ImGuiSliderFlags_ClampOnInput is set (generally via ImGuiSliderFlags_AlwaysClamp)
+      const bool clamp_enabled = (flags & ImGuiSliderFlags_ClampOnInput) != 0;
+      return ImGui::TempInputScalar(frame_bb, id, label, data_type, p_data, format, clamp_enabled ? p_min : NULL, clamp_enabled ? p_max : NULL);
+    }
+
+    // Draw frame
+    const ImU32 frame_col = ImGui::GetColorU32(g.ActiveId == id ? ImGuiCol_FrameBgActive : hovered ? ImGuiCol_FrameBgHovered
+                                                                                                   : ImGuiCol_FrameBg);
+    ImGui::RenderNavCursor(frame_bb, id);
+    ImGui::RenderFrame(frame_bb.Min, frame_bb.Max, frame_col, true, g.Style.FrameRounding);
+
+    // Slider behavior
+    ImRect grab_bb;
+    const bool value_changed = ImGui::SliderBehavior(frame_bb, id, data_type, p_data, p_min, p_max, format, flags, &grab_bb);
+    if (value_changed)
+      ImGui::MarkItemEdited(id);
+
+    // Render grab
+    ImVec2 modified_grab_bb_min = ImVec2(frame_bb.Min.x + 3, frame_bb.Min.y + 3);
+    ImVec2 modified_grab_bb_max = ImVec2(grab_bb.Max.x - 1, grab_bb.Max.y - 1);
+    if (grab_bb.Max.x > grab_bb.Min.x)
+      window->DrawList->AddRectFilled(modified_grab_bb_min, modified_grab_bb_max, ImGui::GetColorU32(g.ActiveId == id ? ImGuiCol_SliderGrabActive : ImGuiCol_SliderGrab), style.GrabRounding);
+
+    // Display value using user-provided display format so user can add prefix/suffix/decorations to the value.
+    char value_buf[64];
+    const char *value_buf_end = value_buf + ImGui::DataTypeFormatString(value_buf, IM_ARRAYSIZE(value_buf), data_type, p_data, format);
+    if (g.LogEnabled)
+      ImGui::LogSetNextTextDecoration("{", "}");
+    ImGui::RenderTextClipped(frame_bb.Min, frame_bb.Max, value_buf, value_buf_end, NULL, ImVec2(0.5f, 0.5f));
+
+    // if (label_size.x > 0.0f)
+    //   ImGui::RenderText(ImVec2(frame_bb.Max.x + style.ItemInnerSpacing.x, frame_bb.Min.y + style.FramePadding.y), label);
+
+    IMGUI_TEST_ENGINE_ITEM_INFO(id, label, g.LastItemData.StatusFlags | (temp_input_allowed ? ImGuiItemStatusFlags_Inputable : 0));
+    return value_changed;
+  }
+
+  // MAIN COMPONENTS
+  inline void HorizontalSeperator()
+  {
+    ImGui::Dummy(ImVec2(0, 10));
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() - 6.f);
+    ImVec2 start = ImGui::GetCursorScreenPos();
+    ImDrawList *dl = ImGui::GetWindowDrawList();
+    dl->AddLine(
+        ImVec2(start.x + 10.f, start.y),
+        ImVec2(start.x + ImGui::GetWindowWidth() - 10.f, start.y),
+        ImGui::GetColorU32(ImGuiCol_Separator),
+        2.f);
+
+    ImGui::Dummy(ImVec2(0, 2));
+    ImGui::Dummy(ImVec2(0, 10));
+  }
+
+  inline void Description(const char *description)
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    float col[4] = {0.655f, 0.655f, 0.655f, 1.f};
+    ColoredText(description, col, Sponge::Gui::Fonts::JetBrains10);
+  }
+
+  inline bool SliderInt(const char *label, int *v, int v_min, int v_max, const char *format = "%d", ImGuiSliderFlags flags = 0)
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::text_color);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    bool x = SliderBehaviour(("##" + std::string(label)).c_str(), ImGuiDataType_S32, v, &v_min, &v_max, format, flags);
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    return x;
+  }
+
+  inline bool SliderFloat(const char *label, float *v, float v_min, float v_max, const char *format = "%.1f", ImGuiSliderFlags flags = 0)
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::text_color);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    bool x = SliderBehaviour(("##" + std::string(label)).c_str(), ImGuiDataType_Float, v, &v_min, &v_max, format, flags);
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    return x;
+  }
+
+  inline bool Checkbox(const char *label, bool *v)
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::text_color);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - 40.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    bool x = CheckboxBehavior(("##" + std::string(label)).c_str(), v);
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    return x;
+  }
+
+  inline bool RangeInt(const char *label, int *v1, int *v2, int v_min, int v_max, const char *format)
+  {
+    return false;
+  }
+
+  inline bool RangeFloat(const char *label, float *v1, float *v2, float v_min, float v_max, const char *format)
+  {
+    return false;
+  }
+
+  inline bool TextInput(const char *label, const char *placeholder, char *buf, size_t buf_size, ImGuiInputTextFlags flags)
+  {
+    return false;
+  }
+
+  inline bool Button(const char *label)
+  {
+    return false;
+  }
+
+  inline bool ColorPicker(const char *label, float col[4])
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::text_color);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - 40.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+    ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
+    bool x = ImGui::ColorEdit4(("##" + std::string(label)).c_str(), col, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel);
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar(1);
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    return x;
+  }
+
+  inline bool DropDown(const char *label, const char *items[], int *item_current, int items_count)
+  {
+    return false;
+  }
 }

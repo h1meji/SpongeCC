@@ -150,31 +150,56 @@ void Sponge::Gui::RenderMenu()
   // settings
   if (selectedCategory == -1)
   {
-    ImGui::Checkbox("Lowercase Style", &Settings::Style::lowercase);
-    if (ImGui::SliderInt("Window Rounding", &Settings::Style::window_rounding, 0, 100))
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 10.f);
+
+    Components::Checkbox("Lowercase Style", &Settings::Style::lowercase);
+    if (Components::SliderInt("Window Rounding", &Settings::Style::window_rounding, 0, 100))
     {
       ImGuiStyle &style = ImGui::GetStyle();
       style.WindowRounding = Settings::Style::window_rounding;
       style.ChildRounding = Settings::Style::window_rounding;
+      style.GrabRounding = Settings::Style::hud_rounding;
     }
-    ImGui::SliderInt("Hud Rounding", &Settings::Style::hud_rounding, 0, 36);
-    ImGui::ColorEdit4("Accent Color", Settings::Style::accent_color);
-    ImGui::ColorEdit4("Accent Color 2", Settings::Style::accent_color2);
-    if (ImGui::ColorEdit4("Background Color", Settings::Style::background_color))
+    if (Components::SliderInt("Hud Rounding", &Settings::Style::hud_rounding, 0, 36))
+    {
+      ImGuiStyle &style = ImGui::GetStyle();
+      style.FrameRounding = Settings::Style::hud_rounding;
+      style.GrabRounding = Settings::Style::hud_rounding;
+    }
+
+    Components::HorizontalSeperator();
+
+    if (Components::ColorPicker("Accent Color", Settings::Style::accent_color))
     {
       ImGuiStyle &style = ImGui::GetStyle();
       ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_WindowBg] = ImVec4(Gui::FloatToImVec4(Settings::Style::background_color));
+      colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::accent_color);
+      colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::accent_color);
+      colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::accent_color);
     }
-    ImGui::ColorEdit4("Hud Background Color", Settings::Style::hud_background_color);
-    ImGui::ColorEdit4("Text Color", Settings::Style::text_color);
+    if (Components::ColorPicker("Accent Color 2", Settings::Style::accent_color2))
     {
       ImGuiStyle &style = ImGui::GetStyle();
       ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_Text] = ImVec4(Gui::FloatToImVec4(Settings::Style::text_color));
+      colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::accent_color2);
+      colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::accent_color2);
+      colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::accent_color2);
     }
-    ImGui::ColorEdit4("Red Color", Settings::Style::red_color);
-    ImGui::ColorEdit4("Green Color", Settings::Style::green_color);
+    if (Components::ColorPicker("Background Color", Settings::Style::background_color))
+    {
+      ImGuiStyle &style = ImGui::GetStyle();
+      ImVec4 *colors = style.Colors;
+      colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::background_color);
+    }
+    Components::ColorPicker("Hud Background Color", Settings::Style::hud_background_color);
+    Components::ColorPicker("Text Color", Settings::Style::text_color);
+    {
+      ImGuiStyle &style = ImGui::GetStyle();
+      ImVec4 *colors = style.Colors;
+      colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::text_color);
+    }
+    Components::ColorPicker("Red Color", Settings::Style::red_color);
+    Components::ColorPicker("Green Color", Settings::Style::green_color);
   }
 
   // configs
@@ -216,6 +241,7 @@ void Sponge::Gui::RenderMenu()
     }
   }
 
+  // category based
   if (selectedCategory >= 0)
   {
     bool drewAnything = false;

@@ -108,6 +108,16 @@ void Sponge::Gui::SetupImGuiStyle()
   style.WindowPadding = ImVec2(10.f, 10.f);
   style.WindowBorderSize = 0.f;
 
-  colors[ImGuiCol_WindowBg] = ImVec4(Gui::FloatToImVec4(Settings::Style::background_color));
-  colors[ImGuiCol_Text] = ImVec4(Gui::FloatToImVec4(Settings::Style::text_color));
+  style.FrameRounding = Settings::Style::hud_rounding;
+  style.GrabRounding = Settings::Style::hud_rounding;
+
+  colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::background_color);
+  colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::text_color);
+
+  colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::accent_color2);
+  colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::accent_color);
+  colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::accent_color);
+  colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::accent_color);
+  colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::accent_color2);
+  colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::accent_color2);
 }
