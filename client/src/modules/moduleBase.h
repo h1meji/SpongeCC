@@ -18,10 +18,12 @@ public:
   virtual bool Toggle() = 0;
 
   virtual std::string GetName() = 0;
+  virtual std::string GetDescription() = 0;
   virtual Sponge::Modules::Category GetCategory() = 0;
   virtual int GetKey() = 0;
 
 private:
   std::string m_name;
+  std::string m_description;
   Sponge::Modules::Category m_category;
 };

@@ -10,6 +10,7 @@
 #include "sdk/clientCache.h"
 #include "util/keys.h"
 #include "config/settings.h"
+#include "gui/components.h"
 
 class LeftClicker : public ModuleBase
 {
@@ -58,9 +59,8 @@ public:
   void RenderHud() {};
   void RenderMenu()
   {
-    ImGui::Checkbox("Enabled##lc", &Sponge::Settings::LeftClicker::Enabled);
-    ImGui::SliderInt("Min CPS##lc", &Sponge::Settings::LeftClicker::MinCps, 1, Sponge::Settings::LeftClicker::MaxCps, "%d CPS");
-    ImGui::SliderInt("Max CPS##lc", &Sponge::Settings::LeftClicker::MaxCps, Sponge::Settings::LeftClicker::MinCps, 30, "%d CPS");
+    Sponge::Gui::Components::SliderInt("Min CPS", &Sponge::Settings::LeftClicker::MinCps, 1, Sponge::Settings::LeftClicker::MaxCps, "%d CPS");
+    Sponge::Gui::Components::SliderInt("Max CPS", &Sponge::Settings::LeftClicker::MaxCps, Sponge::Settings::LeftClicker::MinCps, 30, "%d CPS");
   }
 
   bool IsEnabled() { return Sponge::Settings::LeftClicker::Enabled; }
@@ -72,11 +72,13 @@ public:
   }
 
   std::string GetName() { return m_name; }
+  std::string GetDescription() { return m_description; }
   Sponge::Modules::Category GetCategory() { return m_category; }
   int GetKey() { return Sponge::Settings::LeftClicker::Key; }
 
 private:
   std::string m_name = "Left Clicker";
+  std::string m_description = "Automatically spams left mouse clicks at a set speed.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::COMBAT;
 
   long m_lastClickTime = 0;

@@ -154,6 +154,14 @@ bool Sponge::Config::IsValidObject(const json &j, std::string key)
 
 bool Sponge::Config::LoadSettingsFromJson(const json &j)
 {
+  if (IsValidObject(j, "Style"))
+  {
+    const auto &style = j["Style"];
+    Settings::Style::Lowercase = style.value("Lowercase", true);
+    Settings::Style::WindowRounding = style.value("WindowRounding", 5);
+    Settings::Style::HudRounding = style.value("HudRounding", 3);
+  }
+
   if (IsValidObject(j, "LeftClicker"))
   {
     const auto &leftClicker = j["LeftClicker"];
@@ -170,11 +178,47 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::NoRightClickDelay::Key = noRightClickDelay.value("Key", 0x0);
   }
 
+  if (IsValidObject(j, "PlayerESP"))
+  {
+    const auto &playerESP = j["PlayerESP"];
+    Settings::PlayerESP::Enabled = playerESP.value("Enabled", false);
+    Settings::PlayerESP::Key = playerESP.value("Key", 0x0);
+    Settings::PlayerESP::ShowName = playerESP.value("ShowName", true);
+    Settings::PlayerESP::ShowHealth = playerESP.value("ShowHealth", true);
+  }
+
+  if (IsValidObject(j, "DebugHUD"))
+  {
+    const auto &debugHUD = j["DebugHUD"];
+    Settings::DebugHUD::Enabled = debugHUD.value("Enabled", false);
+    Settings::DebugHUD::Key = debugHUD.value("Key", 0x0);
+    Settings::DebugHUD::MaxGraphSize = debugHUD.value("MaxGraphSize", 25);
+  }
+
+  if (IsValidObject(j, "InfoDock"))
+  {
+    const auto &infoDock = j["InfoDock"];
+    Settings::InfoDock::Enabled = infoDock.value("Enabled", false);
+    Settings::InfoDock::Key = infoDock.value("Key", 0x0);
+    Settings::InfoDock::ShowFPS = infoDock.value("ShowFPS", true);
+    Settings::InfoDock::ShowPing = infoDock.value("ShowPing", true);
+    Settings::InfoDock::ShowTPS = infoDock.value("ShowTPS", true);
+    Settings::InfoDock::ShowSpeed = infoDock.value("ShowSpeed", true);
+    Settings::InfoDock::ShowCoords = infoDock.value("ShowCoords", true);
+    Settings::InfoDock::ShowUsername = infoDock.value("ShowUsername", true);
+    Settings::InfoDock::ShowIRLTime = infoDock.value("ShowIRLTime", true);
+  }
+
   return true;
 }
 
 bool Sponge::Config::SaveSettingsToJson(json &j)
 {
+  j["Style"] = {
+      {"Lowercase", Settings::Style::Lowercase},
+      {"WindowRounding", Settings::Style::WindowRounding},
+      {"HudRounding", Settings::Style::HudRounding}};
+
   j["LeftClicker"] = {
       {"Enabled", Settings::LeftClicker::Enabled},
       {"Key", Settings::LeftClicker::Key},
@@ -184,6 +228,28 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
   j["NoRightClickDelay"] = {
       {"Enabled", Settings::NoRightClickDelay::Enabled},
       {"Key", Settings::NoRightClickDelay::Key}};
+
+  j["PlayerESP"] = {
+      {"Enabled", Settings::PlayerESP::Enabled},
+      {"Key", Settings::PlayerESP::Key},
+      {"ShowName", Settings::PlayerESP::ShowName},
+      {"ShowHealth", Settings::PlayerESP::ShowHealth}};
+
+  j["DebugHUD"] = {
+      {"Enabled", Settings::DebugHUD::Enabled},
+      {"Key", Settings::DebugHUD::Key},
+      {"MaxGraphSize", Settings::DebugHUD::MaxGraphSize}};
+
+  j["InfoDock"] = {
+      {"Enabled", Settings::InfoDock::Enabled},
+      {"Key", Settings::InfoDock::Key},
+      {"ShowFPS", Settings::InfoDock::ShowFPS},
+      {"ShowPing", Settings::InfoDock::ShowPing},
+      {"ShowTPS", Settings::InfoDock::ShowTPS},
+      {"ShowSpeed", Settings::InfoDock::ShowSpeed},
+      {"ShowCoords", Settings::InfoDock::ShowCoords},
+      {"ShowUsername", Settings::InfoDock::ShowUsername},
+      {"ShowIRLTime", Settings::InfoDock::ShowIRLTime}};
 
   return true;
 }

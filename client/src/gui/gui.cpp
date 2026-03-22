@@ -103,21 +103,21 @@ void Sponge::Gui::SetupImGuiStyle()
   io.Fonts->Build();
   io.FontDefault = Fonts::JetBrains14;
 
-  style.WindowRounding = Settings::Style::window_rounding;
-  style.ChildRounding = Settings::Style::window_rounding;
+  style.WindowRounding = Settings::Style::WindowRounding;
+  style.ChildRounding = Settings::Style::WindowRounding;
   style.WindowPadding = ImVec2(10.f, 10.f);
   style.WindowBorderSize = 0.f;
 
-  style.FrameRounding = Settings::Style::hud_rounding;
-  style.GrabRounding = Settings::Style::hud_rounding;
+  style.FrameRounding = Settings::Style::HudRounding;
+  style.GrabRounding = Settings::Style::HudRounding;
 
-  colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::background_color);
-  colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::text_color);
+  colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::BackgroundColor);
+  colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::TextColor);
 
-  colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::accent_color2);
-  colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::accent_color);
-  colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::accent_color);
-  colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::accent_color);
-  colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::accent_color2);
-  colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::accent_color2);
+  colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
+  colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
+  colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
 }

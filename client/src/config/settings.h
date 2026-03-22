@@ -9,16 +9,16 @@ namespace Sponge
     //
     namespace Style
     {
-      inline bool lowercase = true;
-      inline int window_rounding = 5;
-      inline int hud_rounding = 3;
-      inline float accent_color[4] = {0.471f, 0.282f, 0.667f, 1.f};
-      inline float accent_color2[4] = {0.627f, 0.478f, 0.78f, 1.f};
-      inline float background_color[4] = {0.f, 0.f, 0.f, 0.8f};
-      inline float hud_background_color[4] = {0.f, 0.f, 0.f, 0.8f};
-      inline float text_color[4] = {1.f, 1.f, 1.f, 1.f};
-      inline float red_color[4] = {0.976f, 0.388f, 0.388f, 1.f};
-      inline float green_color[4] = {0.459f, 0.976f, 0.388f, 1.f};
+      inline bool Lowercase = true;
+      inline int WindowRounding = 5;
+      inline int HudRounding = 3;
+      inline float AccentColor[4] = {0.471f, 0.282f, 0.667f, 1.f};
+      inline float AccentColor2[4] = {0.627f, 0.478f, 0.78f, 1.f};
+      inline float BackgroundColor[4] = {0.f, 0.f, 0.f, 0.8f};
+      inline float HudBackgroundColor[4] = {0.f, 0.f, 0.f, 0.8f};
+      inline float TextColor[4] = {1.f, 1.f, 1.f, 1.f};
+      inline float RedColor[4] = {0.976f, 0.388f, 0.388f, 1.f};
+      inline float GreenColor[4] = {0.459f, 0.976f, 0.388f, 1.f};
     }
 
     //
@@ -50,6 +50,7 @@ namespace Sponge
       inline int Key = 0x0;
       inline bool ShowName = true;
       inline bool ShowHealth = true;
+      inline float LineColor[4] = {1.f, 1.f, 1.f, 1.f};
     }
 
     //

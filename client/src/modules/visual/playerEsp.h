@@ -6,6 +6,7 @@
 #include "util/keys.h"
 #include "config/settings.h"
 #include "util/camera.h"
+#include "gui/components.h"
 #include <gl/GL.h>
 
 class PlayerESP : public ModuleBase
@@ -106,9 +107,12 @@ public:
   void RenderHud() {};
   void RenderMenu()
   {
-    ImGui::Checkbox("Enabled##pesp", &Sponge::Settings::PlayerESP::Enabled);
-    ImGui::Checkbox("Show Names##pesp", &Sponge::Settings::PlayerESP::ShowName);
-    ImGui::Checkbox("Show Health##pesp", &Sponge::Settings::PlayerESP::ShowHealth);
+    Sponge::Gui::Components::Checkbox("Show Names", &Sponge::Settings::PlayerESP::ShowName);
+    Sponge::Gui::Components::Checkbox("Show Health", &Sponge::Settings::PlayerESP::ShowHealth);
+
+    Sponge::Gui::Components::HorizontalSeperator();
+
+    Sponge::Gui::Components::ColorPicker("Line Color", Sponge::Settings::PlayerESP::LineColor);
   }
 
   bool IsEnabled() { return Sponge::Settings::PlayerESP::Enabled; }
@@ -120,10 +124,12 @@ public:
   }
 
   std::string GetName() { return m_name; }
+  std::string GetDescription() { return m_description; }
   Sponge::Modules::Category GetCategory() { return m_category; }
   int GetKey() { return Sponge::Settings::PlayerESP::Key; }
 
 private:
-  std::string m_name = "ESP";
+  std::string m_name = "Player ESP";
+  std::string m_description = "Highlights players through walls for easier visibility.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::VISUAL;
 };

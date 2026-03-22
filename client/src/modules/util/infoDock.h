@@ -6,6 +6,7 @@
 #include "sdk/clientCache.h"
 #include "util/keys.h"
 #include "config/settings.h"
+#include "gui/components.h"
 
 class InfoDock : public ModuleBase
 {
@@ -20,9 +21,9 @@ public:
 
     bool first = true;
 
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, Sponge::Settings::Style::hud_rounding);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, Sponge::Settings::Style::HudRounding);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::hud_background_color));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::HudBackgroundColor));
 
     ImGuiViewport *viewport = ImGui::GetMainViewport();
     ImVec2 pos = ImVec2(viewport->Pos.x + viewport->Size.x * 0.5f, viewport->Pos.y + 10.0f);
@@ -44,9 +45,9 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.0f", Sponge::ClientCache::fps);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%.0f", Sponge::ClientCache::fps);
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("FPS").c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::AccentColor), Sponge::Gui::Components::StyleFormat("FPS").c_str());
 
       ImGui::SameLine();
       first = false;
@@ -60,9 +61,9 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.0f", Sponge::ClientCache::ping);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%.0f", Sponge::ClientCache::ping);
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("MS").c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::AccentColor), Sponge::Gui::Components::StyleFormat("MS").c_str());
 
       ImGui::SameLine();
       first = false;
@@ -76,9 +77,9 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.0f", Sponge::ClientCache::tps);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%.0f", Sponge::ClientCache::tps);
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("TPS").c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::AccentColor), Sponge::Gui::Components::StyleFormat("TPS").c_str());
 
       ImGui::SameLine();
       first = false;
@@ -102,9 +103,9 @@ public:
       float actualWidth = ImGui::CalcTextSize(speedStr).x;
       ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (numWidth - actualWidth)); // right-align
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%s", speedStr);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%s", speedStr);
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("BPS").c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::AccentColor), Sponge::Gui::Components::StyleFormat("BPS").c_str());
 
       ImGui::SameLine();
       first = false;
@@ -118,17 +119,17 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", Sponge::ClientCache::player.pos.x);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%.1f", Sponge::ClientCache::player.pos.x);
 
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("/").c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::AccentColor), Sponge::Gui::Components::StyleFormat("/").c_str());
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", Sponge::ClientCache::player.pos.y);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%.1f", Sponge::ClientCache::player.pos.y);
 
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::accent_color), Sponge::Gui::Components::StyleFormat("/").c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::AccentColor), Sponge::Gui::Components::StyleFormat("/").c_str());
       ImGui::SameLine();
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), "%.1f", Sponge::ClientCache::player.pos.z);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%.1f", Sponge::ClientCache::player.pos.z);
 
       ImGui::SameLine();
       first = false;
@@ -142,7 +143,7 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), Sponge::ClientCache::username.c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), Sponge::ClientCache::username.c_str());
 
       ImGui::SameLine();
       first = false;
@@ -162,7 +163,7 @@ public:
       char buffer[80];
       std::strftime(buffer, sizeof(buffer), "%H:%M:%S", &timeInfo);
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::text_color), buffer);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), buffer);
 
       ImGui::SameLine();
       first = false;
@@ -177,14 +178,13 @@ public:
   }
   void RenderMenu()
   {
-    ImGui::Checkbox("Enabled##infodock", &Sponge::Settings::InfoDock::Enabled);
-    ImGui::Checkbox("Show FPS##infodock", &Sponge::Settings::InfoDock::ShowFPS);
-    ImGui::Checkbox("Show Ping##infodock", &Sponge::Settings::InfoDock::ShowPing);
-    ImGui::Checkbox("Show TPS##infodock", &Sponge::Settings::InfoDock::ShowTPS);
-    ImGui::Checkbox("Show Speed##infodock", &Sponge::Settings::InfoDock::ShowSpeed);
-    ImGui::Checkbox("Show Coords##infodock", &Sponge::Settings::InfoDock::ShowCoords);
-    ImGui::Checkbox("Show Username##infodock", &Sponge::Settings::InfoDock::ShowUsername);
-    ImGui::Checkbox("Show IRL Time##infodock", &Sponge::Settings::InfoDock::ShowIRLTime);
+    Sponge::Gui::Components::Checkbox("Show FPS", &Sponge::Settings::InfoDock::ShowFPS);
+    Sponge::Gui::Components::Checkbox("Show Ping", &Sponge::Settings::InfoDock::ShowPing);
+    Sponge::Gui::Components::Checkbox("Show TPS", &Sponge::Settings::InfoDock::ShowTPS);
+    Sponge::Gui::Components::Checkbox("Show Speed", &Sponge::Settings::InfoDock::ShowSpeed);
+    Sponge::Gui::Components::Checkbox("Show Coords", &Sponge::Settings::InfoDock::ShowCoords);
+    Sponge::Gui::Components::Checkbox("Show Username", &Sponge::Settings::InfoDock::ShowUsername);
+    Sponge::Gui::Components::Checkbox("Show IRL Time", &Sponge::Settings::InfoDock::ShowIRLTime);
   }
 
   bool IsEnabled() { return Sponge::Settings::InfoDock::Enabled; }
@@ -196,10 +196,12 @@ public:
   }
 
   std::string GetName() { return m_name; }
+  std::string GetDescription() { return m_description; }
   Sponge::Modules::Category GetCategory() { return m_category; }
   int GetKey() { return Sponge::Settings::InfoDock::Key; }
 
 private:
   std::string m_name = "Info Dock";
+  std::string m_description = "Shows basic info like coordinates, FPS, and username on screen.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::UTIL;
 };

@@ -5,6 +5,7 @@
 #include "sdk/clientCache.h"
 #include "util/keys.h"
 #include "config/settings.h"
+#include "gui/components.h"
 
 class NoRightClickDelay : public ModuleBase
 {
@@ -21,7 +22,6 @@ public:
   void RenderHud() {};
   void RenderMenu()
   {
-    ImGui::Checkbox("Enabled##nrcd", &Sponge::Settings::NoRightClickDelay::Enabled);
   }
 
   bool IsEnabled() { return Sponge::Settings::NoRightClickDelay::Enabled; }
@@ -33,10 +33,12 @@ public:
   }
 
   std::string GetName() { return m_name; }
+  std::string GetDescription() { return m_description; }
   Sponge::Modules::Category GetCategory() { return m_category; }
   int GetKey() { return Sponge::Settings::NoRightClickDelay::Key; }
 
 private:
   std::string m_name = "No Right Click Delay";
+  std::string m_description = "Removes the built-in delay between right clicks.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::UTIL;
 };

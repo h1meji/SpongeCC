@@ -17,9 +17,9 @@ void Sponge::Gui::RenderHud()
 
   Sponge::Modules::RenderHud();
 
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, Settings::Style::hud_rounding);
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, Settings::Style::HudRounding);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
-  ImGui::PushStyleColor(ImGuiCol_WindowBg, FloatToImVec4(Settings::Style::hud_background_color));
+  ImGui::PushStyleColor(ImGuiCol_WindowBg, FloatToImVec4(Settings::Style::HudBackgroundColor));
 
   ImGui::SetNextWindowSize(ImVec2(0, 35));
   ImGui::SetNextWindowPos(ImVec2(10, 10));
@@ -29,7 +29,7 @@ void Sponge::Gui::RenderHud()
 
   ImGui::PushFont(Fonts::JetBrains14);
 
-  ImGui::TextColored(FloatToImVec4(Settings::Style::accent_color), Components::StyleFormat(Sponge::ClientName).c_str());
+  ImGui::TextColored(FloatToImVec4(Settings::Style::AccentColor), Components::StyleFormat(Sponge::ClientName).c_str());
 
   ImGui::SameLine();
 
@@ -37,7 +37,7 @@ void Sponge::Gui::RenderHud()
 
   ImGui::SameLine();
 
-  ImGui::TextColored(FloatToImVec4(Settings::Style::text_color), Components::StyleFormat(Sponge::ClientVersion).c_str());
+  ImGui::TextColored(FloatToImVec4(Settings::Style::TextColor), Components::StyleFormat(Sponge::ClientVersion).c_str());
 
   ImGui::PopFont();
 

@@ -9,6 +9,7 @@
 #include "util/keys.h"
 #include "config/settings.h"
 #include "util/performance.h"
+#include "gui/components.h"
 
 class DebugHUD : public ModuleBase
 {
@@ -133,7 +134,7 @@ public:
   }
   void RenderMenu()
   {
-    ImGui::Checkbox("Enabled##dbhud", &Sponge::Settings::DebugHUD::Enabled);
+    Sponge::Gui::Components::SliderInt("Max Graph Size", &Sponge::Settings::DebugHUD::MaxGraphSize, 1, 1000);
   }
 
   bool IsEnabled() { return Sponge::Settings::DebugHUD::Enabled; }
@@ -145,11 +146,13 @@ public:
   }
 
   std::string GetName() { return m_name; }
+  std::string GetDescription() { return m_description; }
   Sponge::Modules::Category GetCategory() { return m_category; }
   int GetKey() { return Sponge::Settings::DebugHUD::Key; }
 
 private:
   std::string m_name = "Debug HUD";
+  std::string m_description = "Displays technical debug information about the game state.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::UTIL;
 
   // vars

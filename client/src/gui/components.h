@@ -16,7 +16,7 @@ namespace Sponge::Gui::Components
       return "";
 
     std::string result(text);
-    if (Settings::Style::lowercase)
+    if (Settings::Style::Lowercase)
     {
       std::transform(result.begin(), result.end(), result.begin(),
                      [](unsigned char c)
@@ -68,7 +68,7 @@ namespace Sponge::Gui::Components
     ImGui::PopFont();
   }
 
-  inline bool CategoryButton(const char *text, float *col = Settings::Style::text_color, bool selected = false)
+  inline bool CategoryButton(const char *text, float *col = Settings::Style::TextColor, bool selected = false)
   {
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.f, 0.f, 0.f, 0.f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.f, 0.f, 0.f, 0.f));
@@ -97,7 +97,7 @@ namespace Sponge::Gui::Components
       ImGui::GetWindowDrawList()->AddLine(
           ImVec2(cursorPos.x, cursorPos.y),
           ImVec2(cursorPos.x, cursorPos.y + 24),
-          ImColor(Gui::FloatToImVec4(Settings::Style::accent_color)),
+          ImColor(Gui::FloatToImVec4(Settings::Style::AccentColor)),
           2.0f);
       ImGui::Dummy(ImVec2(0, 2)); // advance cursor
     }
@@ -266,7 +266,7 @@ namespace Sponge::Gui::Components
   inline void HorizontalSeperator()
   {
     ImGui::Dummy(ImVec2(0, 10));
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() - 6.f);
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() - 10.f);
     ImVec2 start = ImGui::GetCursorScreenPos();
     ImDrawList *dl = ImGui::GetWindowDrawList();
     dl->AddLine(
@@ -291,7 +291,7 @@ namespace Sponge::Gui::Components
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
 
-    ColoredText(label, Settings::Style::text_color);
+    ColoredText(label, Settings::Style::TextColor);
 
     ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
@@ -308,7 +308,7 @@ namespace Sponge::Gui::Components
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
 
-    ColoredText(label, Settings::Style::text_color);
+    ColoredText(label, Settings::Style::TextColor);
 
     ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
@@ -325,7 +325,7 @@ namespace Sponge::Gui::Components
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
 
-    ColoredText(label, Settings::Style::text_color);
+    ColoredText(label, Settings::Style::TextColor);
 
     ImGui::SameLine(ImGui::GetWindowWidth() - 40.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
@@ -362,7 +362,7 @@ namespace Sponge::Gui::Components
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
 
-    ColoredText(label, Settings::Style::text_color);
+    ColoredText(label, Settings::Style::TextColor);
 
     ImGui::SameLine(ImGui::GetWindowWidth() - 40.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);

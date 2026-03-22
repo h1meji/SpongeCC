@@ -14,11 +14,12 @@ void Sponge::Gui::RenderMenu()
 {
   static int selectedCategory = 0;
   static std::vector<Modules::Category> categories = Modules::GetCategories();
+  static int selectedModule = -1;
 
   ImGui::SetNextWindowSize(ImVec2(820.f, 450.f));
   ImGui::Begin("sponge_menu", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
-  Components::ColoredText(Sponge::ClientName, Settings::Style::text_color);
+  Components::ColoredText(Sponge::ClientName, Settings::Style::TextColor);
 
   std::string placeholder_string = Components::StyleFormat("Search Modules...");
   ImVec2 placeholder_string_size = ImGui::CalcTextSize(placeholder_string.c_str());
@@ -64,7 +65,7 @@ void Sponge::Gui::RenderMenu()
   ImVec2 version_str_size = Fonts::CalcTextSize(Fonts::JetBrains12, 12, Components::StyleFormat(Sponge::ClientVersion).c_str());
   ImGui::SameLine(ImGui::GetWindowWidth() - version_str_size.x - 10.f);
   ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 3.f);
-  Components::ColoredText(Sponge::ClientVersion, Settings::Style::text_color, Fonts::JetBrains12);
+  Components::ColoredText(Sponge::ClientVersion, Settings::Style::TextColor, Fonts::JetBrains12);
 
   ImVec2 min = ImGui::GetWindowPos();
   ImVec2 max = ImVec2(
@@ -100,7 +101,7 @@ void Sponge::Gui::RenderMenu()
   // categories
   for (int i = 0; i < categories.size(); i++)
   {
-    if (Components::CategoryButton(Components::StyleFormat(Modules::CategoryToString(categories[i]).c_str()).c_str(), Settings::Style::text_color, i == selectedCategory))
+    if (Components::CategoryButton(Components::StyleFormat(Modules::CategoryToString(categories[i]).c_str()).c_str(), Settings::Style::TextColor, i == selectedCategory))
     {
       selectedCategory = i;
     }
@@ -118,17 +119,17 @@ void Sponge::Gui::RenderMenu()
 
   ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8.f);
 
-  if (Components::CategoryButton(Components::StyleFormat("Settings").c_str(), Settings::Style::text_color, -1 == selectedCategory))
+  if (Components::CategoryButton(Components::StyleFormat("Settings").c_str(), Settings::Style::TextColor, -1 == selectedCategory))
   {
     selectedCategory = -1;
   }
 
-  if (Components::CategoryButton(Components::StyleFormat("Configs").c_str(), Settings::Style::text_color, -2 == selectedCategory))
+  if (Components::CategoryButton(Components::StyleFormat("Configs").c_str(), Settings::Style::TextColor, -2 == selectedCategory))
   {
     selectedCategory = -2;
   }
 
-  if (Components::CategoryButton(Components::StyleFormat("Detach").c_str(), Settings::Style::red_color, false))
+  if (Components::CategoryButton(Components::StyleFormat("Detach").c_str(), Settings::Style::RedColor, false))
   {
     Sponge::isRunning = false;
   }
@@ -152,54 +153,54 @@ void Sponge::Gui::RenderMenu()
   {
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 10.f);
 
-    Components::Checkbox("Lowercase Style", &Settings::Style::lowercase);
-    if (Components::SliderInt("Window Rounding", &Settings::Style::window_rounding, 0, 100))
+    Components::Checkbox("Lowercase Style", &Settings::Style::Lowercase);
+    if (Components::SliderInt("Window Rounding", &Settings::Style::WindowRounding, 0, 100))
     {
       ImGuiStyle &style = ImGui::GetStyle();
-      style.WindowRounding = Settings::Style::window_rounding;
-      style.ChildRounding = Settings::Style::window_rounding;
-      style.GrabRounding = Settings::Style::hud_rounding;
+      style.WindowRounding = Settings::Style::WindowRounding;
+      style.ChildRounding = Settings::Style::WindowRounding;
+      style.GrabRounding = Settings::Style::HudRounding;
     }
-    if (Components::SliderInt("Hud Rounding", &Settings::Style::hud_rounding, 0, 36))
+    if (Components::SliderInt("Hud Rounding", &Settings::Style::HudRounding, 0, 36))
     {
       ImGuiStyle &style = ImGui::GetStyle();
-      style.FrameRounding = Settings::Style::hud_rounding;
-      style.GrabRounding = Settings::Style::hud_rounding;
+      style.FrameRounding = Settings::Style::HudRounding;
+      style.GrabRounding = Settings::Style::HudRounding;
     }
 
     Components::HorizontalSeperator();
 
-    if (Components::ColorPicker("Accent Color", Settings::Style::accent_color))
+    if (Components::ColorPicker("Accent Color", Settings::Style::AccentColor))
     {
       ImGuiStyle &style = ImGui::GetStyle();
       ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::accent_color);
-      colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::accent_color);
-      colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::accent_color);
+      colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+      colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+      colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::AccentColor);
     }
-    if (Components::ColorPicker("Accent Color 2", Settings::Style::accent_color2))
+    if (Components::ColorPicker("Accent Color 2", Settings::Style::AccentColor2))
     {
       ImGuiStyle &style = ImGui::GetStyle();
       ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::accent_color2);
-      colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::accent_color2);
-      colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::accent_color2);
+      colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
+      colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
+      colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
     }
-    if (Components::ColorPicker("Background Color", Settings::Style::background_color))
+    if (Components::ColorPicker("Background Color", Settings::Style::BackgroundColor))
     {
       ImGuiStyle &style = ImGui::GetStyle();
       ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::background_color);
+      colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::BackgroundColor);
     }
-    Components::ColorPicker("Hud Background Color", Settings::Style::hud_background_color);
-    Components::ColorPicker("Text Color", Settings::Style::text_color);
+    Components::ColorPicker("Hud Background Color", Settings::Style::HudBackgroundColor);
+    Components::ColorPicker("Text Color", Settings::Style::TextColor);
     {
       ImGuiStyle &style = ImGui::GetStyle();
       ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::text_color);
+      colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::TextColor);
     }
-    Components::ColorPicker("Red Color", Settings::Style::red_color);
-    Components::ColorPicker("Green Color", Settings::Style::green_color);
+    Components::ColorPicker("Red Color", Settings::Style::RedColor);
+    Components::ColorPicker("Green Color", Settings::Style::GreenColor);
   }
 
   // configs
@@ -242,88 +243,107 @@ void Sponge::Gui::RenderMenu()
   }
 
   // category based
-  if (selectedCategory >= 0)
+  if (selectedCategory >= 0 || selectedCategory == -100)
   {
-    bool drewAnything = false;
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 5.f);
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(Gui::FloatToImVec4(Settings::Style::background_color)));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(Gui::FloatToImVec4(Settings::Style::BackgroundColor)));
     for (int i = 0; i < Modules::m_modules.size(); i++)
     {
       ModuleBase *module = Modules::m_modules[i].get();
-      if (module->GetCategory() != categories[selectedCategory])
+      if (selectedCategory == -100 && !Strings::ContainsIgnoreCase(module->GetName().c_str(), search_buffer))
         continue;
 
-      drewAnything = true;
+      if (selectedCategory >= 0 && module->GetCategory() != categories[selectedCategory])
+        continue;
 
       ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
       ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 6.f);
 
       if (module->IsEnabled())
-        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::green_color)));
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::GreenColor)));
       else
-        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::red_color)));
-      ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 40.f), true);
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::RedColor)));
 
-      Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::text_color);
+      if (i != selectedModule)
+      {
+        ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 40.f), true);
+        Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::TextColor);
+      }
+
+      else if (i == selectedModule)
+      {
+        ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 0.f), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY, ImGuiWindowFlags_None);
+        Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::TextColor);
+
+        Components::HorizontalSeperator();
+
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 10.f);
+        Components::Description(module->GetDescription().c_str());
+
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 10.f);
+        module->RenderMenu();
+        ImGui::Dummy(ImVec2(0, 0));
+      }
 
       ImGui::EndChild();
       ImGui::PopStyleColor(1);
 
-      if (ImGui::IsItemClicked())
+      if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
       {
         module->Toggle();
+      }
+
+      if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+      {
+        selectedModule = selectedModule == i ? -1 : i;
       }
     }
     ImGui::PopStyleColor(1);
 
-    if (!drewAnything)
-    {
-      // Submit something so ImGui is happy
-      ImGui::Dummy(ImVec2(0.f, 0.f));
-    }
+    ImGui::Dummy(ImVec2(0.f, 10.f));
   }
 
-  // searching
-  if (selectedCategory == -100)
-  {
-    bool drewAnything = false;
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 5.f);
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(Gui::FloatToImVec4(Settings::Style::background_color)));
-    for (int i = 0; i < Modules::m_modules.size(); i++)
-    {
-      ModuleBase *module = Modules::m_modules[i].get();
-      if (!Strings::ContainsIgnoreCase(module->GetName().c_str(), search_buffer))
-        continue;
+  // // searching
+  // if (selectedCategory == -100)
+  // {
+  //   bool drewAnything = false;
+  //   ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 5.f);
+  //   ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(Gui::FloatToImVec4(Settings::Style::BackgroundColor)));
+  //   for (int i = 0; i < Modules::m_modules.size(); i++)
+  //   {
+  //     ModuleBase *module = Modules::m_modules[i].get();
+  //     if (!Strings::ContainsIgnoreCase(module->GetName().c_str(), search_buffer))
+  //       continue;
 
-      drewAnything = true;
+  //     drewAnything = true;
 
-      ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-      ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 6.f);
+  //     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+  //     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 6.f);
 
-      if (module->IsEnabled())
-        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::green_color)));
-      else
-        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::red_color)));
-      ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 40.f), true);
+  //     if (module->IsEnabled())
+  //       ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::GreenColor)));
+  //     else
+  //       ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::RedColor)));
+  //     ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 40.f), true);
 
-      Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::text_color);
+  //     Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::TextColor);
 
-      ImGui::EndChild();
-      ImGui::PopStyleColor(1);
+  //     ImGui::EndChild();
+  //     ImGui::PopStyleColor(1);
 
-      if (ImGui::IsItemClicked())
-      {
-        module->Toggle();
-      }
-    }
-    ImGui::PopStyleColor(1);
+  //     if (ImGui::IsItemClicked())
+  //     {
+  //       module->Toggle();
+  //     }
+  //   }
+  //   ImGui::PopStyleColor(1);
 
-    if (!drewAnything)
-    {
-      // Submit something so ImGui is happy
-      ImGui::Dummy(ImVec2(0.f, 0.f));
-    }
-  }
+  //   if (!drewAnything)
+  //   {
+  //     // Submit something so ImGui is happy
+  //     ImGui::Dummy(ImVec2(0.f, 0.f));
+  //   }
+  // }
 
   ImGui::EndChild();
 
@@ -346,17 +366,17 @@ void Sponge::Gui::RenderMenu()
   ImVec2 windowSize = ImGui::GetWindowSize();
 
   ImVec2 cursorPos = ImGui::GetCursorScreenPos();
-  ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(cursorPos.x, cursorPos.y + 9.f), 3.f, ImColor(Gui::FloatToImVec4(Settings::Style::green_color)));
+  ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(cursorPos.x, cursorPos.y + 9.f), 3.f, ImColor(Gui::FloatToImVec4(Settings::Style::GreenColor)));
   ImGui::Dummy(ImVec2(2, 0));
 
   ImGui::SameLine();
 
   int active_modules = Modules::GetActiveModulesCount();
-  Components::ColoredText(std::string(std::to_string(active_modules) + " modules active").c_str(), Settings::Style::text_color, Fonts::JetBrains12);
+  Components::ColoredText(std::string(std::to_string(active_modules) + " modules active").c_str(), Settings::Style::TextColor, Fonts::JetBrains12);
 
   ImVec2 credits_str_size = Fonts::CalcTextSize(Fonts::JetBrains12, 12, "by himeji.");
   ImGui::SameLine(ImGui::GetWindowWidth() - credits_str_size.x - 10.f);
-  Components::ColoredText("by himeji.", Settings::Style::text_color, Fonts::JetBrains12);
+  Components::ColoredText("by himeji.", Settings::Style::TextColor, Fonts::JetBrains12);
 
   ImGui::End();
 }
