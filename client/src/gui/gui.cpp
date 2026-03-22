@@ -104,9 +104,10 @@ void Sponge::Gui::SetupImGuiStyle()
   io.FontDefault = Fonts::JetBrains14;
 
   style.WindowRounding = Settings::Style::window_rounding;
+  style.ChildRounding = Settings::Style::window_rounding;
   style.WindowPadding = ImVec2(10.f, 10.f);
   style.WindowBorderSize = 0.f;
 
-  colors[ImGuiCol_WindowBg] = ImVec4(0.f, 0.f, 0.f, .8f);
-  colors[ImGuiCol_Text] = ImVec4(1.f, 1.f, 1.f, 1.f);
+  colors[ImGuiCol_WindowBg] = ImVec4(Gui::FloatToImVec4(Settings::Style::background_color));
+  colors[ImGuiCol_Text] = ImVec4(Gui::FloatToImVec4(Settings::Style::text_color));
 }

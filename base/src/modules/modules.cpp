@@ -50,3 +50,18 @@ void Sponge::Modules::RenderHud()
     }
   }
 }
+
+int Sponge::Modules::GetActiveModulesCount()
+{
+  int count = 0;
+
+  for (const std::unique_ptr<ModuleBase> &module : m_modules)
+  {
+    if (module->IsEnabled())
+    {
+      count++;
+    }
+  }
+
+  return count;
+}

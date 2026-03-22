@@ -14,5 +14,7 @@ namespace Sponge::Modules
   void RenderOverlay();
   void RenderHud();
 
+  int GetActiveModulesCount();
+
   inline std::vector<std::unique_ptr<ModuleBase>> m_modules;
 }

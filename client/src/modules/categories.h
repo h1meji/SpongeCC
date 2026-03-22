@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace Sponge::Modules
 {
@@ -8,6 +9,7 @@ namespace Sponge::Modules
   {
     COMBAT,
     VISUAL,
+    MOVEMENT,
     UTIL
   };
 
@@ -19,6 +21,8 @@ namespace Sponge::Modules
       return "Combat";
     case Category::VISUAL:
       return "Visual";
+    case Category::MOVEMENT:
+      return "Movement";
     case Category::UTIL:
       return "Utils";
     default:
@@ -26,5 +30,10 @@ namespace Sponge::Modules
     }
 
     return "Unkown";
+  }
+
+  inline std::vector<Category> GetCategories()
+  {
+    return {Category::COMBAT, Category::MOVEMENT, Category::VISUAL, Category::UTIL};
   }
 }

@@ -67,4 +67,43 @@ namespace Sponge::Gui::Components
     ImGui::TextColored(FloatToImVec4(col), Components::StyleFormat(text).c_str());
     ImGui::PopFont();
   }
+
+  inline bool CategoryButton(const char *text, float *col = Settings::Style::text_color, bool selected = false)
+  {
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.f, 0.f, 0.f, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.f, 0.f, 0.f, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.f, 0.f, 0.f, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_Text, Gui::FloatToImVec4(col));
+
+    bool pressed = false;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10.f);
+
+    ImGui::Button(text);
+
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    if (ImGui::IsItemClicked())
+      pressed = true;
+
+    if (selected)
+    {
+      ImGui::SameLine(98);
+
+      ImVec2 windowPos = ImGui::GetWindowPos();
+      ImVec2 windowSize = ImGui::GetWindowSize();
+
+      ImVec2 cursorPos = ImGui::GetCursorScreenPos();
+      ImGui::GetWindowDrawList()->AddLine(
+          ImVec2(cursorPos.x, cursorPos.y),
+          ImVec2(cursorPos.x, cursorPos.y + 24),
+          ImColor(Gui::FloatToImVec4(Settings::Style::accent_color)),
+          2.0f);
+      ImGui::Dummy(ImVec2(0, 2)); // advance cursor
+    }
+
+    ImGui::PopStyleColor(4);
+
+    return pressed;
+  }
 }
