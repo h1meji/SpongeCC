@@ -20,11 +20,13 @@ namespace Sponge::Gui
     {
       if (wParam == menuKey)
       {
+        if (menuOpen) MoveCursorToCenter(true);
         menuOpen = !menuOpen;
       }
 
       if (wParam == VK_ESCAPE && menuOpen)
       {
+        MoveCursorToCenter(true);
         menuOpen = false;
       }
     }

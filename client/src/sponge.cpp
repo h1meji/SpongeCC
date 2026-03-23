@@ -53,6 +53,7 @@ void Sponge::MainLoop()
 
     if (GetAsyncKeyState(VK_END) & 0x8000)
     {
+      Gui::MoveCursorToCenter(true);
       isRunning = false;
       break;
     }

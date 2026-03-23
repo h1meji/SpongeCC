@@ -4,6 +4,8 @@
 
 #include <imgui/imgui.h>
 
+#include "sdk/sdk.h"
+
 namespace Sponge::Gui
 {
   inline bool initialized = false;
@@ -38,6 +40,29 @@ namespace Sponge::Gui
 
   inline ImVec4 FloatToImVec4(float *col) { return ImVec4{col[0], col[1], col[2], col[3]}; }
 
+  inline void MoveCursorToCenter(bool checkInGame)
+  {
+    if (checkInGame && SDK::minecraft->IsInGui())
+      return;
+
+    RECT clientRect;
+    if (GetClientRect(windowHandle, &clientRect))
+    {
+      // Calculate the center of the client area
+      int clientCenterX = (clientRect.right - clientRect.left) / 2;
+      int clientCenterY = (clientRect.bottom - clientRect.top) / 2;
+
+      // Create a POINT to hold the center in client coordinates
+      POINT clientCenterPoint = {clientCenterX, clientCenterY};
+
+      // Convert client coordinates to screen coordinates
+      ClientToScreen(windowHandle, &clientCenterPoint);
+
+      // Move the cursor to the center of the client area
+      SetCursorPos(clientCenterPoint.x, clientCenterPoint.y);
+    }
+  }
+
   namespace Fonts
   {
     inline ImFont *JetBrains8;
@@ -48,7 +73,7 @@ namespace Sponge::Gui
 
     inline ImVec2 CalcTextSize(ImFont *font, float size, const char *text)
     {
-        return font->CalcTextSizeA(size + 4, FLT_MAX, 0.0f, text);
+      return font->CalcTextSizeA(size + 4, FLT_MAX, 0.0f, text);
     }
   }
 }
