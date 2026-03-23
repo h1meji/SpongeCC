@@ -220,13 +220,16 @@ void Sponge::Gui::RenderMenu()
     static int selectedIndex = 0;
     std::vector<std::string> configs = Config::GetConfigList();
 
-    std::string buttonText = "Load '" + configs[selectedIndex] + "'";
-    if (ImGui::Button(buttonText.c_str()) && selectedIndex < configs.size())
+    if (configs.size() > 0)
     {
-      if (Config::LoadConfig(selectedIndex))
+      std::string buttonText = "Load '" + configs[selectedIndex] + "'";
+      if (ImGui::Button(buttonText.c_str()) && selectedIndex < configs.size())
       {
-        LOG_INFO("Loaded config: %d (%s)", selectedIndex, configs[selectedIndex]);
-        Notification::AddNotification(("Loaded config: " + configs[selectedIndex]).c_str(), ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
+        if (Config::LoadConfig(selectedIndex))
+        {
+          LOG_INFO("Loaded config: %d (%s)", selectedIndex, configs[selectedIndex]);
+          Notification::AddNotification(("Loaded config: " + configs[selectedIndex]).c_str(), ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
+        }
       }
     }
     // Selection box of configs
