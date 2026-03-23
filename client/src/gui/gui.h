@@ -30,6 +30,8 @@ namespace Sponge::Gui
   inline HGLRC menuGLContext = nullptr;
   inline ImGuiContext *imGuiContext = nullptr;
 
+  inline bool IsBindingKey = false;
+
   inline float NormalizeRGB(int n) { return n / 255.f; }
   inline int DenormalizeRGB(float n) { return n * 255; }
   inline ImVec4 NormalizeRGB(int r, int g, int b, int a = 255) { return ImVec4(NormalizeRGB(r), NormalizeRGB(g), NormalizeRGB(b), NormalizeRGB(a)); }

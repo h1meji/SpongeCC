@@ -321,7 +321,7 @@ namespace Sponge::Keys
     return msg == WM_LBUTTONUP || msg == WM_RBUTTONUP || msg == WM_MBUTTONUP || msg == WM_XBUTTONUP;
   }
 
-  bool IsMouseButtonDown(UINT msg)
+  inline bool IsMouseButtonDown(UINT msg)
   {
     return msg == WM_LBUTTONDOWN || msg == WM_RBUTTONDOWN || msg == WM_MBUTTONDOWN || msg == WM_XBUTTONDOWN;
   }
@@ -357,5 +357,15 @@ namespace Sponge::Keys
       PostMessage(hwnd, WM_KEYDOWN, vkKey, static_cast<LPARAM>(MapVirtualKey(vkKey, 0) << 16));
     else
       PostMessage(hwnd, WM_KEYUP, vkKey, (static_cast<LPARAM>(MapVirtualKey(vkKey, 0)) << 16) | (static_cast<long long>(1) << 30) | (static_cast<long long>(1) << 31));
+  }
+
+  inline bool IsMouseButton(int button)
+  {
+    return button == 1 || button == 2 || button == 4 || button == 5 || button == 6;
+  }
+
+  inline bool IsKeyboardKey(int key)
+  {
+    return !IsMouseButton(key);
   }
 }

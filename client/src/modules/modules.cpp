@@ -26,6 +26,11 @@ void Sponge::Modules::UpdateModules()
 {
   for (const std::unique_ptr<ModuleBase> &module : m_modules)
   {
+    if (module->GetKey() != 0 && Keys::IsPressed(module->GetKey()) && !Gui::menuOpen)
+    {
+      module->Toggle();
+    }
+
     if (module->IsEnabled())
     {
       module->Update();

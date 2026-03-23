@@ -21,6 +21,7 @@ public:
   virtual std::string GetDescription() = 0;
   virtual Sponge::Modules::Category GetCategory() = 0;
   virtual int GetKey() = 0;
+  virtual int* GetKeyPtr() = 0;
 
 private:
   std::string m_name;

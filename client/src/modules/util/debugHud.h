@@ -149,6 +149,7 @@ public:
   std::string GetDescription() { return m_description; }
   Sponge::Modules::Category GetCategory() { return m_category; }
   int GetKey() { return Sponge::Settings::DebugHUD::Key; }
+  int* GetKeyPtr() { return &Sponge::Settings::DebugHUD::Key; }
 
 private:
   std::string m_name = "Debug HUD";

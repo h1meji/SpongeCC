@@ -199,6 +199,7 @@ public:
   std::string GetDescription() { return m_description; }
   Sponge::Modules::Category GetCategory() { return m_category; }
   int GetKey() { return Sponge::Settings::InfoDock::Key; }
+  int* GetKeyPtr() { return &Sponge::Settings::InfoDock::Key; }
 
 private:
   std::string m_name = "Info Dock";

@@ -321,13 +321,27 @@ void Sponge::Gui::RenderMenu()
       if (i != selectedModule)
       {
         ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 40.f), true);
-        Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::TextColor);
+        std::string moduleName = module->GetName();
+        Components::ColoredText(Components::StyleFormat(moduleName.c_str()).c_str(), Settings::Style::TextColor);
+
+        ImVec2 textSize = ImGui::CalcTextSize("[BACKSPACE]");
+        ImGui::SameLine(ImGui::GetWindowWidth() - textSize.x - 15.f);
+
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+        Components::KeybindButton(moduleName.c_str(), *module->GetKeyPtr(), true, true);
       }
 
       else if (i == selectedModule)
       {
         ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 0.f), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY, ImGuiWindowFlags_None);
+        std::string moduleName = module->GetName();
         Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::TextColor);
+
+        ImVec2 textSize = ImGui::CalcTextSize("[BACKSPACE]");
+        ImGui::SameLine(ImGui::GetWindowWidth() - textSize.x - 15.f);
+
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+        Components::KeybindButton(moduleName.c_str(), *module->GetKeyPtr(), true, true);
 
         Components::HorizontalSeperator();
 

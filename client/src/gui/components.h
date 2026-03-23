@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <map>
 
 #include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
@@ -8,6 +9,7 @@
 
 #include "config/settings.h"
 #include "gui/gui.h"
+#include "util/keys.h"
 
 namespace Sponge::Gui::Components
 {
@@ -434,5 +436,54 @@ namespace Sponge::Gui::Components
       ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
     return x;
+  }
+
+  inline bool KeybindButton(const char *label, int &keybind, bool allowMouse, bool allowKeyboard)
+  {
+    ImVec2 framePadding = ImGui::GetStyle().FramePadding;
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(framePadding.x, framePadding.y - 1));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.f, 0.f, 0.f, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.f, 0.f, 0.f, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.f, 0.f, 0.f, 0.f));
+
+    int keys_size = IM_ARRAYSIZE(Keys::keys);
+    char name[18];
+    strncpy_s(name, Keys::keys[std::clamp(keybind, 0, keys_size)], 18);
+    static std::map<std::string, bool> bindings;
+    std::string bindingKey = label;
+    if (bindings[bindingKey])
+    {
+      ImGui::Button(("[...]##" + bindingKey).c_str(), ImVec2(120, 0));
+
+      for (int i = 0; i < keys_size; i++)
+      {
+        int key = i;
+        if (!Keys::IsPressed(i) || (!allowMouse && Keys::IsMouseButton(i)) || (!allowKeyboard && Keys::IsKeyboardKey(i)))
+          continue;
+
+        if (i == VK_ESCAPE)
+          keybind = 0;
+        else
+          keybind = i;
+
+        strncpy_s(name, Keys::keys[std::clamp(keybind, 0, keys_size)], 18);
+        bindings[bindingKey] = false;
+        Gui::IsBindingKey = false;
+        break;
+      }
+    }
+    else
+    {
+      if (ImGui::Button((std::string(Keys::keys[keybind]) + "##" + bindingKey).c_str(), ImVec2(120, 0)))
+      {
+        bindings[bindingKey] = true;
+        Gui::IsBindingKey = true;
+      }
+    }
+
+    ImGui::PopStyleColor(3);
+    ImGui::PopStyleVar();
+
+    return true;
   }
 }
