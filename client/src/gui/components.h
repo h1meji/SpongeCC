@@ -4,6 +4,7 @@
 
 #include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
+#include <imgui/ImGuiRangeSlider.h>
 
 #include "config/settings.h"
 #include "gui/gui.h"
@@ -337,14 +338,30 @@ namespace Sponge::Gui::Components
     return x;
   }
 
-  inline bool RangeInt(const char *label, int *v1, int *v2, int v_min, int v_max, const char *format)
+  inline bool RangeFloat(const char *label, float *v1, float *v2, float v_min, float v_max, const char *format = "%.1f - %.1f")
   {
-    return false;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::TextColor);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - 416.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    return ImGui::RangeSliderFloat(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
   }
 
-  inline bool RangeFloat(const char *label, float *v1, float *v2, float v_min, float v_max, const char *format)
+  inline bool RangeInt(const char *label, int *v1, int *v2, int v_min, int v_max, const char *format = "%d - %d")
   {
-    return false;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::TextColor);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    return ImGui::RangeSliderInt(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
   }
 
   inline bool TextInput(const char *label, const char *placeholder, char *buf, size_t buf_size, ImGuiInputTextFlags flags)

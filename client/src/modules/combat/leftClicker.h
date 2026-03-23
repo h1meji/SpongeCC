@@ -59,8 +59,9 @@ public:
   void RenderHud() {};
   void RenderMenu()
   {
-    Sponge::Gui::Components::SliderInt("Min CPS", &Sponge::Settings::LeftClicker::MinCps, 1, Sponge::Settings::LeftClicker::MaxCps, "%d CPS");
-    Sponge::Gui::Components::SliderInt("Max CPS", &Sponge::Settings::LeftClicker::MaxCps, Sponge::Settings::LeftClicker::MinCps, 30, "%d CPS");
+    // Sponge::Gui::Components::SliderInt("Min CPS", &Sponge::Settings::LeftClicker::MinCps, 1, Sponge::Settings::LeftClicker::MaxCps, "%d CPS");
+    // Sponge::Gui::Components::SliderInt("Max CPS", &Sponge::Settings::LeftClicker::MaxCps, Sponge::Settings::LeftClicker::MinCps, 30, "%d CPS");
+    Sponge::Gui::Components::RangeInt("CPS", &Sponge::Settings::LeftClicker::MinCps, &Sponge::Settings::LeftClicker::MaxCps, 1, 30);
   }
 
   bool IsEnabled() { return Sponge::Settings::LeftClicker::Enabled; }
