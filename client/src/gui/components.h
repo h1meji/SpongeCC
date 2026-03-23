@@ -364,14 +364,34 @@ namespace Sponge::Gui::Components
     return ImGui::RangeSliderInt(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
   }
 
-  inline bool TextInput(const char *label, const char *placeholder, char *buf, size_t buf_size, ImGuiInputTextFlags flags)
+  inline bool TextInput(const char *label, const char *placeholder, char *buf, size_t buf_size, ImGuiInputTextFlags flags = 0)
   {
-    return false;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::TextColor);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - 455.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    ImGui::SetNextItemWidth(440);
+    bool x = ImGui::InputTextWithHint(("##" + std::string(label)).c_str(), placeholder, buf, buf_size, flags);
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    return x;
   }
 
   inline bool Button(const char *label)
   {
-    return false;
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 1.f);
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 5.f);
+
+    bool x = ImGui::Button(StyleFormat(label).c_str(), ImVec2(ImGui::GetWindowWidth() - 30.f, 0));
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    return x;
   }
 
   inline bool ColorPicker(const char *label, float col[4])
@@ -397,6 +417,22 @@ namespace Sponge::Gui::Components
 
   inline bool DropDown(const char *label, const char *items[], int *item_current, int items_count)
   {
-    return false;
+    const float w = 304.f; // Width of dropdown
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::TextColor);
+
+    ImGui::SameLine(ImGui::GetWindowWidth() - w);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.f, 0.f, 0.f, 0.f));
+    bool x = ImGui::Combo(("##" + std::string(label)).c_str(), item_current, items, items_count);
+    ImGui::PopStyleColor();
+
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    return x;
   }
 }

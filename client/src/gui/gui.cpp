@@ -112,12 +112,22 @@ void Sponge::Gui::SetupImGuiStyle()
   style.GrabRounding = Settings::Style::HudRounding;
 
   colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::BackgroundColor);
-  colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::TextColor);
 
-  colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
+  colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::HudBackgroundColor);
+  
+  colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::TextColor);
+  
   colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::AccentColor);
   colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::AccentColor);
   colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  colors[ImGuiCol_Button] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  colors[ImGuiCol_ButtonHovered] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  colors[ImGuiCol_Header] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  colors[ImGuiCol_HeaderActive] = Gui::FloatToImVec4(Settings::Style::AccentColor);
+  
+  colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
   colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
   colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
+  colors[ImGuiCol_ButtonActive] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
+  colors[ImGuiCol_HeaderHovered] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
 }

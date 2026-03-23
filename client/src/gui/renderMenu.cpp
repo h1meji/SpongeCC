@@ -208,7 +208,7 @@ void Sponge::Gui::RenderMenu()
   {
     static char buffer[256] = "";
     ImGui::InputText("Config Name", buffer, sizeof(buffer));
-    if (ImGui::Button("Save Config"))
+    if (Components::Button("Save Config"))
     {
       if (Config::SaveConfig(buffer))
       {
@@ -223,7 +223,7 @@ void Sponge::Gui::RenderMenu()
     if (configs.size() > 0)
     {
       std::string buttonText = "Load '" + configs[selectedIndex] + "'";
-      if (ImGui::Button(buttonText.c_str()) && selectedIndex < configs.size())
+      if (Components::Button(buttonText.c_str()) && selectedIndex < configs.size())
       {
         if (Config::LoadConfig(selectedIndex))
         {
@@ -305,48 +305,6 @@ void Sponge::Gui::RenderMenu()
 
     ImGui::Dummy(ImVec2(0.f, 10.f));
   }
-
-  // // searching
-  // if (selectedCategory == -100)
-  // {
-  //   bool drewAnything = false;
-  //   ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 5.f);
-  //   ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(Gui::FloatToImVec4(Settings::Style::BackgroundColor)));
-  //   for (int i = 0; i < Modules::m_modules.size(); i++)
-  //   {
-  //     ModuleBase *module = Modules::m_modules[i].get();
-  //     if (!Strings::ContainsIgnoreCase(module->GetName().c_str(), search_buffer))
-  //       continue;
-
-  //     drewAnything = true;
-
-  //     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-  //     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 6.f);
-
-  //     if (module->IsEnabled())
-  //       ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::GreenColor)));
-  //     else
-  //       ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(Gui::FloatToImVec4(Settings::Style::RedColor)));
-  //     ImGui::BeginChild((i + 1) * (selectedCategory + 1), ImVec2(ImGui::GetWindowWidth() - 20.f, 40.f), true);
-
-  //     Components::ColoredText(Components::StyleFormat(module->GetName().c_str()).c_str(), Settings::Style::TextColor);
-
-  //     ImGui::EndChild();
-  //     ImGui::PopStyleColor(1);
-
-  //     if (ImGui::IsItemClicked())
-  //     {
-  //       module->Toggle();
-  //     }
-  //   }
-  //   ImGui::PopStyleColor(1);
-
-  //   if (!drewAnything)
-  //   {
-  //     // Submit something so ImGui is happy
-  //     ImGui::Dummy(ImVec2(0.f, 0.f));
-  //   }
-  // }
 
   ImGui::EndChild();
 

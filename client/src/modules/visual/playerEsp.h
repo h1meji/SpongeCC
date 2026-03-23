@@ -112,6 +112,10 @@ public:
 
     Sponge::Gui::Components::HorizontalSeperator();
 
+    Sponge::Gui::Components::DropDown("Box Type", Sponge::Settings::PlayerESP::BoxTypeList, &Sponge::Settings::PlayerESP::BoxType, 2);
+    
+    Sponge::Gui::Components::HorizontalSeperator();
+
     Sponge::Gui::Components::ColorPicker("Line Color", Sponge::Settings::PlayerESP::LineColor);
   }
 
