@@ -160,6 +160,13 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::Style::Lowercase = style.value("Lowercase", true);
     Settings::Style::WindowRounding = style.value("WindowRounding", 5);
     Settings::Style::HudRounding = style.value("HudRounding", 3);
+    LoadColor(style, "AccentColor", Settings::Style::AccentColor);
+    LoadColor(style, "AccentColor2", Settings::Style::AccentColor2);
+    LoadColor(style, "BackgroundColor", Settings::Style::BackgroundColor);
+    LoadColor(style, "HudBackgroundColor", Settings::Style::HudBackgroundColor);
+    LoadColor(style, "TextColor", Settings::Style::TextColor);
+    LoadColor(style, "RedColor", Settings::Style::RedColor);
+    LoadColor(style, "GreenColor", Settings::Style::GreenColor);
   }
 
   if (IsValidObject(j, "LeftClicker"))
@@ -185,6 +192,7 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::PlayerESP::Key = playerESP.value("Key", 0x0);
     Settings::PlayerESP::ShowName = playerESP.value("ShowName", true);
     Settings::PlayerESP::ShowHealth = playerESP.value("ShowHealth", true);
+    LoadColor(playerESP, "LineColor", Settings::PlayerESP::LineColor);
   }
 
   if (IsValidObject(j, "DebugHUD"))
@@ -219,6 +227,14 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
       {"WindowRounding", Settings::Style::WindowRounding},
       {"HudRounding", Settings::Style::HudRounding}};
 
+  SaveColor(j["Style"], "AccentColor", Settings::Style::AccentColor);
+  SaveColor(j["Style"], "AccentColor2", Settings::Style::AccentColor2);
+  SaveColor(j["Style"], "BackgroundColor", Settings::Style::BackgroundColor);
+  SaveColor(j["Style"], "HudBackgroundColor", Settings::Style::HudBackgroundColor);
+  SaveColor(j["Style"], "TextColor", Settings::Style::TextColor);
+  SaveColor(j["Style"], "GreenColor", Settings::Style::GreenColor);
+  SaveColor(j["Style"], "RedColor", Settings::Style::RedColor);
+
   j["LeftClicker"] = {
       {"Enabled", Settings::LeftClicker::Enabled},
       {"Key", Settings::LeftClicker::Key},
@@ -235,6 +251,8 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
       {"ShowName", Settings::PlayerESP::ShowName},
       {"ShowHealth", Settings::PlayerESP::ShowHealth}};
 
+  SaveColor(j["PlayerESP"], "LineColor", Settings::PlayerESP::LineColor);
+
   j["DebugHUD"] = {
       {"Enabled", Settings::DebugHUD::Enabled},
       {"Key", Settings::DebugHUD::Key},
@@ -250,6 +268,32 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
       {"ShowCoords", Settings::InfoDock::ShowCoords},
       {"ShowUsername", Settings::InfoDock::ShowUsername},
       {"ShowIRLTime", Settings::InfoDock::ShowIRLTime}};
+
+  return true;
+}
+
+bool Sponge::Config::SaveColor(json &j, std::string key, float *ptr)
+{
+  j[key] = {
+      {"R", ptr[0]},
+      {"G", ptr[1]},
+      {"B", ptr[2]},
+      {"A", ptr[3]},
+  };
+
+  return true;
+}
+
+bool Sponge::Config::LoadColor(const json &j, std::string key, float *ptr)
+{
+  if (IsValidObject(j, key))
+  {
+    const auto &colorObj = j[key];
+    ptr[0] = colorObj.value("R", 1.f);
+    ptr[1] = colorObj.value("G", 1.f);
+    ptr[2] = colorObj.value("B", 1.f);
+    ptr[3] = colorObj.value("A", 1.f);
+  }
 
   return true;
 }

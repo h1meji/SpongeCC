@@ -41,5 +41,8 @@ namespace Sponge
     // Helper functions
     //
     bool IsValidObject(const json &j, std::string key);
+
+    bool SaveColor(json &j, std::string key, float *ptr);
+    bool LoadColor(const json &j, std::string key, float *ptr);
   }
 }
