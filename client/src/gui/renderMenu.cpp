@@ -206,43 +206,94 @@ void Sponge::Gui::RenderMenu()
   // configs
   if (selectedCategory == -2)
   {
+    const float totalWidth = 706.0f;
+    const float contentWidth = totalWidth; // nice centered column
+
+    // Center the content
+    float offset = (totalWidth - contentWidth) * 0.5f;
+    ImGui::SetCursorPosX(offset);
+
+    ImGui::BeginGroup();
+    ImGui::Spacing();
+
+    // ===================== SAVE =====================
+    ImGui::Text("Save Config");
+    ImGui::Separator();
+    ImGui::Spacing();
+
     static char buffer[256] = "";
-    ImGui::InputText("Config Name", buffer, sizeof(buffer));
-    if (Components::Button("Save Config"))
+
+    ImGui::SetNextItemWidth(contentWidth);
+    ImGui::InputTextWithHint("##configname", "Enter config name...", buffer, sizeof(buffer));
+
+    ImGui::Spacing();
+
+    ImGui::SetCursorPosX(offset);
+    if (ImGui::Button("Save Config", ImVec2(contentWidth, 0)))
     {
-      if (Config::SaveConfig(buffer))
+      if (strlen(buffer) > 0 && Config::SaveConfig(buffer))
       {
         LOG_INFO("Saved config: %s", buffer);
-        Notification::AddNotification(("Saved config: " + std::string(buffer)).c_str(), ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
+        Notification::AddNotification(
+            ("Saved config: " + std::string(buffer)).c_str(),
+            ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
       }
     }
-    // Load selected config button
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // ===================== LOAD =====================
+    ImGui::SetCursorPosX(offset);
+    ImGui::Text("Load Config");
+    ImGui::Separator();
+    ImGui::Spacing();
+
     static int selectedIndex = 0;
     std::vector<std::string> configs = Config::GetConfigList();
 
-    if (configs.size() > 0)
+    if (!configs.empty())
     {
-      std::string buttonText = "Load '" + configs[selectedIndex] + "'";
-      if (Components::Button(buttonText.c_str()) && selectedIndex < configs.size())
+      ImGui::PushStyleColor(ImGuiCol_FrameBg, Gui::FloatToImVec4(Settings::Style::HudBackgroundColor));
+      ImGui::PushStyleColor(ImGuiCol_FrameBgActive, Gui::FloatToImVec4(Settings::Style::HudBackgroundColor));
+      ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, Gui::FloatToImVec4(Settings::Style::HudBackgroundColor));
+      // List
+      ImGui::SetCursorPosX(offset);
+      ImGui::BeginListBox("##configs", ImVec2(contentWidth, 200));
+
+      for (int i = 0; i < configs.size(); i++)
       {
-        if (Config::LoadConfig(selectedIndex))
+        bool selected = (i == selectedIndex);
+        if (ImGui::Selectable(configs[i].c_str(), selected))
+          selectedIndex = i;
+      }
+
+      ImGui::EndListBox();
+      ImGui::PopStyleColor(3);
+
+      ImGui::Spacing();
+
+      ImGui::SetCursorPosX(offset);
+      if (ImGui::Button("Load Selected", ImVec2(contentWidth, 0)))
+      {
+        if (selectedIndex < configs.size() &&
+            Config::LoadConfig(selectedIndex))
         {
           LOG_INFO("Loaded config: %d (%s)", selectedIndex, configs[selectedIndex]);
-          Notification::AddNotification(("Loaded config: " + configs[selectedIndex]).c_str(), ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
+
+          Notification::AddNotification(
+              ("Loaded config: " + configs[selectedIndex]).c_str(),
+              ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
         }
       }
     }
-    // Selection box of configs
-    for (int i = 0; i < configs.size(); i++)
+    else
     {
-      std::string name = configs[i];
-      bool isSelected = i == selectedIndex;
-
-      if (ImGui::Selectable(name.c_str(), isSelected))
-      {
-        selectedIndex = i;
-      }
+      ImGui::SetCursorPosX(offset);
+      ImGui::TextDisabled("No configs found.");
     }
+
+    ImGui::EndGroup();
   }
 
   // category based
