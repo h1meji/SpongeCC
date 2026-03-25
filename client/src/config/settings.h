@@ -30,6 +30,19 @@ namespace Sponge
       inline int Key = 0x0;
       inline int MinCps = 15;
       inline int MaxCps = 20;
+      inline bool BlockCheck = true;
+      inline bool AutoBlock = false;
+      inline bool WeaponOnly = false;
+      inline bool AllowInInventory = false;
+      inline float InventoryMultiplier = 1.f;
+
+      inline bool AdvancedMode = false;
+      inline float DropChance = 5.f;
+      inline float SpikeChance = 8.f;
+      inline float SpikeMultiplier = 1.3f;
+      inline float Kurtosis = 1.f;
+      inline bool BurstEnabled = true;
+      inline float BurstChance = 15.f;
     }
 
     //
@@ -50,8 +63,8 @@ namespace Sponge
       inline int Key = 0x0;
       inline bool ShowName = true;
       inline bool ShowHealth = true;
-      inline int BoxType = 0; 
-      inline const char* BoxTypeList[2]{ "Dynamic 2D Box", "3D Box" };
+      inline int BoxType = 0;
+      inline const char *BoxTypeList[2]{"Dynamic 2D Box", "3D Box"};
       inline float LineColor[4] = {1.f, 1.f, 1.f, 1.f};
     }
 

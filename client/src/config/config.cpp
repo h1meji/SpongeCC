@@ -176,6 +176,19 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::LeftClicker::Key = leftClicker.value("Key", 0x0);
     Settings::LeftClicker::MinCps = leftClicker.value("MinCps", 15);
     Settings::LeftClicker::MaxCps = leftClicker.value("MaxCps", 20);
+    Settings::LeftClicker::BlockCheck = leftClicker.value("BlockCheck", true);
+    Settings::LeftClicker::AutoBlock = leftClicker.value("AutoBlock", false);
+    Settings::LeftClicker::WeaponOnly = leftClicker.value("WeaponOnly", false);
+    Settings::LeftClicker::AllowInInventory = leftClicker.value("AllowInventory", false);
+    Settings::LeftClicker::InventoryMultiplier = leftClicker.value("InventoryMultiplier", 1.f);
+
+    Settings::LeftClicker::AdvancedMode = leftClicker.value("AdvancedMode", false);
+    Settings::LeftClicker::DropChance = leftClicker.value("DropChance", 5.f);
+    Settings::LeftClicker::SpikeChance = leftClicker.value("SpikeChance", 8.f);
+    Settings::LeftClicker::SpikeMultiplier = leftClicker.value("SpikeMultiplier", 1.3f);
+    Settings::LeftClicker::Kurtosis = leftClicker.value("Kurtosis", 1.f);
+    Settings::LeftClicker::BurstEnabled = leftClicker.value("BurstEnabled", true);
+    Settings::LeftClicker::BurstChance = leftClicker.value("BurstChance", 15.f);
   }
 
   if (IsValidObject(j, "NoRightClickDelay"))
@@ -239,7 +252,19 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
       {"Enabled", Settings::LeftClicker::Enabled},
       {"Key", Settings::LeftClicker::Key},
       {"MinCps", Settings::LeftClicker::MinCps},
-      {"MaxCps", Settings::LeftClicker::MaxCps}};
+      {"MaxCps", Settings::LeftClicker::MaxCps},
+      {"BlockCheck", Settings::LeftClicker::BlockCheck},
+      {"AutoBlock", Settings::LeftClicker::AutoBlock},
+      {"WeaponOnly", Settings::LeftClicker::WeaponOnly},
+      {"AllowInventory", Settings::LeftClicker::AllowInInventory},
+      {"InventoryMultiplier", Settings::LeftClicker::InventoryMultiplier},
+      {"AdvancedMode", Settings::LeftClicker::AdvancedMode},
+      {"DropChance", Settings::LeftClicker::DropChance},
+      {"SpikeChance", Settings::LeftClicker::SpikeChance},
+      {"SpikeMultiplier", Settings::LeftClicker::SpikeMultiplier},
+      {"Kurtosis", Settings::LeftClicker::Kurtosis},
+      {"BurstEnabled", Settings::LeftClicker::BurstEnabled},
+      {"BurstChance", Settings::LeftClicker::BurstChance}};
 
   j["NoRightClickDelay"] = {
       {"Enabled", Settings::NoRightClickDelay::Enabled},
