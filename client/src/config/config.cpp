@@ -203,9 +203,14 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     const auto &playerESP = j["PlayerESP"];
     Settings::PlayerESP::Enabled = playerESP.value("Enabled", false);
     Settings::PlayerESP::Key = playerESP.value("Key", 0x0);
-    Settings::PlayerESP::ShowName = playerESP.value("ShowName", true);
     Settings::PlayerESP::ShowHealth = playerESP.value("ShowHealth", true);
+    Settings::PlayerESP::BoxType = playerESP.value("BoxType", 0);
     LoadColor(playerESP, "LineColor", Settings::PlayerESP::LineColor);
+    Settings::PlayerESP::LineThickness = playerESP.value("LineThickness", 2.f);
+
+    Settings::PlayerESP::FilledBox = playerESP.value("FilledBox", true);
+    LoadColor(playerESP, "FilledBoxTopColor", Settings::PlayerESP::FilledBoxTopColor);
+    LoadColor(playerESP, "FilledBoxBottomColor", Settings::PlayerESP::FilledBoxBottomColor);
   }
 
   if (IsValidObject(j, "DebugHUD"))
@@ -273,10 +278,14 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
   j["PlayerESP"] = {
       {"Enabled", Settings::PlayerESP::Enabled},
       {"Key", Settings::PlayerESP::Key},
-      {"ShowName", Settings::PlayerESP::ShowName},
-      {"ShowHealth", Settings::PlayerESP::ShowHealth}};
+      {"ShowHealth", Settings::PlayerESP::ShowHealth},
+      {"BoxType", Settings::PlayerESP::BoxType},
+      {"LineThickness", Settings::PlayerESP::LineThickness},
+      {"FilledBox", Settings::PlayerESP::FilledBox}};
 
   SaveColor(j["PlayerESP"], "LineColor", Settings::PlayerESP::LineColor);
+  SaveColor(j["PlayerESP"], "FilledBoxTopColor", Settings::PlayerESP::FilledBoxTopColor);
+  SaveColor(j["PlayerESP"], "FilledBoxBottomColor", Settings::PlayerESP::FilledBoxBottomColor);
 
   j["DebugHUD"] = {
       {"Enabled", Settings::DebugHUD::Enabled},

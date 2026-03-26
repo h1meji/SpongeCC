@@ -61,11 +61,16 @@ namespace Sponge
     {
       inline bool Enabled = false;
       inline int Key = 0x0;
-      inline bool ShowName = true;
       inline bool ShowHealth = true;
       inline int BoxType = 0;
       inline const char *BoxTypeList[2]{"Dynamic 2D Box", "3D Box"};
       inline float LineColor[4] = {1.f, 1.f, 1.f, 1.f};
+      inline float LineThickness = 2.f;
+
+      // 2D Box Settings
+      inline bool FilledBox = true;
+      inline float FilledBoxTopColor[4] = {1.f, 1.f, 1.f, 0.f};
+      inline float FilledBoxBottomColor[4]{1.f, 1.f, 1.f, .5f};
     }
 
     //
