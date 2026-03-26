@@ -9,6 +9,7 @@
 #include "sdk/net/minecraft/client/multiplayer/WorldClient.h"
 #include "sdk/net/minecraft/util/Timer.h"
 #include "sdk/net/minecraft/util/Session.h"
+#include "sdk/net/minecraft/client/settings/GameSettings.h"
 
 class Minecraft
 {
@@ -105,5 +106,12 @@ public:
     CMethodID getSessionM = Sponge::Java::mapper->GetMethodID("Minecraft", "getSession");
     jobject sessionObj = Sponge::Java::mapper->CallMethod<jobject>(getSessionM, this->GetInstance());
     return Session(sessionObj);
+  }
+
+  GameSettings GetGameSettings()
+  {
+    CFieldID gameSettingsF = Sponge::Java::mapper->GetFieldID("Minecraft", "gameSettings");
+    jobject gameSettingsObj = Sponge::Java::mapper->GetField<jobject>(gameSettingsF, this->GetInstance());
+    return GameSettings(gameSettingsObj);
   }
 };

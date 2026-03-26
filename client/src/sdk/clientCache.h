@@ -5,6 +5,8 @@
 
 #include "sdk/sdk.h"
 #include "util/geometry.h"
+#include "util/camera.h"
+#include "util/math.h"
 
 struct EntityCache
 {
@@ -16,9 +18,10 @@ struct EntityCache
   std::string name;
   float health;
   float maxHealth;
+  Vector2 angles;
 
-  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, float width, std::string name, float health, float maxHealth)
-      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), width(width), name(name), health(health), maxHealth(maxHealth)
+  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, float width, std::string name, float health, float maxHealth, Vector2 angels)
+      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), width(width), name(name), health(health), maxHealth(maxHealth), angles(angels)
   {
   }
 
@@ -32,6 +35,7 @@ struct EntityCache
     this->name = plyr.GetName();
     this->health = plyr.GetHealth();
     this->maxHealth = plyr.GetMaxHealth();
+    this->angles = plyr.GetAngles();
   }
 
   EntityCache() {}
@@ -63,6 +67,7 @@ namespace Sponge::ClientCache
   inline Matrix4 projection;
   inline Vector3 renderPosition;
   inline Vector3 viewerPosition;
+  inline int thirdPersonView;
 
   inline EntityCache player;
   inline std::vector<EntityCache> players;
@@ -103,12 +108,43 @@ namespace Sponge::ClientCache
     modelView = SDK::activeRenderInfo->GetModelView();
     projection = SDK::activeRenderInfo->GetProjection();
 
-    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos() + (Vector3(0.f, player.eyeHeight, 0.f) * 2.f); // I don't know why this has to go times 2, but it works!
-    viewerPosition = SDK::minecraft->GetRenderManager().GetViewerPos();
-
     // Player
     EntityPlayerSP thePlayer = SDK::minecraft->GetThePlayer();
     player = EntityCache(thePlayer);
+
+    thirdPersonView = SDK::minecraft->GetGameSettings().GetThirdPersonView();
+    Vector3 temp_renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos() + (Vector3(0.f, player.eyeHeight, 0.f) * 2.f); // I don't know why this has to go times 2, but it works!
+    if (thirdPersonView != 0)
+    {
+      Vector3 cameraPos = CameraUtils::GetCameraPosition(modelView);
+      Vector2 angles = player.angles;
+      float eyeHeight = player.eyeHeight;
+
+      Vector3 relativeEyePosToPlayer = {0, eyeHeight, 0};
+      cameraPos = cameraPos - relativeEyePosToPlayer;
+
+      float distance = sqrt(cameraPos.x * cameraPos.x + cameraPos.y * cameraPos.y + cameraPos.z * cameraPos.z) * 2;
+
+      if (thirdPersonView == 2)
+      {
+        distance = -distance;
+      }
+
+      // This whole calculation came from gaspers source from their reach module, which you can find in this cheat as well
+      float cos = std::cos(Math::DegToRadiants(angles.x + 90.0f));
+      float sin = std::sin(Math::DegToRadiants(angles.x + 90.0f));
+      float cosPitch = std::cos(Math::DegToRadiants(angles.y));
+      float sinPitch = std::sin(Math::DegToRadiants(angles.y));
+
+      float x = temp_renderPosition.x - (cos * distance * cosPitch);
+      float y = temp_renderPosition.y + (distance * sinPitch);
+      float z = temp_renderPosition.z - (sin * distance * cosPitch);
+
+      temp_renderPosition = Vector3(x, y, z);
+    }
+    renderPosition = temp_renderPosition;
+
+    viewerPosition = SDK::minecraft->GetRenderManager().GetViewerPos();
 
     // Player List
     WorldClient theWorld = SDK::minecraft->GetTheWorld();

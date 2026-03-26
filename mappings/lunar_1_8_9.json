@@ -9,7 +9,8 @@
       "renderManager": "N|Lnet/minecraft/client/renderer/entity/RenderManager;|renderManager",
       "thePlayer": "N|Lnet/minecraft/client/entity/EntityPlayerSP;|thePlayer",
       "theWorld": "N|Lnet/minecraft/client/multiplayer/WorldClient;|theWorld",
-      "timer": "N|Lnet/minecraft/util/Timer;|timer"
+      "timer": "N|Lnet/minecraft/util/Timer;|timer",
+      "gameSettings": "N|Lnet/minecraft/client/settings/GameSettings;|gameSettings"
     },
     "methods": {
       "getDebugFPS": "S|()I|getDebugFPS",
@@ -64,7 +65,9 @@
       "posZ": "N|D|posZ",
       "lastTickPosX": "N|D|lastTickPosX",
       "lastTickPosY": "N|D|lastTickPosY",
-      "lastTickPosZ": "N|D|lastTickPosZ"
+      "lastTickPosZ": "N|D|lastTickPosZ",
+      "rotationYaw": "N|F|rotationYaw",
+      "rotationPitch": "N|F|rotationPitch"
     },
     "methods": {
       "getEyeHeight": "N|()F|getEyeHeight",
@@ -118,6 +121,12 @@
     "name": "net/minecraft/util/Session",
     "methods": {
       "getUsername": "N|()Ljava/lang/String;|getUsername"
+    }
+  },
+  "GameSettings": {
+    "name": "net/minecraft/client/settings/GameSettings",
+    "fields": {
+      "thirdPersonView": "N|I|thirdPersonView"
     }
   }
 }

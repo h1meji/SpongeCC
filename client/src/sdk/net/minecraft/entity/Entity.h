@@ -120,6 +120,29 @@ public:
     return String::String(Sponge::Java::mapper->CallMethod<jobject>(getNameM, this->GetInstance())).ToString();
   }
 
+  float GetYaw()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0.;
+
+    CFieldID rotationYawF = Sponge::Java::mapper->GetFieldID("Entity", "rotationYaw");
+    return Sponge::Java::mapper->GetField<float>(rotationYawF, this->GetInstance());
+  }
+
+  float GetPitch()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0.;
+
+    CFieldID rotationPitchF = Sponge::Java::mapper->GetFieldID("Entity", "rotationPitch");
+    return Sponge::Java::mapper->GetField<float>(rotationPitchF, this->GetInstance());
+  }
+
+  Vector2 GetAngles()
+  {
+    return Vector2(GetYaw(), GetPitch());
+  }
+
 protected:
   jobject m_instance;
 };
