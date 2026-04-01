@@ -39,26 +39,44 @@ Modules:
 The main client that can be used in Minecraft. This is a fully build client with extensive features, like:
 
 - [ ] Friends system
-- [ ] Custom menu and hud style
-- [ ] More module settings
+- [x] Custom menu and hud style
+- [x] More module settings
 - [ ] Multi-threading
 
 Modules:
 
-- [x] (Left) Auto Clicker
-- [ ] (Right) Auto Clicker
-- [x] No Right Click Delay
+**Combat**:
+- [x] Left Auto Clicker
+- [x] Right Auto Clicker
+- [ ] Aim Assist
+- [ ] Reach
+- [ ] Velocity
+- [ ] Sprint Reset
+- [ ] Auto Weapon
+- [ ] Auto Soup / Pot
+
+**Visual**:
 - [x] Player ESP
 - [ ] Tracers
 - [ ] Nametags
-- [ ] Aim Assist
-- [ ] Reach
 - [ ] Radar
-- [ ] Bridge Assist
-- [ ] Velocity
-- [ ] Sprint Reset
+- [ ] Fullbright
+- [ ] Block ESP
+
+**Movement**:
 - [ ] Sprint
+- [ ] Bridge Assist
+
+**Utility**:
 - [ ] Chest Stealer
+- [x] No Right Click Delay
+
+**HUD**:
+- [x] Info Dock (fps, tps, ping, ect.)
+- [ ] Array List
+
+**Settings**:
+- [ ] Weapons (select weapon types)
 
 ## injector/
 

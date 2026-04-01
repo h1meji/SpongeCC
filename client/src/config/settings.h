@@ -98,5 +98,27 @@ namespace Sponge
       inline bool ShowUsername = true;
       inline bool ShowIRLTime = true;
     }
+
+    //
+    // Right Clicker
+    //
+    namespace RightClicker
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+      inline int MinCps = 15;
+      inline int MaxCps = 20;
+      inline bool BlockOnly = false;
+      inline bool AllowInInventory = false;
+      inline float InventoryMultiplier = 1.f;
+
+      inline bool AdvancedMode = false;
+      inline float DropChance = 5.f;
+      inline float SpikeChance = 8.f;
+      inline float SpikeMultiplier = 1.3f;
+      inline float Kurtosis = 1.f;
+      inline bool BurstEnabled = true;
+      inline float BurstChance = 15.f;
+    }
   }
 }

@@ -10,7 +10,9 @@ namespace Sponge::Modules
     COMBAT,
     VISUAL,
     MOVEMENT,
-    UTIL
+    UTIL,
+    HUD,
+    SETTINGS,
   };
 
   inline std::string CategoryToString(Category category)
@@ -25,6 +27,10 @@ namespace Sponge::Modules
       return "Movement";
     case Category::UTIL:
       return "Utils";
+    case Category::HUD:
+      return "HUD";
+    case Category::SETTINGS:
+      return "Settings";
     default:
       return "Unkown";
     }
@@ -34,6 +40,6 @@ namespace Sponge::Modules
 
   inline std::vector<Category> GetCategories()
   {
-    return {Category::COMBAT, Category::MOVEMENT, Category::VISUAL, Category::UTIL};
+    return {Category::COMBAT, Category::VISUAL, Category::MOVEMENT, Category::UTIL, Category::HUD, Category::SETTINGS};
   }
 }

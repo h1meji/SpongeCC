@@ -17,9 +17,6 @@ class LeftClicker : public ModuleBase
 public:
   void Update()
   {
-    // if (!Sponge::ClientCache::isInGame || Sponge::ClientCache::isInGui || Sponge::Gui::menuOpen)
-    //   return;
-
     if (!Sponge::ClientCache::isInGame || Sponge::Gui::menuOpen)
       return;
 
@@ -143,8 +140,8 @@ public:
     Sponge::Gui::Components::HorizontalSeperator();
 
     Sponge::Gui::Components::Checkbox("Block Check", &Sponge::Settings::LeftClicker::BlockCheck);
-    Sponge::Gui::Components::Checkbox("Auto Block", &Sponge::Settings::LeftClicker::AutoBlock);
-    Sponge::Gui::Components::Checkbox("Weapon Only", &Sponge::Settings::LeftClicker::WeaponOnly);
+    // Sponge::Gui::Components::Checkbox("Auto Block", &Sponge::Settings::LeftClicker::AutoBlock);
+    // Sponge::Gui::Components::Checkbox("Weapon Only", &Sponge::Settings::LeftClicker::WeaponOnly);
     Sponge::Gui::Components::Checkbox("Allow In Inventory", &Sponge::Settings::LeftClicker::AllowInInventory);
     if (Sponge::Settings::LeftClicker::AllowInInventory)
     {
