@@ -20,3 +20,6 @@
 
 // MinHook
 #include <MinHook.h>
+
+// GL
+#include <gl/GL.h>
