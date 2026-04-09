@@ -126,7 +126,9 @@
   "GameSettings": {
     "name": "net/minecraft/client/settings/GameSettings",
     "fields": {
-      "thirdPersonView": "N|I|thirdPersonView"
+      "thirdPersonView": "N|I|thirdPersonView",
+      "mouseSensitivity": "N|F|mouseSensitivity",
+      "fovSetting": "N|F|fovSetting"
     }
   }
 }

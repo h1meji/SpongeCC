@@ -9,7 +9,8 @@
       "renderManager": "N|Lbiu;|aa",
       "thePlayer": "N|Lbew;|h",
       "theWorld": "N|Lbdb;|f",
-      "timer": "N|Lavl;|Y"
+      "timer": "N|Lavl;|Y",
+      "gameSettings": "N|Lavh;|t"
     },
     "methods": {
       "getDebugFPS": "S|()I|ai",
@@ -64,7 +65,9 @@
       "posZ": "N|D|u",
       "lastTickPosX": "N|D|P",
       "lastTickPosY": "N|D|Q",
-      "lastTickPosZ": "N|D|R"
+      "lastTickPosZ": "N|D|R",
+      "rotationYaw": "N|F|y",
+      "rotationPitch": "N|F|z"
     },
     "methods": {
       "getEyeHeight": "N|()F|aS",
@@ -118,6 +121,14 @@
     "name": "avm",
     "methods": {
       "getUsername": "N|()Ljava/lang/String;|c"
+    }
+  },
+  "GameSettings": {
+    "name": "avh",
+    "fields": {
+      "thirdPersonView": "N|I|aB",
+      "mouseSensitivity": "N|F|a",
+      "fovSetting": "N|F|aI"
     }
   }
 }

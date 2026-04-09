@@ -9,6 +9,10 @@
 #include "gui/components.h"
 #include "notification/notification.h"
 #include "modules/modules.h"
+#include "assets/img/steve.h"
+
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb/stb_image.h>
 
 void Sponge::Gui::RenderMenu()
 {
@@ -405,4 +409,37 @@ void Sponge::Gui::RenderMenu()
   Components::ColoredText("by himeji.", Settings::Style::TextColor, Fonts::JetBrains12);
 
   ImGui::End();
+
+  // LOG_DEBUG("IMG START");
+
+  // int width, height, channels;
+  // unsigned char *data = stbi_load_from_memory(
+  //     steve_png,         // your byte array
+  //     sizeof(steve_png), // size in bytes
+  //     &width,
+  //     &height,
+  //     &channels,
+  //     4 // force RGBA
+  // );
+
+  // GLuint texture;
+  // glGenTextures(1, &texture);
+  // glBindTexture(GL_TEXTURE_2D, texture);
+
+  // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+  // glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
+  //              GL_RGBA, GL_UNSIGNED_BYTE, data);
+
+  // stbi_image_free(data);
+
+  // ImGui::Begin("Steve");
+
+  // ImGui::Image((ImTextureID)(intptr_t)texture, ImVec2(width, height));
+
+  // ImGui::End();
+
+               
+  // LOG_DEBUG("IMG END");
 }

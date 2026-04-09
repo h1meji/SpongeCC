@@ -72,6 +72,9 @@ namespace Sponge::ClientCache
   inline EntityCache player;
   inline std::vector<EntityCache> players;
 
+  inline float mouseSensitivity;
+  inline float fov;
+
   inline bool Validate()
   {
     isValid = SDK::minecraft->GetInstance() != nullptr;
@@ -112,7 +115,8 @@ namespace Sponge::ClientCache
     EntityPlayerSP thePlayer = SDK::minecraft->GetThePlayer();
     player = EntityCache(thePlayer);
 
-    thirdPersonView = SDK::minecraft->GetGameSettings().GetThirdPersonView();
+    GameSettings gameSettings = SDK::minecraft->GetGameSettings();
+    thirdPersonView = gameSettings.GetThirdPersonView();
     Vector3 temp_renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos() + (Vector3(0.f, player.eyeHeight, 0.f) * 2.f); // I don't know why this has to go times 2, but it works!
     if (thirdPersonView != 0)
     {
@@ -154,7 +158,7 @@ namespace Sponge::ClientCache
       std::string name = plyr.GetName();
 
       // Check for local player
-      if (name == player.name)
+      if (Sponge::Java::env->IsSameObject(plyr.GetInstance(), thePlayer.GetInstance()))
         continue;
 
       tempPlayers.push_back(EntityCache(plyr));
@@ -182,5 +186,9 @@ namespace Sponge::ClientCache
       lastTick = newTick;
       lastTime = newTime;
     }
+
+    // GameSettings
+    mouseSensitivity = gameSettings.GetSensitivity();
+    fov = gameSettings.GetFOV();
   }
 }

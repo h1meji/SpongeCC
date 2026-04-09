@@ -3,6 +3,7 @@
 
 #include "modules/combat/leftClicker.h"
 #include "modules/combat/rightClicker.h"
+#include "modules/combat/aimAssist.h"
 #include "modules/visual/playerEsp.h"
 #include "modules/util/noRightClickDelay.h"
 #include "modules/util/debugHud.h"
@@ -12,6 +13,7 @@ bool Sponge::Modules::Initialize()
 {
   m_modules.push_back(std::make_unique<LeftClicker>());
   m_modules.push_back(std::make_unique<RightClicker>());
+  m_modules.push_back(std::make_unique<AimAssist>());
 
   m_modules.push_back(std::make_unique<PlayerESP>());
 

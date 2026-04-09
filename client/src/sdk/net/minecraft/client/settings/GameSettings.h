@@ -22,9 +22,27 @@ public:
   {
     if (this->GetInstance() == nullptr)
       return 0;
-    
+
     CFieldID thirdPersonViewF = Sponge::Java::mapper->GetFieldID("GameSettings", "thirdPersonView");
     return Sponge::Java::mapper->GetField<int>(thirdPersonViewF, this->GetInstance());
+  }
+
+  float GetSensitivity()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0;
+
+    CFieldID mouseSensitivityF = Sponge::Java::mapper->GetFieldID("GameSettings", "mouseSensitivity");
+    return Sponge::Java::mapper->GetField<float>(mouseSensitivityF, this->GetInstance());
+  }
+
+  float GetFOV()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0;
+
+    CFieldID fovSettingF = Sponge::Java::mapper->GetFieldID("GameSettings", "fovSetting");
+    return Sponge::Java::mapper->GetField<float>(fovSettingF, this->GetInstance());
   }
 
 private:

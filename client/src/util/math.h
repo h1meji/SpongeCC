@@ -19,4 +19,46 @@ namespace Math
   {
     return x * (float)PI / 180.f;
   }
+
+  inline float RadiantsToDeg(double x)
+  {
+    return (float)x * 180.f / (float)PI;
+  }
+
+  inline Vector2 GetAngles(Vector3 pos, Vector3 target)
+  {
+    double d_x = target.x - pos.x;
+    double d_y = target.y - pos.y;
+    double d_z = target.z - pos.z;
+
+    double hypothenuse = sqrt(d_x * d_x + d_z * d_z);
+    float yaw = RadiantsToDeg(atan2(d_z, d_x)) - 90.f;
+    float pitch = RadiantsToDeg(-atan2(d_y, hypothenuse));
+
+    return Vector2(yaw, pitch);
+  }
+
+  inline float WrapAngleTo180(float angle)
+  {
+    angle = std::fmod(angle, 360.0f);
+    if (angle >= 180.0f)
+    {
+      angle -= 360.0f;
+    }
+
+    if (angle < -180.0f)
+    {
+      angle += 360.0f;
+    }
+
+    return angle;
+  }
+
+  inline Vector2 WrapAngleTo180(Vector2 angle)
+  {
+    return Vector2{
+        WrapAngleTo180(angle.x),
+        WrapAngleTo180(angle.y),
+    };
+  }
 };

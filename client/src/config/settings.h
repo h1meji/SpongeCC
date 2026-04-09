@@ -120,5 +120,41 @@ namespace Sponge
       inline bool BurstEnabled = true;
       inline float BurstChance = 15.f;
     }
+
+    //
+    // Aim Assist
+    //
+    namespace AimAssist
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+
+      inline float Smoothness = 15.f;
+      inline float FOV = 35.f;
+      inline float LockDistance = 4.f;
+      inline float RandomYaw = 2;
+      inline float RandomPitch = .075f;
+      inline bool StrafeAdaptive = true;
+      inline float StrafeAdaptiveOffset = 3.f;
+      inline float Multipoint = 80.f;
+
+      inline int TargetPriority = 0;
+      inline const char *TargetPriorityList[3]{"Closest to Crosshair", "Distance", "Health"};
+
+      // Checks
+      inline bool WeaponOnly = true;
+      inline bool RequireVisibility = true;     // Target must be visible (not behind blocks)
+      inline bool RequireSprint = false;        // Player must be sprinting
+      inline bool BlockCheck = false;           // Disable when looking at a block
+      inline bool IgnoreInvisible = true;       // Ignore invisible targets
+      inline bool RequireMousePress = true;     // Activate only when mouse is pressed
+      inline bool RequireMouseMovement = false; // Only adjust aim when mouse is moving
+      inline bool IgnoreFriends = true;
+
+      inline bool Feedback = true;
+      inline float FeedbackColor[4] = {1.f, 1.f, 1.f, 1.f};
+      inline bool FOVCircle = false;
+      inline float FOVCircleColor[4] = {1.f, 1.f, 1.f, 1.f};
+    }
   }
 }

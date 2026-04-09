@@ -235,6 +235,54 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::InfoDock::ShowIRLTime = infoDock.value("ShowIRLTime", true);
   }
 
+  if (IsValidObject(j, "RightClicker"))
+  {
+    const auto &rightClicker = j["RightClicker"];
+    Settings::RightClicker::Enabled = rightClicker.value("Enabled", false);
+    Settings::RightClicker::Key = rightClicker.value("Key", 0x0);
+    Settings::RightClicker::MinCps = rightClicker.value("MinCps", 15);
+    Settings::RightClicker::MaxCps = rightClicker.value("MaxCps", 20);
+    Settings::RightClicker::BlockOnly = rightClicker.value("BlockOnly", false);
+    Settings::RightClicker::AllowInInventory = rightClicker.value("AllowInventory", false);
+    Settings::RightClicker::InventoryMultiplier = rightClicker.value("InventoryMultiplier", 1.f);
+
+    Settings::RightClicker::AdvancedMode = rightClicker.value("AdvancedMode", false);
+    Settings::RightClicker::DropChance = rightClicker.value("DropChance", 5.f);
+    Settings::RightClicker::SpikeChance = rightClicker.value("SpikeChance", 8.f);
+    Settings::RightClicker::SpikeMultiplier = rightClicker.value("SpikeMultiplier", 1.3f);
+    Settings::RightClicker::Kurtosis = rightClicker.value("Kurtosis", 1.f);
+    Settings::RightClicker::BurstEnabled = rightClicker.value("BurstEnabled", true);
+    Settings::RightClicker::BurstChance = rightClicker.value("BurstChance", 15.f);
+  }
+
+  if (IsValidObject(j, "AimAssist"))
+  {
+    const auto &aimAssist = j["AimAssist"];
+    Settings::AimAssist::Enabled = aimAssist.value("Enabled", false);
+    Settings::AimAssist::Key = aimAssist.value("Key", 0x0);
+    Settings::AimAssist::Smoothness = aimAssist.value("Smoothness", 15.f);
+    Settings::AimAssist::FOV = aimAssist.value("FOV", 35.f);
+    Settings::AimAssist::LockDistance = aimAssist.value("LockDistance", 4.f);
+    Settings::AimAssist::RandomYaw = aimAssist.value("RandomYaw", 2.f);
+    Settings::AimAssist::RandomPitch = aimAssist.value("RandomPitch", 0.075f);
+    Settings::AimAssist::StrafeAdaptive = aimAssist.value("StrafeAdaptive", true);
+    Settings::AimAssist::StrafeAdaptiveOffset = aimAssist.value("StrafeAdaptiveOffset", 3.f);
+    Settings::AimAssist::Multipoint = aimAssist.value("Multipoint", 80.f);
+    Settings::AimAssist::TargetPriority = aimAssist.value("TargetPriority", 0);
+    Settings::AimAssist::WeaponOnly = aimAssist.value("WeaponOnly", true);
+    Settings::AimAssist::RequireVisibility = aimAssist.value("RequireVisibility", true);
+    Settings::AimAssist::RequireSprint = aimAssist.value("RequireSprint", false);
+    Settings::AimAssist::BlockCheck = aimAssist.value("BlockCheck", false);
+    Settings::AimAssist::IgnoreInvisible = aimAssist.value("IgnoreInvisible", true);
+    Settings::AimAssist::RequireMousePress = aimAssist.value("RequireMousePress", true);
+    Settings::AimAssist::RequireMouseMovement = aimAssist.value("RequireMouseMovement", false);
+    Settings::AimAssist::IgnoreFriends = aimAssist.value("IgnoreFriends", true);
+    Settings::AimAssist::Feedback = aimAssist.value("Feedback", true);
+    LoadColor(aimAssist, "FeedbackColor", Settings::AimAssist::FeedbackColor);
+    Settings::AimAssist::FOVCircle = aimAssist.value("FOVCircle", false);
+    LoadColor(aimAssist, "FOVCircleColor", Settings::AimAssist::FOVCircleColor);
+  }
+
   return true;
 }
 
@@ -302,6 +350,48 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
       {"ShowCoords", Settings::InfoDock::ShowCoords},
       {"ShowUsername", Settings::InfoDock::ShowUsername},
       {"ShowIRLTime", Settings::InfoDock::ShowIRLTime}};
+
+  j["RightClicker"] = {
+      {"Enabled", Settings::RightClicker::Enabled},
+      {"Key", Settings::RightClicker::Key},
+      {"MinCps", Settings::RightClicker::MinCps},
+      {"MaxCps", Settings::RightClicker::MaxCps},
+      {"BlockOnly", Settings::RightClicker::BlockOnly},
+      {"AllowInventory", Settings::RightClicker::AllowInInventory},
+      {"InventoryMultiplier", Settings::RightClicker::InventoryMultiplier},
+      {"AdvancedMode", Settings::RightClicker::AdvancedMode},
+      {"DropChance", Settings::RightClicker::DropChance},
+      {"SpikeChance", Settings::RightClicker::SpikeChance},
+      {"SpikeMultiplier", Settings::RightClicker::SpikeMultiplier},
+      {"Kurtosis", Settings::RightClicker::Kurtosis},
+      {"BurstEnabled", Settings::RightClicker::BurstEnabled},
+      {"BurstChance", Settings::RightClicker::BurstChance}};
+
+  j["AimAssist"] = {
+      {"Enabled", Settings::AimAssist::Enabled},
+      {"Key", Settings::AimAssist::Key},
+      {"Smoothness", Settings::AimAssist::Smoothness},
+      {"FOV", Settings::AimAssist::FOV},
+      {"LockDistance", Settings::AimAssist::LockDistance},
+      {"RandomYaw", Settings::AimAssist::RandomYaw},
+      {"RandomPitch", Settings::AimAssist::RandomPitch},
+      {"StrafeAdaptive", Settings::AimAssist::StrafeAdaptive},
+      {"StrafeAdaptiveOffset", Settings::AimAssist::StrafeAdaptiveOffset},
+      {"Multipoint", Settings::AimAssist::Multipoint},
+      {"TargetPriority", Settings::AimAssist::TargetPriority},
+      {"WeaponOnly", Settings::AimAssist::WeaponOnly},
+      {"RequireVisibility", Settings::AimAssist::RequireVisibility},
+      {"RequireSprint", Settings::AimAssist::RequireSprint},
+      {"BlockCheck", Settings::AimAssist::BlockCheck},
+      {"IgnoreInvisible", Settings::AimAssist::IgnoreInvisible},
+      {"RequireMousePress", Settings::AimAssist::RequireMousePress},
+      {"RequireMouseMovement", Settings::AimAssist::RequireMouseMovement},
+      {"IgnoreFriends", Settings::AimAssist::IgnoreFriends},
+      {"Feedback", Settings::AimAssist::Feedback},
+      {"FOVCircle", Settings::AimAssist::FOVCircle}};
+
+  SaveColor(j["AimAssist"], "FeedbackColor", Settings::AimAssist::FeedbackColor);
+  SaveColor(j["AimAssist"], "FOVCircleColor", Settings::AimAssist::FOVCircleColor);
 
   return true;
 }

@@ -143,6 +143,30 @@ public:
     return Vector2(GetYaw(), GetPitch());
   }
 
+  void SetYaw(float yaw)
+  {
+    if (this->GetInstance() == nullptr)
+      return;
+
+    CFieldID rotationYawF = Sponge::Java::mapper->GetFieldID("Entity", "rotationYaw");
+    Sponge::Java::mapper->SetField<float>(rotationYawF, yaw, this->GetInstance());
+  }
+
+  void SetPitch(float pitch)
+  {
+    if (this->GetInstance() == nullptr)
+      return;
+
+    CFieldID rotationPitchF = Sponge::Java::mapper->GetFieldID("Entity", "rotationPitch");
+    Sponge::Java::mapper->SetField<float>(rotationPitchF, pitch, this->GetInstance());
+  }
+
+  void SetAngles(Vector2 angles)
+  {
+    SetYaw(angles.x);
+    SetPitch(angles.y);
+  }
+
 protected:
   jobject m_instance;
 };
