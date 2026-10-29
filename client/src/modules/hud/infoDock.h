@@ -204,5 +204,5 @@ public:
 private:
   std::string m_name = "Info Dock";
   std::string m_description = "Shows basic info like coordinates, FPS, and username on screen.";
-  Sponge::Modules::Category m_category = Sponge::Modules::Category::UTIL;
+  Sponge::Modules::Category m_category = Sponge::Modules::Category::HUD;
 };

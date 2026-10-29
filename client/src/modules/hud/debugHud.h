@@ -154,7 +154,7 @@ public:
 private:
   std::string m_name = "Debug HUD";
   std::string m_description = "Displays technical debug information about the game state.";
-  Sponge::Modules::Category m_category = Sponge::Modules::Category::UTIL;
+  Sponge::Modules::Category m_category = Sponge::Modules::Category::HUD;
 
   // vars
   std::vector<float> hudFpsV;
