@@ -67,9 +67,12 @@
       "lastTickPosY": "N|D|lastTickPosY",
       "lastTickPosZ": "N|D|lastTickPosZ",
       "rotationYaw": "N|F|rotationYaw",
-      "rotationPitch": "N|F|rotationPitch"
+      "rotationPitch": "N|F|rotationPitch",
+      "prevRotationYaw": "N|F|prevRotationYaw",
+      "prevRotationPitch": "N|F|prevRotationPitch"
     },
     "methods": {
+      "isSneaking": "N|()Z|isSneaking",
       "getEyeHeight": "N|()F|getEyeHeight",
       "getName": "N|()Ljava/lang/String;|getName"
     }
@@ -88,6 +91,15 @@
   },
   "EntityLivingBase": {
     "name": "net/minecraft/entity/EntityLivingBase",
+    "fields": {
+      "renderYawOffset": "N|F|renderYawOffset",
+      "prevRenderYawOffset": "N|F|prevRenderYawOffset",
+      "rotationYawHead": "N|F|rotationYawHead",
+      "prevRotationYawHead": "N|F|prevRotationYawHead",
+      "limbSwing": "N|F|limbSwing",
+      "limbSwingAmount": "N|F|limbSwingAmount",
+      "prevLimbSwingAmount": "N|F|prevLimbSwingAmount"
+    },
     "methods": {
       "getHealth": "N|()F|getHealth",
       "getMaxHealth": "N|()F|getMaxHealth"

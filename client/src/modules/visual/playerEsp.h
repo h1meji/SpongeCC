@@ -3,6 +3,7 @@
 #include "modules/moduleBase.h"
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
+#include "sdk/frameData.h"
 #include "util/keys.h"
 #include "config/settings.h"
 #include "util/camera.h"
@@ -10,17 +11,39 @@
 
 class PlayerESP : public ModuleBase
 {
-public:
-  void Update()
+private:
+  struct Data
   {
-    if (!Sponge::ClientCache::isInGame)
-      return;
+    float health;
+    float maxHealth;
+    std::vector<Vector3> bbCorners;
+    std::vector<std::pair<Vector3, Vector3>> bones;
+    bool isFriend;
+  };
 
+public:
+  void Update() {};
+
+  // Built every frame from FrameData (render thread), so the boxes match the frame on screen.
+  std::vector<Data> BuildRenderData()
+  {
     std::vector<Data> newData;
 
-    for (auto plyr : Sponge::ClientCache::players)
+    // fall back to the client thread data if the render thread could not read this frame
+    std::vector<Sponge::FrameData::Player> players = Sponge::FrameData::players;
+    float partialTicks = Sponge::FrameData::partialTicks;
+    if (!Sponge::FrameData::valid)
     {
-      Vector3 renderPos = plyr.GetRenderPos(Sponge::ClientCache::renderPosition, Sponge::ClientCache::renderPartialTicks);
+      players.clear();
+      partialTicks = Sponge::ClientCache::renderPartialTicks;
+      for (const EntityCache &plyr : Sponge::ClientCache::players)
+        players.push_back({plyr, plyr.GetRenderPos(Sponge::ClientCache::renderPosition, partialTicks)});
+    }
+
+    for (const Sponge::FrameData::Player &framePlayer : players)
+    {
+      const EntityCache &plyr = framePlayer.entity;
+      Vector3 renderPos = framePlayer.renderPos;
 
       // Get 8 corners of the bounding box
       float halfWidth = plyr.width / 2;
@@ -35,14 +58,19 @@ public:
           renderPos + Vector3(halfWidth, plyr.height, -halfWidth),
       };
 
+      std::vector<std::pair<Vector3, Vector3>> bones;
+      if (Sponge::Settings::PlayerESP::BoxType == 2)
+        bones = BuildSkeleton(plyr, renderPos, partialTicks);
+
       newData.push_back(Data{
           plyr.health,
           plyr.maxHealth,
           corners,
+          bones,
           false});
     }
 
-    m_renderData = newData;
+    return newData;
   }
 
   void RenderOverlay()
@@ -52,32 +80,12 @@ public:
 
     auto drawList = ImGui::GetBackgroundDrawList();
 
-    for (Data data : m_renderData)
+    for (Data data : BuildRenderData())
     {
       if (Sponge::Settings::PlayerESP::BoxType == 0) // Dynamic 2D Box
       {
-        float left = FLT_MAX;
-        float top = FLT_MAX;
-        float right = FLT_MIN;
-        float bottom = FLT_MIN;
-
-        bool allVisible = true;
-        for (Vector3 position : data.bbCorners)
-        {
-          Vector2 p;
-          if (!CameraUtils::WorldToScreen(position, p))
-          {
-            allVisible = false;
-            break;
-          }
-
-          left = fmin(p.x, left);
-          top = fmin(p.y, top);
-          right = fmax(p.x, right);
-          bottom = fmax(p.y, bottom);
-        }
-
-        if (!allVisible || right < 1.0000f)
+        float left, top, right, bottom;
+        if (!GetScreenBounds(data, left, top, right, bottom))
           continue;
 
         ImU32 color = IM_COL32(Sponge::Settings::PlayerESP::LineColor[0] * 255, Sponge::Settings::PlayerESP::LineColor[1] * 255, Sponge::Settings::PlayerESP::LineColor[2] * 255, Sponge::Settings::PlayerESP::LineColor[3] * 255);
@@ -92,17 +100,7 @@ public:
         }
 
         if (Sponge::Settings::PlayerESP::ShowHealth)
-        {
-          drawList->AddRectFilled(ImVec2(right + 3, top), ImVec2(right + 1, bottom), color);
-
-          if (data.health <= 0)
-            data.health = 0.00001f;
-
-          float scaleFactor = data.health / data.maxHealth;
-          float diff = bottom - top;
-
-          drawList->AddRectFilled(ImVec2(right + 3, bottom - (diff * scaleFactor)), ImVec2(right + 1, bottom), ImColor((int)(255 * (1.0 - scaleFactor)), (int)(255 * scaleFactor), 0, 255));
-        }
+          DrawHealthBar(drawList, data, top, right, bottom, color);
       }
       else if (Sponge::Settings::PlayerESP::BoxType == 1) // 3D Box
       {
@@ -173,6 +171,24 @@ public:
           drawList->AddLine(ImVec2(healthPoint.x + 2, healthPoint.y), ImVec2(bottom.x + 2, bottom.y), ImColor((int)(255 * (1.0 - t)), (int)(255 * t), 0, 255), 2.f);
         }
       }
+      else if (Sponge::Settings::PlayerESP::BoxType == 2) // Skeleton
+      {
+        ImU32 color = IM_COL32(Sponge::Settings::PlayerESP::LineColor[0] * 255, Sponge::Settings::PlayerESP::LineColor[1] * 255, Sponge::Settings::PlayerESP::LineColor[2] * 255, Sponge::Settings::PlayerESP::LineColor[3] * 255);
+        float thickness = Sponge::Settings::PlayerESP::LineThickness;
+
+        for (const auto &[from, to] : data.bones)
+        {
+          Vector2 a, b;
+          if (!CameraUtils::WorldToScreen(from, a) || !CameraUtils::WorldToScreen(to, b))
+            continue;
+
+          drawList->AddLine(a.ToImVec2(), b.ToImVec2(), color, thickness);
+        }
+
+        float left, top, right, bottom;
+        if (Sponge::Settings::PlayerESP::ShowHealth && GetScreenBounds(data, left, top, right, bottom))
+          DrawHealthBar(drawList, data, top, right, bottom, color);
+      }
     }
   }
 
@@ -183,7 +199,7 @@ public:
 
     Sponge::Gui::Components::HorizontalSeperator();
 
-    Sponge::Gui::Components::DropDown("Box Type", Sponge::Settings::PlayerESP::BoxTypeList, &Sponge::Settings::PlayerESP::BoxType, 2);
+    Sponge::Gui::Components::DropDown("Box Type", Sponge::Settings::PlayerESP::BoxTypeList, &Sponge::Settings::PlayerESP::BoxType, 3);
 
     Sponge::Gui::Components::HorizontalSeperator();
 
@@ -220,13 +236,124 @@ private:
   std::string m_description = "Highlights players through walls for easier visibility.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::VISUAL;
 
-  struct Data
+  // Screen space rectangle around the bounding box, false if any corner is off screen.
+  static bool GetScreenBounds(const Data &data, float &left, float &top, float &right, float &bottom)
   {
-    float health;
-    float maxHealth;
-    std::vector<Vector3> bbCorners;
-    bool isFriend;
-  };
+    left = FLT_MAX;
+    top = FLT_MAX;
+    right = -FLT_MAX;
+    bottom = -FLT_MAX;
 
-  std::vector<Data> m_renderData;
+    for (const Vector3 &position : data.bbCorners)
+    {
+      Vector2 p;
+      if (!CameraUtils::WorldToScreen(position, p))
+        return false;
+
+      left = fmin(p.x, left);
+      top = fmin(p.y, top);
+      right = fmax(p.x, right);
+      bottom = fmax(p.y, bottom);
+    }
+
+    return right >= 1.f;
+  }
+
+  static void DrawHealthBar(ImDrawList *drawList, Data data, float top, float right, float bottom, ImU32 color)
+  {
+    drawList->AddRectFilled(ImVec2(right + 3, top), ImVec2(right + 1, bottom), color);
+
+    if (data.health <= 0)
+      data.health = 0.00001f;
+
+    float scaleFactor = data.health / data.maxHealth;
+    float diff = bottom - top;
+
+    drawList->AddRectFilled(ImVec2(right + 3, bottom - (diff * scaleFactor)), ImVec2(right + 1, bottom), ImColor((int)(255 * (1.0 - scaleFactor)), (int)(255 * scaleFactor), 0, 255));
+  }
+
+  // Rebuilds the bones of the 1.8.9 player model (ModelBiped.setRotationAngles + RenderPlayer transforms),
+  // relative to the render position just like the bounding box corners.
+  static std::vector<std::pair<Vector3, Vector3>> BuildSkeleton(const EntityCache &plyr, const Vector3 &feet, float partialTicks)
+  {
+    auto wrap = [](float angle)
+    {
+      angle = fmodf(angle, 360.f);
+      if (angle >= 180.f)
+        angle -= 360.f;
+      if (angle < -180.f)
+        angle += 360.f;
+      return angle;
+    };
+
+    // same interpolation RendererLivingEntity uses
+    float bodyYaw = plyr.prevBodyYaw + wrap(plyr.bodyYaw - plyr.prevBodyYaw) * partialTicks;
+    float headYaw = plyr.prevHeadYaw + wrap(plyr.headYaw - plyr.prevHeadYaw) * partialTicks;
+    float pitch = plyr.prevAngles.y + (plyr.angles.y - plyr.prevAngles.y) * partialTicks;
+    float swingAmount = fminf(1.f, plyr.prevLimbSwingAmount + (plyr.limbSwingAmount - plyr.prevLimbSwingAmount) * partialTicks);
+    float swing = plyr.limbSwing - plyr.limbSwingAmount * (1.f - partialTicks);
+    bool sneak = plyr.isSneaking;
+
+    // part rotations (radians), see ModelBiped.setRotationAngles
+    float headX = Math::DegToRadiants(pitch);
+    float headY = Math::DegToRadiants(wrap(headYaw - bodyYaw));
+    float bodyX = sneak ? 0.5f : 0.f;
+    float rightArmX = cosf(swing * 0.6662f + (float)PI) * swingAmount + (sneak ? 0.4f : 0.f);
+    float leftArmX = cosf(swing * 0.6662f) * swingAmount + (sneak ? 0.4f : 0.f);
+    float rightLegX = cosf(swing * 0.6662f) * 1.4f * swingAmount;
+    float leftLegX = cosf(swing * 0.6662f + (float)PI) * 1.4f * swingAmount;
+
+    auto rotX = [](Vector3 v, float a)
+    { return Vector3(v.x, v.y * cosf(a) - v.z * sinf(a), v.y * sinf(a) + v.z * cosf(a)); };
+    auto rotY = [](Vector3 v, float a)
+    { return Vector3(v.x * cosf(a) + v.z * sinf(a), v.y, -v.x * sinf(a) + v.z * cosf(a)); };
+
+    // model space (pixels, y down) -> world space relative to the render position
+    float yawRad = Math::DegToRadiants(180.f - bodyYaw);
+    auto toWorld = [&](Vector3 m)
+    {
+      Vector3 v = (m / 16.f + Vector3(0.f, -1.5078125f + (sneak ? 0.2f : 0.f), 0.f)) * 0.9375f;
+      v = rotY(Vector3(-v.x, -v.y, v.z), yawRad);
+      return feet + v + Vector3(0.f, sneak ? -0.125f : 0.f, 0.f);
+    };
+
+    Vector3 headPivot(0.f, sneak ? 1.f : 0.f, 0.f);
+    Vector3 headTop = headPivot + rotY(rotX(Vector3(0.f, -8.f, 0.f), headX), headY);
+
+    // arms rotate around an axis through these points, so they stay put
+    Vector3 rightShoulder(-6.f, 2.f, 0.f);
+    Vector3 leftShoulder(6.f, 2.f, 0.f);
+    Vector3 rightHand = rightShoulder + rotX(Vector3(0.f, 10.f, 0.f), rightArmX);
+    Vector3 leftHand = leftShoulder + rotX(Vector3(0.f, 10.f, 0.f), leftArmX);
+
+    float legY = sneak ? 9.f : 12.f;
+    float legZ = sneak ? 4.f : 0.f;
+    Vector3 rightHip(-1.9f, legY, legZ);
+    Vector3 leftHip(1.9f, legY, legZ);
+    Vector3 rightFoot = rightHip + rotX(Vector3(0.f, 12.f, 0.f), rightLegX);
+    Vector3 leftFoot = leftHip + rotX(Vector3(0.f, 12.f, 0.f), leftLegX);
+
+    Vector3 chest(0.f, 2.f, 0.f);
+    Vector3 pelvis = sneak ? Vector3(0.f, legY, legZ) : rotX(Vector3(0.f, 12.f, 0.f), bodyX);
+
+    std::vector<std::pair<Vector3, Vector3>> bones = {
+        {headPivot, headTop},
+        {headPivot, chest},
+        {chest, pelvis},
+        {rightShoulder, leftShoulder},
+        {rightShoulder, rightHand},
+        {leftShoulder, leftHand},
+        {rightHip, leftHip},
+        {rightHip, rightFoot},
+        {leftHip, leftFoot},
+    };
+
+    for (auto &[from, to] : bones)
+    {
+      from = toWorld(from);
+      to = toWorld(to);
+    }
+
+    return bones;
+  }
 };

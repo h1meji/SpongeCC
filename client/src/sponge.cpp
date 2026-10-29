@@ -7,6 +7,7 @@
 #include "sdk/sdk.h"
 #include "modules/modules.h"
 #include "sdk/clientCache.h"
+#include "sdk/frameData.h"
 #include "util/performance.h"
 #include "notification/notification.h"
 
@@ -33,6 +34,7 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
+  FrameData::Shutdown();
   Modules::Shutdown();
   SDK::Shutdown();
   Java::Shutdown();
@@ -62,6 +64,7 @@ void Sponge::MainLoop()
       continue;
 
     ClientCache::Update();
+    FrameData::Capture();
 
     Modules::UpdateModules();
   }

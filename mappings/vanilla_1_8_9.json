@@ -67,9 +67,12 @@
       "lastTickPosY": "N|D|Q",
       "lastTickPosZ": "N|D|R",
       "rotationYaw": "N|F|y",
-      "rotationPitch": "N|F|z"
+      "rotationPitch": "N|F|z",
+      "prevRotationYaw": "N|F|A",
+      "prevRotationPitch": "N|F|B"
     },
     "methods": {
+      "isSneaking": "N|()Z|av",
       "getEyeHeight": "N|()F|aS",
       "getName": "N|()Ljava/lang/String;|e_"
     }
@@ -88,6 +91,15 @@
   },
   "EntityLivingBase": {
     "name": "pr",
+    "fields": {
+      "renderYawOffset": "N|F|aI",
+      "prevRenderYawOffset": "N|F|aJ",
+      "rotationYawHead": "N|F|aK",
+      "prevRotationYawHead": "N|F|aL",
+      "limbSwing": "N|F|aC",
+      "limbSwingAmount": "N|F|aB",
+      "prevLimbSwingAmount": "N|F|aA"
+    },
     "methods": {
       "getHealth": "N|()F|bn",
       "getMaxHealth": "N|()F|bu"

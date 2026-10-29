@@ -138,6 +138,33 @@ public:
     return Sponge::Java::mapper->GetField<float>(rotationPitchF, this->GetInstance());
   }
 
+  float GetPrevYaw()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0.f;
+
+    CFieldID prevRotationYawF = Sponge::Java::mapper->GetFieldID("Entity", "prevRotationYaw");
+    return Sponge::Java::mapper->GetField<float>(prevRotationYawF, this->GetInstance());
+  }
+
+  float GetPrevPitch()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0.f;
+
+    CFieldID prevRotationPitchF = Sponge::Java::mapper->GetFieldID("Entity", "prevRotationPitch");
+    return Sponge::Java::mapper->GetField<float>(prevRotationPitchF, this->GetInstance());
+  }
+
+  bool IsSneaking()
+  {
+    if (this->GetInstance() == nullptr)
+      return false;
+
+    CMethodID isSneakingM = Sponge::Java::mapper->GetMethodID("Entity", "isSneaking");
+    return Sponge::Java::mapper->CallMethod<bool>(isSneakingM, this->GetInstance());
+  }
+
   Vector2 GetAngles()
   {
     return Vector2(GetYaw(), GetPitch());

@@ -48,7 +48,7 @@ Modules:
 **Combat**:
 - [x] Left Auto Clicker
 - [x] Right Auto Clicker
-- [ ] Aim Assist
+- [x] Aim Assist
 - [ ] Reach
 - [ ] Velocity
 - [ ] Sprint Reset

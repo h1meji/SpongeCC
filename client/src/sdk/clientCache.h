@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <atomic>
 #include <chrono>
 
 #include "sdk/sdk.h"
@@ -20,6 +21,17 @@ struct EntityCache
   float maxHealth;
   Vector2 angles;
 
+  // model pose, used by the skeleton esp
+  Vector2 prevAngles;
+  float bodyYaw = 0.f;
+  float prevBodyYaw = 0.f;
+  float headYaw = 0.f;
+  float prevHeadYaw = 0.f;
+  float limbSwing = 0.f;
+  float limbSwingAmount = 0.f;
+  float prevLimbSwingAmount = 0.f;
+  bool isSneaking = false;
+
   EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, float width, std::string name, float health, float maxHealth, Vector2 angels)
       : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), width(width), name(name), health(health), maxHealth(maxHealth), angles(angels)
   {
@@ -36,12 +48,22 @@ struct EntityCache
     this->health = plyr.GetHealth();
     this->maxHealth = plyr.GetMaxHealth();
     this->angles = plyr.GetAngles();
+
+    this->prevAngles = Vector2(plyr.GetPrevYaw(), plyr.GetPrevPitch());
+    this->bodyYaw = plyr.GetRenderYawOffset();
+    this->prevBodyYaw = plyr.GetPrevRenderYawOffset();
+    this->headYaw = plyr.GetRotationYawHead();
+    this->prevHeadYaw = plyr.GetPrevRotationYawHead();
+    this->limbSwing = plyr.GetLimbSwing();
+    this->limbSwingAmount = plyr.GetLimbSwingAmount();
+    this->prevLimbSwingAmount = plyr.GetPrevLimbSwingAmount();
+    this->isSneaking = plyr.IsSneaking();
   }
 
   EntityCache() {}
 
   // Interpolated position relative to the render position, ready for WorldToScreen.
-  Vector3 GetRenderPos(Vector3 renderPos, float renderPartialTicks)
+  Vector3 GetRenderPos(Vector3 renderPos, float renderPartialTicks) const
   {
     return this->lastTickPos + (this->pos - this->lastTickPos) * renderPartialTicks - renderPos;
   }
@@ -72,6 +94,15 @@ namespace Sponge::ClientCache
 
   inline EntityCache player;
   inline std::vector<EntityCache> players;
+  inline std::vector<jobject> playerRefs; // global refs matching "players", handed over to FrameData
+
+  inline std::atomic<bool> matricesFromRenderThread = false; // set by FrameData while it reads valid matrices every frame
+
+  // ActiveRenderInfo's buffers can briefly hold other matrices, only a perspective projection is the world camera.
+  inline bool IsWorldProjection(const Matrix4 &projection)
+  {
+    return fabsf(projection.m[2][3] + 1.f) < 0.001f && fabsf(projection.m[3][3]) < 0.001f;
+  }
 
   inline float mouseSensitivity;
   inline float fov;
@@ -109,8 +140,16 @@ namespace Sponge::ClientCache
 
     renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
 
-    modelView = SDK::activeRenderInfo->GetModelView();
-    projection = SDK::activeRenderInfo->GetProjection();
+    if (!matricesFromRenderThread)
+    {
+      Matrix4 newModelView = SDK::activeRenderInfo->GetModelView();
+      Matrix4 newProjection = SDK::activeRenderInfo->GetProjection();
+      if (IsWorldProjection(newProjection))
+      {
+        modelView = newModelView;
+        projection = newProjection;
+      }
+    }
 
     // Player
     EntityPlayerSP thePlayer = SDK::minecraft->GetThePlayer();
@@ -136,6 +175,7 @@ namespace Sponge::ClientCache
         continue;
 
       tempPlayers.push_back(EntityCache(plyr));
+      playerRefs.push_back(Java::env->NewGlobalRef(plyr.GetInstance()));
     }
     players = tempPlayers;
 

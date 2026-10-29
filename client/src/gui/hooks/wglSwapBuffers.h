@@ -10,6 +10,7 @@
 #include <imgui/imgui_impl_opengl2.h>
 
 #include "gui/hooks/wndProc.h"
+#include "sdk/frameData.h"
 
 namespace Sponge::Gui
 {
@@ -104,6 +105,10 @@ namespace Sponge::Gui
                      ImGuiWindowFlags_NoFocusOnAppearing |
                      ImGuiWindowFlags_NoBringToFrontOnFocus |
                      ImGuiWindowFlags_NoBackground);
+
+    // read per-frame game state here, on the game thread, so the overlay matches the frame on screen
+    if (ClientCache::isInGame)
+      FrameData::Update();
 
     RenderOverlay();
     RenderHud();
