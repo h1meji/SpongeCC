@@ -89,7 +89,6 @@ void Sponge::Gui::SetupImGuiStyle()
 {
   ImGuiIO &io = ImGui::GetIO();
   ImGuiStyle &style = ImGui::GetStyle();
-  ImVec4 *colors = style.Colors;
 
   io.IniFilename = nullptr;
   io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
@@ -103,18 +102,24 @@ void Sponge::Gui::SetupImGuiStyle()
   io.Fonts->Build();
   io.FontDefault = Fonts::JetBrains14;
 
-  style.WindowRounding = Settings::Style::WindowRounding;
-  style.ChildRounding = Settings::Style::WindowRounding;
   style.WindowPadding = ImVec2(10.f, 10.f);
   style.WindowBorderSize = 0.f;
 
+  ApplyStyleSettings();
+}
+
+void Sponge::Gui::ApplyStyleSettings()
+{
+  ImGuiStyle &style = ImGui::GetStyle();
+  ImVec4 *colors = style.Colors;
+
+  style.WindowRounding = Settings::Style::WindowRounding;
+  style.ChildRounding = Settings::Style::WindowRounding;
   style.FrameRounding = Settings::Style::HudRounding;
   style.GrabRounding = Settings::Style::HudRounding;
 
   colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::BackgroundColor);
 
-  colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::HudBackgroundColor);
-  
   colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::TextColor);
   
   colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::AccentColor);

@@ -61,34 +61,99 @@ std::string Sponge::Config::GetLogPath()
   return path;
 }
 
-std::vector<std::string> Sponge::Config::GetConfigList()
+namespace
 {
-  std::vector<std::string> configs;
+  json defaultSettings;
+
+  std::filesystem::path ConfigFilePath(const std::string &name)
+  {
+    return std::filesystem::path(Sponge::Config::GetConfigPath()) / (name + Sponge::Config::FILE_SUFFIX);
+  }
+
+  // Existing configs only need to stay inside the config folder, the stricter rules are for new names.
+  bool IsSafeName(const std::string &name)
+  {
+    return !name.empty() && name != "." && name != ".." && name.find_first_of("/\\:") == std::string::npos;
+  }
+}
+
+std::vector<Sponge::Config::ConfigInfo> Sponge::Config::GetConfigs()
+{
+  std::vector<ConfigInfo> configs;
   std::string path = GetConfigPath();
 
   if (path == "")
     return configs;
 
-  for (const std::filesystem::path &file : std::filesystem::directory_iterator(path))
+  std::error_code ec;
+  for (const std::filesystem::directory_entry &entry : std::filesystem::directory_iterator(path, ec))
   {
-    if (file.extension() == FILE_SUFFIX)
-      configs.push_back(file.filename().replace_extension("").string());
+    if (!entry.is_regular_file(ec) || entry.path().extension() != FILE_SUFFIX)
+      continue;
+
+    configs.push_back(ConfigInfo{entry.path().stem().string(), entry.last_write_time(ec)});
   }
+
+  std::sort(configs.begin(), configs.end(), [](const ConfigInfo &a, const ConfigInfo &b)
+            { return a.modified > b.modified; });
 
   return configs;
 }
 
-bool Sponge::Config::LoadConfig(int index)
+bool Sponge::Config::IsValidConfigName(const std::string &name, std::string *error)
 {
-  std::vector<std::string> configs = GetConfigList();
-  if (index > configs.size() - 1)
+  auto fail = [&](const char *message)
   {
-    LOG_ERROR("Failed to load config '%d', index out of range", index);
+    if (error)
+      *error = message;
+    return false;
+  };
+
+  if (name.empty())
+    return fail("Enter a name first.");
+
+  if (name.size() > MAX_NAME_LENGTH)
+    return fail("Name is too long.");
+
+  if (name.find_first_of("<>:\"/\\|?*") != std::string::npos)
+    return fail("Name can't contain < > : \" / \\ | ? *");
+
+  for (unsigned char c : name)
+  {
+    if (c < 32)
+      return fail("Name contains invalid characters.");
+  }
+
+  // names Windows reserves for devices
+  std::string upper = name;
+  std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c)
+                 { return (char)std::toupper(c); });
+  static const char *reserved[] = {"CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+                                   "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"};
+  for (const char *r : reserved)
+  {
+    if (upper == r)
+      return fail("That name is reserved by Windows.");
+  }
+
+  return true;
+}
+
+bool Sponge::Config::ConfigExists(const std::string &name)
+{
+  std::error_code ec;
+  return IsSafeName(name) && std::filesystem::exists(ConfigFilePath(name), ec);
+}
+
+bool Sponge::Config::LoadConfig(const std::string &name)
+{
+  if (!IsSafeName(name))
+  {
+    LOG_ERROR("Failed to load config '%s', invalid name", name.c_str());
     return false;
   }
 
-  std::string name = configs[index];
-  std::ifstream file(std::filesystem::path(GetConfigPath()) / name.append(FILE_SUFFIX));
+  std::ifstream file(ConfigFilePath(name));
   if (!file.is_open())
   {
     LOG_ERROR("Failed to load config '%s', cannot open config file", name.c_str());
@@ -110,41 +175,90 @@ bool Sponge::Config::LoadConfig(int index)
     return false;
   }
 
+  activeConfig = name;
   return true;
 }
 
-bool Sponge::Config::SaveConfig(std::string name)
+bool Sponge::Config::SaveConfig(const std::string &name)
 {
+  if (!IsValidConfigName(name) && !ConfigExists(name))
+  {
+    LOG_ERROR("Failed to save config '%s', invalid name", name.c_str());
+    return false;
+  }
+
   json j;
   if (!SaveSettingsToJson(j))
     return false;
 
-  std::ofstream file(std::filesystem::path(GetConfigPath()) / name.append(FILE_SUFFIX));
+  std::ofstream file(ConfigFilePath(name));
   if (!file.is_open())
   {
     LOG_ERROR("Failed to save config '%s', cannot open config file", name.c_str());
     return false;
   }
 
-  file << j.dump();
+  file << j.dump(2);
   file.close();
 
+  activeConfig = name;
   return true;
 }
 
-bool Sponge::Config::RemoveConfig(int index)
+bool Sponge::Config::RenameConfig(const std::string &from, const std::string &to)
 {
-  std::vector<std::string> configs = GetConfigList();
-  if (index > configs.size() - 1)
+  if (!ConfigExists(from) || !IsValidConfigName(to) || ConfigExists(to))
   {
-    LOG_ERROR("Failed to load config '%d', index out of range", index);
+    LOG_ERROR("Failed to rename config '%s' to '%s'", from.c_str(), to.c_str());
     return false;
   }
 
-  std::string name = configs[index];
-  std::string file = (std::filesystem::path(GetConfigPath()) / name / FILE_SUFFIX).string();
+  std::error_code ec;
+  std::filesystem::rename(ConfigFilePath(from), ConfigFilePath(to), ec);
+  if (ec)
+  {
+    LOG_ERROR("Failed to rename config '%s' to '%s': %s", from.c_str(), to.c_str(), ec.message().c_str());
+    return false;
+  }
 
-  return std::filesystem::remove(file);
+  if (activeConfig == from)
+    activeConfig = to;
+  return true;
+}
+
+bool Sponge::Config::DeleteConfig(const std::string &name)
+{
+  if (!ConfigExists(name))
+  {
+    LOG_ERROR("Failed to delete config '%s', it does not exist", name.c_str());
+    return false;
+  }
+
+  std::error_code ec;
+  if (!std::filesystem::remove(ConfigFilePath(name), ec))
+  {
+    LOG_ERROR("Failed to delete config '%s': %s", name.c_str(), ec.message().c_str());
+    return false;
+  }
+
+  if (activeConfig == name)
+    activeConfig.clear();
+  return true;
+}
+
+void Sponge::Config::CaptureDefaults()
+{
+  defaultSettings = json();
+  SaveSettingsToJson(defaultSettings);
+}
+
+bool Sponge::Config::ResetToDefaults()
+{
+  if (defaultSettings.is_null())
+    return false;
+
+  activeConfig.clear();
+  return LoadSettingsFromJson(defaultSettings);
 }
 
 bool Sponge::Config::IsValidObject(const json &j, std::string key)

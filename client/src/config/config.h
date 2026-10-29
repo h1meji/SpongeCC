@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <filesystem>
 
 #include <nlohmann/json.hpp>
 
@@ -28,10 +29,29 @@ namespace Sponge
     //
     // Config functions
     //
-    std::vector<std::string> GetConfigList();
-    bool LoadConfig(int index);
-    bool SaveConfig(std::string name);
-    bool RemoveConfig(int index);
+    struct ConfigInfo
+    {
+      std::string name;
+      std::filesystem::file_time_type modified;
+    };
+
+    inline const size_t MAX_NAME_LENGTH = 32;
+
+    // name of the config that was last loaded or saved, empty if none
+    inline std::string activeConfig;
+
+    std::vector<ConfigInfo> GetConfigs(); // newest first
+    bool IsValidConfigName(const std::string &name, std::string *error = nullptr);
+    bool ConfigExists(const std::string &name);
+
+    bool LoadConfig(const std::string &name);
+    bool SaveConfig(const std::string &name);
+    bool RenameConfig(const std::string &from, const std::string &to);
+    bool DeleteConfig(const std::string &name);
+
+    // Snapshot of the settings at startup, used by ResetToDefaults.
+    void CaptureDefaults();
+    bool ResetToDefaults();
 
     //
     // Friends functions

@@ -24,6 +24,7 @@ namespace Sponge::Gui
   void UninstallHooks();
 
   void SetupImGuiStyle();
+  void ApplyStyleSettings(); // pushes Settings::Style (rounding + colors) into the ImGui style
 
   inline HWND windowHandle = nullptr;
   inline HDC deviceContext = nullptr;

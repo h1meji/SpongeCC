@@ -180,56 +180,26 @@ void Sponge::Gui::RenderMenu()
 
     beginColumn("settings_general", 0, column_width, "General");
 
+    bool styleChanged = false;
+
     Components::Checkbox("Lowercase Style", &Settings::Style::Lowercase);
-    if (Components::SliderInt("Window Rounding", &Settings::Style::WindowRounding, 0, 100))
-    {
-      ImGuiStyle &style = ImGui::GetStyle();
-      style.WindowRounding = Settings::Style::WindowRounding;
-      style.ChildRounding = Settings::Style::WindowRounding;
-      style.GrabRounding = Settings::Style::HudRounding;
-    }
-    if (Components::SliderInt("Hud Rounding", &Settings::Style::HudRounding, 0, 36))
-    {
-      ImGuiStyle &style = ImGui::GetStyle();
-      style.FrameRounding = Settings::Style::HudRounding;
-      style.GrabRounding = Settings::Style::HudRounding;
-    }
+    styleChanged |= Components::SliderInt("Window Rounding", &Settings::Style::WindowRounding, 0, 100);
+    styleChanged |= Components::SliderInt("Hud Rounding", &Settings::Style::HudRounding, 0, 36);
 
     ImGui::EndChild();
 
     beginColumn("settings_colors", 1, column_width, "Colors");
 
-    if (Components::ColorPicker("Accent Color", Settings::Style::AccentColor))
-    {
-      ImGuiStyle &style = ImGui::GetStyle();
-      ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_FrameBg] = Gui::FloatToImVec4(Settings::Style::AccentColor);
-      colors[ImGuiCol_FrameBgActive] = Gui::FloatToImVec4(Settings::Style::AccentColor);
-      colors[ImGuiCol_FrameBgHovered] = Gui::FloatToImVec4(Settings::Style::AccentColor);
-    }
-    if (Components::ColorPicker("Accent Color 2", Settings::Style::AccentColor2))
-    {
-      ImGuiStyle &style = ImGui::GetStyle();
-      ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_CheckMark] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
-      colors[ImGuiCol_SliderGrab] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
-      colors[ImGuiCol_SliderGrabActive] = Gui::FloatToImVec4(Settings::Style::AccentColor2);
-    }
-    if (Components::ColorPicker("Background Color", Settings::Style::BackgroundColor))
-    {
-      ImGuiStyle &style = ImGui::GetStyle();
-      ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_WindowBg] = Gui::FloatToImVec4(Settings::Style::BackgroundColor);
-    }
-    Components::ColorPicker("Hud Background Color", Settings::Style::HudBackgroundColor);
-    if (Components::ColorPicker("Text Color", Settings::Style::TextColor))
-    {
-      ImGuiStyle &style = ImGui::GetStyle();
-      ImVec4 *colors = style.Colors;
-      colors[ImGuiCol_Text] = Gui::FloatToImVec4(Settings::Style::TextColor);
-    }
-    Components::ColorPicker("Red Color", Settings::Style::RedColor);
-    Components::ColorPicker("Green Color", Settings::Style::GreenColor);
+    styleChanged |= Components::ColorPicker("Accent Color", Settings::Style::AccentColor);
+    styleChanged |= Components::ColorPicker("Accent Color 2", Settings::Style::AccentColor2);
+    styleChanged |= Components::ColorPicker("Background Color", Settings::Style::BackgroundColor);
+    styleChanged |= Components::ColorPicker("Hud Background Color", Settings::Style::HudBackgroundColor);
+    styleChanged |= Components::ColorPicker("Text Color", Settings::Style::TextColor);
+    styleChanged |= Components::ColorPicker("Red Color", Settings::Style::RedColor);
+    styleChanged |= Components::ColorPicker("Green Color", Settings::Style::GreenColor);
+
+    if (styleChanged)
+      Gui::ApplyStyleSettings();
 
     ImGui::EndChild();
   }
@@ -237,71 +207,298 @@ void Sponge::Gui::RenderMenu()
   // ===================== CONFIGS =====================
   if (selectedCategory == -2)
   {
+    static std::vector<Config::ConfigInfo> configs;
+    static std::string selectedConfig;
+    static double lastRefresh = -100.0;
+
+    static char newName[Config::MAX_NAME_LENGTH + 1] = "";
+    static char renameBuffer[Config::MAX_NAME_LENGTH + 1] = "";
+    static std::string renameFor; // config the rename buffer was filled for
+
+    // two-click confirmation for anything that overwrites or deletes
+    static std::string armedAction;
+    static double armedTime = 0.0;
+
+    double now = ImGui::GetTime();
+
+    auto refresh = [&]()
+    {
+      configs = Config::GetConfigs();
+      lastRefresh = now;
+    };
+
+    // don't scan the folder every frame, but pick up files added outside the game
+    if (now - lastRefresh > 2.0)
+      refresh();
+
+    bool selectedExists = std::any_of(configs.begin(), configs.end(), [](const Config::ConfigInfo &c)
+                                      { return c.name == selectedConfig; });
+    if (!selectedExists)
+      selectedConfig = !Config::activeConfig.empty() ? Config::activeConfig : (configs.empty() ? "" : configs[0].name);
+
+    auto notify = [](const std::string &message, bool success)
+    {
+      Notification::AddNotification(message, Gui::FloatToImVec4(success ? Settings::Style::GreenColor : Settings::Style::RedColor));
+    };
+
+    auto formatTime = [](std::filesystem::file_time_type time)
+    {
+      std::time_t t = std::chrono::system_clock::to_time_t(std::chrono::clock_cast<std::chrono::system_clock>(time));
+      std::tm tm{};
+      localtime_s(&tm, &t);
+      char buffer[32];
+      strftime(buffer, sizeof(buffer), "%d/%m/%Y %H:%M", &tm);
+      return std::string(buffer);
+    };
+
+    // full width button that needs a second click within 3 seconds, the label tells the user to click again
+    auto confirmButton = [&](const std::string &action, const char *label, const char *confirmLabel, bool danger)
+    {
+      bool armed = armedAction == action && now - armedTime < 3.0;
+
+      if (danger || armed)
+        ImGui::PushStyleColor(ImGuiCol_Text, Gui::FloatToImVec4(Settings::Style::RedColor));
+      bool pressed = Components::Button(((armed ? confirmLabel : label) + std::string("##") + action).c_str());
+      if (danger || armed)
+        ImGui::PopStyleColor();
+
+      if (!pressed)
+        return false;
+
+      if (armed)
+      {
+        armedAction.clear();
+        return true;
+      }
+
+      armedAction = action;
+      armedTime = now;
+      return false;
+    };
+
+    auto loadConfig = [&](const std::string &name)
+    {
+      if (Config::LoadConfig(name))
+      {
+        Gui::ApplyStyleSettings();
+        notify("Loaded config: " + name, true);
+      }
+      else
+        notify("Failed to load config: " + name, false);
+    };
+
     float column_width = beginColumns();
 
-    beginColumn("configs_save", 0, column_width, "Save Config");
+    // ---------- left: config list + create ----------
+    beginColumn("configs_list", 0, column_width, "Configs");
 
-    static char buffer[256] = "";
+    float create_row_height = ImGui::GetFrameHeightWithSpacing() + 4.f;
+    ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 4.f);
+    ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImVec4(0.f, 0.f, 0.f, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, ImGui::GetStyleColorVec4(ImGuiCol_Separator));
+    ImGui::BeginChild("configs_list_items", ImVec2(0.f, ImGui::GetContentRegionAvail().y - create_row_height));
 
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetNextItemWidth(Components::RowRight() - ImGui::GetCursorPosX());
-    ImGui::InputTextWithHint("##configname", Components::StyleFormat("Enter config name...").c_str(), buffer, sizeof(buffer));
+    if (configs.empty())
+      Components::Description("No configs yet, create one below.");
 
-    if (Components::Button("Save Config"))
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, Gui::FloatToImVec4(Settings::Style::BackgroundColor));
+    for (const Config::ConfigInfo &config : configs)
     {
-      if (strlen(buffer) > 0 && Config::SaveConfig(buffer))
+      bool active = config.name == Config::activeConfig;
+      ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+      ImGui::PushStyleColor(ImGuiCol_Border, active ? Gui::FloatToImVec4(Settings::Style::GreenColor) : ImGui::GetStyleColorVec4(ImGuiCol_Separator));
+
+      float card_width = Components::RowRight() - ImGui::GetCursorPosX();
+      ImGui::BeginChild(("config_" + config.name).c_str(), ImVec2(card_width, 40.f), ImGuiChildFlags_Borders, static_child);
+
+      // date on the right, name clipped so long names never run into it
+      std::string date = formatTime(config.modified);
+      ImVec2 date_size = Fonts::CalcTextSize(Fonts::JetBrains10, 10, date.c_str());
+      float name_width = ImGui::GetWindowWidth() - date_size.x - 30.f;
+
+      std::string name = Components::StyleFormat(config.name.c_str());
+      if (ImGui::CalcTextSize(name.c_str()).x > name_width)
       {
-        LOG_INFO("Saved config: %s", buffer);
-        Notification::AddNotification(
-            ("Saved config: " + std::string(buffer)).c_str(),
-            ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
+        while (name.size() > 1 && ImGui::CalcTextSize((name + "...").c_str()).x > name_width)
+          name.pop_back();
+        name += "...";
       }
+      Components::ColoredText(name.c_str(), Settings::Style::TextColor);
+
+      float dateCol[4] = {0.655f, 0.655f, 0.655f, 1.f};
+      ImGui::SameLine(ImGui::GetWindowWidth() - date_size.x - 8.f);
+      ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+      Components::ColoredText(date.c_str(), dateCol, Fonts::JetBrains10);
+
+      ImGui::EndChild();
+      ImGui::PopStyleColor();
+
+      ImVec2 card_min = ImGui::GetItemRectMin();
+      ImVec2 card_max = ImGui::GetItemRectMax();
+
+      if (ImGui::IsItemHovered())
+      {
+        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+          loadConfig(config.name);
+      }
+
+      if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
+        selectedConfig = config.name;
+
+      // same indicator as the selected module
+      if (config.name == selectedConfig)
+        ImGui::GetWindowDrawList()->AddLine(
+            ImVec2(card_max.x + 3.f, card_min.y),
+            ImVec2(card_max.x + 3.f, card_max.y),
+            ImColor(Gui::FloatToImVec4(Settings::Style::AccentColor)),
+            2.0f);
+
+      ImGui::Dummy(ImVec2(0.f, 2.f));
+    }
+    ImGui::PopStyleColor();
+
+    ImGui::EndChild();
+    ImGui::PopStyleColor(2);
+    ImGui::PopStyleVar();
+
+    // create row
+    ImGui::Dummy(ImVec2(0.f, 2.f));
+    const float create_width = 80.f;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetNextItemWidth(Components::RowRight() - ImGui::GetCursorPosX() - create_width - ImGui::GetStyle().ItemSpacing.x);
+    bool create = ImGui::InputTextWithHint("##config_new_name", Components::StyleFormat("New config name...").c_str(), newName, sizeof(newName), ImGuiInputTextFlags_EnterReturnsTrue);
+    ImGui::SameLine();
+    create |= ImGui::Button(Components::StyleFormat("Create").c_str(), ImVec2(create_width, 0.f));
+    if (ImGui::IsItemHovered())
+      ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+    if (create)
+    {
+      std::string name = newName;
+      std::string error;
+      if (!Config::IsValidConfigName(name, &error))
+        notify(error, false);
+      else if (Config::ConfigExists(name))
+        notify("'" + name + "' already exists, select it and use Save to overwrite it.", false);
+      else if (Config::SaveConfig(name))
+      {
+        notify("Created config: " + name, true);
+        selectedConfig = name;
+        newName[0] = '\0';
+        refresh();
+      }
+      else
+        notify("Failed to create config: " + name, false);
     }
 
     ImGui::EndChild();
 
-    beginColumn("configs_load", 1, column_width, "Load Config");
+    // ---------- right: selected config actions ----------
+    beginColumn("configs_actions", 1, column_width, selectedConfig.empty() ? "Config" : selectedConfig.c_str());
 
-    static int selectedIndex = 0;
-    std::vector<std::string> configs = Config::GetConfigList();
-
-    if (!configs.empty())
+    if (selectedConfig.empty())
     {
-      ImGui::PushStyleColor(ImGuiCol_FrameBg, Gui::FloatToImVec4(Settings::Style::HudBackgroundColor));
-      ImGui::PushStyleColor(ImGuiCol_FrameBgActive, Gui::FloatToImVec4(Settings::Style::HudBackgroundColor));
-      ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, Gui::FloatToImVec4(Settings::Style::HudBackgroundColor));
-
-      // list fills the column, leaving room for the load button below it
-      ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-      float list_height = ImGui::GetContentRegionAvail().y - ImGui::GetFrameHeightWithSpacing() - ImGui::GetStyle().ItemSpacing.y;
-      ImGui::BeginListBox("##configs", ImVec2(Components::RowRight() - ImGui::GetCursorPosX(), list_height));
-
-      for (int i = 0; i < configs.size(); i++)
-      {
-        bool selected = (i == selectedIndex);
-        if (ImGui::Selectable(configs[i].c_str(), selected))
-          selectedIndex = i;
-      }
-
-      ImGui::EndListBox();
-      ImGui::PopStyleColor(3);
-
-      if (Components::Button("Load Selected"))
-      {
-        if (selectedIndex < configs.size() &&
-            Config::LoadConfig(selectedIndex))
-        {
-          LOG_INFO("Loaded config: %d (%s)", selectedIndex, configs[selectedIndex].c_str());
-
-          Notification::AddNotification(
-              ("Loaded config: " + configs[selectedIndex]).c_str(),
-              ImVec4(0.3f, 1.0f, 0.3f, 1.0f));
-        }
-      }
+      Components::Description("Create a config on the left to save your current settings.");
     }
     else
     {
-      Components::Description("No configs found.");
+      auto it = std::find_if(configs.begin(), configs.end(), [](const Config::ConfigInfo &c)
+                             { return c.name == selectedConfig; });
+      if (it != configs.end())
+        Components::Description(("Modified " + formatTime(it->modified)).c_str());
+
+      if (selectedConfig == Config::activeConfig)
+      {
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+        Components::ColoredText("Currently loaded", Settings::Style::GreenColor, Fonts::JetBrains10);
+      }
+
+      ImGui::Dummy(ImVec2(0.f, 6.f));
+
+      if (Components::Button("Load"))
+        loadConfig(selectedConfig);
+
+      if (confirmButton("save_" + selectedConfig, "Save current settings", "Click again to overwrite", false))
+      {
+        if (Config::SaveConfig(selectedConfig))
+        {
+          notify("Saved config: " + selectedConfig, true);
+          refresh();
+        }
+        else
+          notify("Failed to save config: " + selectedConfig, false);
+      }
+
+      ImGui::Dummy(ImVec2(0.f, 8.f));
+
+      // rename: input is filled with the current name whenever the selection changes
+      if (renameFor != selectedConfig)
+      {
+        strncpy_s(renameBuffer, selectedConfig.c_str(), _TRUNCATE);
+        renameFor = selectedConfig;
+      }
+
+      const float rename_width = 80.f;
+      ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+      ImGui::SetNextItemWidth(Components::RowRight() - ImGui::GetCursorPosX() - rename_width - ImGui::GetStyle().ItemSpacing.x);
+      bool rename = ImGui::InputText("##config_rename", renameBuffer, sizeof(renameBuffer), ImGuiInputTextFlags_EnterReturnsTrue);
+      ImGui::SameLine();
+      rename |= ImGui::Button(Components::StyleFormat("Rename").c_str(), ImVec2(rename_width, 0.f));
+      if (ImGui::IsItemHovered())
+        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+
+      if (rename && renameBuffer != selectedConfig)
+      {
+        std::string to = renameBuffer;
+        std::string error;
+        if (!Config::IsValidConfigName(to, &error))
+          notify(error, false);
+        else if (Config::ConfigExists(to))
+          notify("'" + to + "' already exists.", false);
+        else if (Config::RenameConfig(selectedConfig, to))
+        {
+          notify("Renamed '" + selectedConfig + "' to '" + to + "'", true);
+          selectedConfig = to;
+          renameFor = to;
+          refresh();
+        }
+        else
+          notify("Failed to rename config: " + selectedConfig, false);
+      }
+
+      ImGui::Dummy(ImVec2(0.f, 8.f));
+
+      if (confirmButton("delete_" + selectedConfig, "Delete", "Click again to delete", true))
+      {
+        if (Config::DeleteConfig(selectedConfig))
+        {
+          notify("Deleted config: " + selectedConfig, true);
+          selectedConfig.clear();
+          refresh();
+        }
+        else
+          notify("Failed to delete config: " + selectedConfig, false);
+      }
+    }
+
+    // general actions, pinned to the bottom of the column
+    float bottom_y = ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 2 * ImGui::GetFrameHeightWithSpacing();
+    if (ImGui::GetCursorPosY() < bottom_y)
+      ImGui::SetCursorPosY(bottom_y);
+
+    if (Components::Button("Open config folder"))
+      ShellExecuteA(nullptr, "open", Config::GetConfigPath().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+
+    if (confirmButton("reset_defaults", "Reset all settings to defaults", "Click again to reset everything", true))
+    {
+      if (Config::ResetToDefaults())
+      {
+        Gui::ApplyStyleSettings();
+        notify("Reset all settings to defaults", true);
+      }
+      else
+        notify("Failed to reset settings", false);
     }
 
     ImGui::EndChild();

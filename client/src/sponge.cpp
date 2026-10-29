@@ -7,6 +7,7 @@
 #include "sdk/sdk.h"
 #include "modules/modules.h"
 #include "sdk/clientCache.h"
+#include "config/config.h"
 #include "sdk/frameData.h"
 #include "util/performance.h"
 #include "notification/notification.h"
@@ -27,6 +28,8 @@ void Sponge::Initialize()
     LOG_ERROR("%s failed to initialize!", ClientName);
     return;
   }
+
+  Config::CaptureDefaults();
 
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
