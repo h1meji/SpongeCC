@@ -19,13 +19,14 @@ bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition
           modelView),
       projection);
 
+  // behind the camera
+  if (clip.w <= 0.001f)
+    return false;
+
   Vector3 ndc(
       clip.x / clip.w,
       clip.y / clip.w,
       clip.z / clip.w);
-
-  if (ndc.z < 1 || ndc.z > 1.15)
-    return false;
 
   screenPosition.x = (ndc.x * 0.5f + 0.5f) * screenWidth;
   screenPosition.y = (1.0f - (ndc.y * 0.5f + 0.5f)) * screenHeight;
@@ -36,7 +37,7 @@ bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition
 bool CameraUtils::WorldToScreenS(const Vector3 &position, Vector2 &screenPosition)
 {
   ImVec2 screenSize = ImGui::GetIO().DisplaySize;
-  return WorldToScreen(Sponge::ClientCache::renderPosition - position, screenPosition, Sponge::ClientCache::modelView, Sponge::ClientCache::projection, screenSize.x, screenSize.y);
+  return WorldToScreen(position - Sponge::ClientCache::renderPosition, screenPosition, Sponge::ClientCache::modelView, Sponge::ClientCache::projection, screenSize.x, screenSize.y);
 }
 
 bool CameraUtils::WorldToScreen(const Vector3 &position, Vector2 &screenPosition)

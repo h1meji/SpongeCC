@@ -40,9 +40,10 @@ struct EntityCache
 
   EntityCache() {}
 
+  // Interpolated position relative to the render position, ready for WorldToScreen.
   Vector3 GetRenderPos(Vector3 renderPos, float renderPartialTicks)
   {
-    return renderPos - this->lastTickPos + (this->lastTickPos - this->pos) * renderPartialTicks;
+    return this->lastTickPos + (this->pos - this->lastTickPos) * renderPartialTicks - renderPos;
   }
 };
 
@@ -117,36 +118,9 @@ namespace Sponge::ClientCache
 
     GameSettings gameSettings = SDK::minecraft->GetGameSettings();
     thirdPersonView = gameSettings.GetThirdPersonView();
-    Vector3 temp_renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos() + (Vector3(0.f, player.eyeHeight, 0.f) * 2.f); // I don't know why this has to go times 2, but it works!
-    if (thirdPersonView != 0)
-    {
-      Vector3 cameraPos = CameraUtils::GetCameraPosition(modelView);
-      Vector2 angles = player.angles;
-      float eyeHeight = player.eyeHeight;
-
-      Vector3 relativeEyePosToPlayer = {0, eyeHeight, 0};
-      cameraPos = cameraPos - relativeEyePosToPlayer;
-
-      float distance = sqrt(cameraPos.x * cameraPos.x + cameraPos.y * cameraPos.y + cameraPos.z * cameraPos.z) * 2;
-
-      if (thirdPersonView == 2)
-      {
-        distance = -distance;
-      }
-
-      // This whole calculation came from gaspers source from their reach module, which you can find in this cheat as well
-      float cos = std::cos(Math::DegToRadiants(angles.x + 90.0f));
-      float sin = std::sin(Math::DegToRadiants(angles.x + 90.0f));
-      float cosPitch = std::cos(Math::DegToRadiants(angles.y));
-      float sinPitch = std::sin(Math::DegToRadiants(angles.y));
-
-      float x = temp_renderPosition.x - (cos * distance * cosPitch);
-      float y = temp_renderPosition.y + (distance * sinPitch);
-      float z = temp_renderPosition.z - (sin * distance * cosPitch);
-
-      temp_renderPosition = Vector3(x, y, z);
-    }
-    renderPosition = temp_renderPosition;
+    // The modelview matrix from ActiveRenderInfo is relative to the interpolated viewer position (RenderManager.renderPos).
+    // Eye height, view bobbing and the third person camera offset are already part of that matrix.
+    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos();
 
     viewerPosition = SDK::minecraft->GetRenderManager().GetViewerPos();
 

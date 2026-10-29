@@ -23,15 +23,16 @@ public:
       Vector3 renderPos = plyr.GetRenderPos(Sponge::ClientCache::renderPosition, Sponge::ClientCache::renderPartialTicks);
 
       // Get 8 corners of the bounding box
+      float halfWidth = plyr.width / 2;
       std::vector<Vector3> corners = {
-          renderPos - Vector3(-plyr.width / 2, 0.f, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, 0.f, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, 0.f, plyr.width / 2),
-          renderPos - Vector3(-plyr.width / 2, 0.f, plyr.width / 2),
-          renderPos - Vector3(-plyr.width / 2, plyr.height, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, plyr.height, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, plyr.height, plyr.width / 2),
-          renderPos - Vector3(-plyr.width / 2, plyr.height, plyr.width / 2),
+          renderPos + Vector3(halfWidth, 0.f, halfWidth),
+          renderPos + Vector3(-halfWidth, 0.f, halfWidth),
+          renderPos + Vector3(-halfWidth, 0.f, -halfWidth),
+          renderPos + Vector3(halfWidth, 0.f, -halfWidth),
+          renderPos + Vector3(halfWidth, plyr.height, halfWidth),
+          renderPos + Vector3(-halfWidth, plyr.height, halfWidth),
+          renderPos + Vector3(-halfWidth, plyr.height, -halfWidth),
+          renderPos + Vector3(halfWidth, plyr.height, -halfWidth),
       };
 
       newData.push_back(Data{

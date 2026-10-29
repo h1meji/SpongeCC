@@ -199,12 +199,12 @@ public:
       if (diffFoot > diffHead)
       {
         targetPitch = targetPitchHead;
-        m_target = betweenLeftRight ? Vector3() : renderPos - Vector3(0.f, 0.21f, 0.f) - tLastHeadPos + (tLastHeadPos - tHeadPos) * renderPartialTicks;
+        m_target = betweenLeftRight ? Vector3() : tLastHeadPos + (tHeadPos - tLastHeadPos) * renderPartialTicks - renderPos;
       }
       else
       {
         targetPitch = targetPitchFoot;
-        m_target = betweenLeftRight ? Vector3() : renderPos - Vector3(0.f, 0.23f, 0.f) - tLastPos + (tLastPos - tPos) * renderPartialTicks;
+        m_target = betweenLeftRight ? Vector3() : tLastPos + (tPos - tLastPos) * renderPartialTicks - renderPos;
       }
 
       targetPitch += randomFloat(-Sponge::Settings::AimAssist::RandomPitch, Sponge::Settings::AimAssist::RandomPitch);
@@ -225,7 +225,7 @@ public:
       }
       else
       {
-        m_target = renderPos - tLastPos + (tLastPos - tPos) * renderPartialTicks;
+        m_target = tLastPos + (tPos - tLastPos) * renderPartialTicks - renderPos;
         Sponge::SDK::minecraft->GetThePlayer().SetYaw(targetYaw);
       }
     }
@@ -247,7 +247,8 @@ public:
 
     if (Sponge::Settings::AimAssist::Feedback)
     {
-      if (m_target.x == NAN)
+      // Vector3() means there is nothing to point at
+      if (m_target == Vector3())
         return;
       ImVec2 screenSize = ImGui::GetWindowSize();
 
