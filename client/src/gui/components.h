@@ -185,7 +185,7 @@ namespace Sponge::Gui::Components
     ImGuiContext &g = *GImGui;
     const ImGuiStyle &style = g.Style;
     const ImGuiID id = window->GetID(label);
-    const float w = 440;
+    const float w = ImGui::CalcItemWidth();
 
     const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
     const ImRect frame_bb(window->DC.CursorPos, window->DC.CursorPos + ImVec2(w, label_size.y + style.FramePadding.y));
@@ -266,38 +266,82 @@ namespace Sponge::Gui::Components
   }
 
   // MAIN COMPONENTS
-  inline void HorizontalSeperator()
-  {
-    ImGui::Dummy(ImVec2(0, 10));
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() - 10.f);
-    ImVec2 start = ImGui::GetCursorScreenPos();
-    ImDrawList *dl = ImGui::GetWindowDrawList();
-    dl->AddLine(
-        ImVec2(start.x + 10.f, start.y),
-        ImVec2(start.x + ImGui::GetWindowWidth() - 10.f, start.y),
-        ImGui::GetColorU32(ImGuiCol_Separator),
-        2.f);
 
-    ImGui::Dummy(ImVec2(0, 2));
-    ImGui::Dummy(ImVec2(0, 10));
+  // Right edge (window-local) that row controls align to. Uses the work rect so it respects padding and scrollbars.
+  inline float RowRight()
+  {
+    ImGuiWindow *window = ImGui::GetCurrentWindow();
+    return window->WorkRect.Max.x - window->Pos.x - 8.f;
   }
 
-  inline void Description(const char *description)
-  {
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    float col[4] = {0.655f, 0.655f, 0.655f, 1.f};
-    ColoredText(description, col, Sponge::Gui::Fonts::JetBrains10);
-  }
-
-  inline bool SliderInt(const char *label, int *v, int v_min, int v_max, const char *format = "%d", ImGuiSliderFlags flags = 0)
+  // Draws a row label and moves the cursor to where a right-aligned control of `width` starts.
+  inline void RowLabel(const char *label, float width)
   {
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
 
     ColoredText(label, Settings::Style::TextColor);
 
-    ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
+    ImGui::SameLine(RowRight() - width);
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+  }
+
+  // Draws a row label and returns the width left for a control that fills the rest of the row.
+  inline float RowLabelFill(const char *label)
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+
+    ColoredText(label, Settings::Style::TextColor);
+
+    ImGui::SameLine();
+    float x = ImMax(ImGui::GetCursorPosX() + 12.f, ImGui::GetWindowWidth() * 0.42f);
+    ImGui::SetCursorPosX(x);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+
+    return ImMax(60.f, RowRight() - x);
+  }
+
+  inline void HorizontalSeperator()
+  {
+    ImGuiWindow *window = ImGui::GetCurrentWindow();
+
+    ImGui::Dummy(ImVec2(0, 6));
+    ImVec2 start = ImGui::GetCursorScreenPos();
+    ImGui::GetWindowDrawList()->AddLine(
+        ImVec2(start.x + 4.f, start.y),
+        ImVec2(window->WorkRect.Max.x - 8.f, start.y),
+        ImGui::GetColorU32(ImGuiCol_Separator),
+        2.f);
+
+    ImGui::Dummy(ImVec2(0, 2));
+    ImGui::Dummy(ImVec2(0, 4));
+  }
+
+  inline void Description(const char *description)
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    float col[4] = {0.655f, 0.655f, 0.655f, 1.f};
+
+    ImGui::PushFont(Sponge::Gui::Fonts::JetBrains10);
+    ImGui::PushStyleColor(ImGuiCol_Text, FloatToImVec4(col));
+    ImGui::PushTextWrapPos(RowRight());
+    ImGui::TextUnformatted(StyleFormat(description).c_str());
+    ImGui::PopTextWrapPos();
+    ImGui::PopStyleColor();
+    ImGui::PopFont();
+  }
+
+  // Small dimmed heading used above groups of settings.
+  inline void SectionTitle(const char *title)
+  {
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
+    ColoredText(title, Settings::Style::TextColor, Sponge::Gui::Fonts::JetBrains16);
+  }
+
+  inline bool SliderInt(const char *label, int *v, int v_min, int v_max, const char *format = "%d", ImGuiSliderFlags flags = 0)
+  {
+    ImGui::SetNextItemWidth(RowLabelFill(label));
 
     bool x = SliderBehaviour(("##" + std::string(label)).c_str(), ImGuiDataType_S32, v, &v_min, &v_max, format, flags);
     if (ImGui::IsItemHovered())
@@ -308,13 +352,7 @@ namespace Sponge::Gui::Components
 
   inline bool SliderFloat(const char *label, float *v, float v_min, float v_max, const char *format = "%.1f", ImGuiSliderFlags flags = 0)
   {
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
-
-    ColoredText(label, Settings::Style::TextColor);
-
-    ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+    ImGui::SetNextItemWidth(RowLabelFill(label));
 
     bool x = SliderBehaviour(("##" + std::string(label)).c_str(), ImGuiDataType_Float, v, &v_min, &v_max, format, flags);
     if (ImGui::IsItemHovered())
@@ -325,13 +363,7 @@ namespace Sponge::Gui::Components
 
   inline bool Checkbox(const char *label, bool *v)
   {
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
-
-    ColoredText(label, Settings::Style::TextColor);
-
-    ImGui::SameLine(ImGui::GetWindowWidth() - 40.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+    RowLabel(label, ImGui::GetFrameHeight());
 
     bool x = CheckboxBehavior(("##" + std::string(label)).c_str(), v);
     if (ImGui::IsItemHovered())
@@ -340,43 +372,28 @@ namespace Sponge::Gui::Components
     return x;
   }
 
+  // The range slider draws two value boxes after the track; this is the space they take up.
+  inline constexpr float RangeIntInputsWidth = 152.f;
+  inline constexpr float RangeFloatInputsWidth = 192.f;
+
   inline bool RangeFloat(const char *label, float *v1, float *v2, float v_min, float v_max, const char *format = "%.1f - %.1f")
   {
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
-
-    ColoredText(label, Settings::Style::TextColor);
-
-    ImGui::SameLine(ImGui::GetWindowWidth() - 416.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+    ImGui::SetNextItemWidth(RowLabelFill(label) - RangeFloatInputsWidth);
 
     return ImGui::RangeSliderFloat(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
   }
 
   inline bool RangeInt(const char *label, int *v1, int *v2, int v_min, int v_max, const char *format = "%d - %d")
   {
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
-
-    ColoredText(label, Settings::Style::TextColor);
-
-    ImGui::SameLine(ImGui::GetWindowWidth() - 456.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+    ImGui::SetNextItemWidth(RowLabelFill(label) - RangeIntInputsWidth);
 
     return ImGui::RangeSliderInt(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
   }
 
   inline bool TextInput(const char *label, const char *placeholder, char *buf, size_t buf_size, ImGuiInputTextFlags flags = 0)
   {
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
+    ImGui::SetNextItemWidth(RowLabelFill(label));
 
-    ColoredText(label, Settings::Style::TextColor);
-
-    ImGui::SameLine(ImGui::GetWindowWidth() - 455.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
-
-    ImGui::SetNextItemWidth(440);
     bool x = ImGui::InputTextWithHint(("##" + std::string(label)).c_str(), placeholder, buf, buf_size, flags);
     if (ImGui::IsItemHovered())
       ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
@@ -386,10 +403,9 @@ namespace Sponge::Gui::Components
 
   inline bool Button(const char *label)
   {
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 1.f);
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 5.f);
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
 
-    bool x = ImGui::Button(StyleFormat(label).c_str(), ImVec2(ImGui::GetWindowWidth() - 30.f, 0));
+    bool x = ImGui::Button(StyleFormat(label).c_str(), ImVec2(RowRight() - ImGui::GetCursorPosX(), 0));
     if (ImGui::IsItemHovered())
       ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
@@ -398,13 +414,7 @@ namespace Sponge::Gui::Components
 
   inline bool ColorPicker(const char *label, float col[4])
   {
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
-
-    ColoredText(label, Settings::Style::TextColor);
-
-    ImGui::SameLine(ImGui::GetWindowWidth() - 40.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+    RowLabel(label, ImGui::GetFrameHeight());
 
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
@@ -419,14 +429,7 @@ namespace Sponge::Gui::Components
 
   inline bool DropDown(const char *label, const char *items[], int *item_current, int items_count)
   {
-    const float w = 304.f; // Width of dropdown
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 4.f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.f);
-
-    ColoredText(label, Settings::Style::TextColor);
-
-    ImGui::SameLine(ImGui::GetWindowWidth() - w);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2.f);
+    ImGui::SetNextItemWidth(RowLabelFill(label));
 
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.f, 0.f, 0.f, 0.f));
     bool x = ImGui::Combo(("##" + std::string(label)).c_str(), item_current, items, items_count);
