@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <atomic>
 
 #include "sdk/sdk.h"
 #include "util/geometry.h"
@@ -35,9 +36,10 @@ struct EntityCache
 
   EntityCache() {}
 
-  Vector3 GetRenderPos(Vector3 renderPos, float renderPartialTicks)
+  // Interpolated position relative to the render position, ready for WorldToScreen.
+  Vector3 GetRenderPos(Vector3 renderPos, float renderPartialTicks) const
   {
-    return renderPos - this->lastTickPos + (this->lastTickPos - this->pos) * renderPartialTicks;
+    return this->lastTickPos + (this->pos - this->lastTickPos) * renderPartialTicks - renderPos;
   }
 };
 
@@ -58,6 +60,15 @@ namespace Sponge::ClientCache
 
   inline EntityCache player;
   inline std::vector<EntityCache> players;
+  inline std::vector<jobject> playerRefs; // global refs matching "players", handed over to FrameData
+
+  inline std::atomic<bool> matricesFromRenderThread = false; // set by FrameData while it reads valid matrices every frame
+
+  // ActiveRenderInfo's buffers can briefly hold other matrices, only a perspective projection is the world camera.
+  inline bool IsWorldProjection(const Matrix4 &projection)
+  {
+    return fabsf(projection.m[2][3] + 1.f) < 0.001f && fabsf(projection.m[3][3]) < 0.001f;
+  }
 
   inline bool Validate()
   {
@@ -78,10 +89,20 @@ namespace Sponge::ClientCache
 
     renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
 
-    modelView = SDK::activeRenderInfo->GetModelView();
-    projection = SDK::activeRenderInfo->GetProjection();
+    if (!matricesFromRenderThread)
+    {
+      Matrix4 newModelView = SDK::activeRenderInfo->GetModelView();
+      Matrix4 newProjection = SDK::activeRenderInfo->GetProjection();
+      if (IsWorldProjection(newProjection))
+      {
+        modelView = newModelView;
+        projection = newProjection;
+      }
+    }
 
-    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos() + (Vector3(0.f, player.eyeHeight, 0.f) * 2.f); // I don't know why this has to go times 2, but it works!
+    // The modelview matrix from ActiveRenderInfo is relative to the interpolated viewer position (RenderManager.renderPos).
+    // Eye height, view bobbing and the third person camera offset are already part of that matrix.
+    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos();
     viewerPosition = SDK::minecraft->GetRenderManager().GetViewerPos();
 
     // Player
@@ -99,6 +120,7 @@ namespace Sponge::ClientCache
         continue;
 
       tempPlayers.push_back(EntityCache(plyr));
+      playerRefs.push_back(Java::env->NewGlobalRef(plyr.GetInstance()));
     }
     players = tempPlayers;
   }

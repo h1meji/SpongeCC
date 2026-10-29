@@ -3,6 +3,7 @@
 #include "modules/moduleBase.h"
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
+#include "sdk/frameData.h"
 #include "util/keys.h"
 #include "config/settings.h"
 #include "util/camera.h"
@@ -22,20 +23,31 @@ public:
 
     auto drawList = ImGui::GetBackgroundDrawList();
 
-    for (auto plyr : Sponge::ClientCache::players)
+    // per-frame data from the render thread, client thread data if that could not be read this frame
+    std::vector<Sponge::FrameData::Player> players = Sponge::FrameData::players;
+    if (!Sponge::FrameData::valid)
     {
-      Vector3 renderPos = plyr.GetRenderPos(Sponge::ClientCache::renderPosition, Sponge::ClientCache::renderPartialTicks);
+      players.clear();
+      for (const EntityCache &plyr : Sponge::ClientCache::players)
+        players.push_back({plyr, plyr.GetRenderPos(Sponge::ClientCache::renderPosition, Sponge::ClientCache::renderPartialTicks)});
+    }
+
+    for (const Sponge::FrameData::Player &framePlayer : players)
+    {
+      const EntityCache &plyr = framePlayer.entity;
+      Vector3 renderPos = framePlayer.renderPos;
 
       // Get 8 corners of the bounding box
+      float halfWidth = plyr.width / 2;
       Vector3 corners[8] = {
-          renderPos - Vector3(-plyr.width / 2, 0.f, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, 0.f, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, 0.f, plyr.width / 2),
-          renderPos - Vector3(-plyr.width / 2, 0.f, plyr.width / 2),
-          renderPos - Vector3(-plyr.width / 2, plyr.height, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, plyr.height, -plyr.width / 2),
-          renderPos - Vector3(plyr.width / 2, plyr.height, plyr.width / 2),
-          renderPos - Vector3(-plyr.width / 2, plyr.height, plyr.width / 2),
+          renderPos + Vector3(halfWidth, 0.f, halfWidth),
+          renderPos + Vector3(-halfWidth, 0.f, halfWidth),
+          renderPos + Vector3(-halfWidth, 0.f, -halfWidth),
+          renderPos + Vector3(halfWidth, 0.f, -halfWidth),
+          renderPos + Vector3(halfWidth, plyr.height, halfWidth),
+          renderPos + Vector3(-halfWidth, plyr.height, halfWidth),
+          renderPos + Vector3(-halfWidth, plyr.height, -halfWidth),
+          renderPos + Vector3(halfWidth, plyr.height, -halfWidth),
       };
 
       // Project all 8 corners to screen space
@@ -79,7 +91,7 @@ public:
       if (Sponge::Settings::PlayerESP::ShowName || Sponge::Settings::PlayerESP::ShowHealth)
       {
         Vector2 headScreenPos;
-        if (CameraUtils::WorldToScreen(renderPos - Vector3(0.f, plyr.height, 0.f), headScreenPos))
+        if (CameraUtils::WorldToScreen(renderPos + Vector3(0.f, plyr.height, 0.f), headScreenPos))
         {
           std::string text = "";
           if (Sponge::Settings::PlayerESP::ShowName && !Sponge::Settings::PlayerESP::ShowHealth)
