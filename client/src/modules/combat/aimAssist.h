@@ -106,7 +106,7 @@ public:
 
       switch (Sponge::Settings::AimAssist::TargetPriority)
       {
-      case 1: // Closest to Crosshair
+      case 0: // Closest to Crosshair
       default:
         if (finalDiff > differenceHead.x)
         {
@@ -114,14 +114,14 @@ public:
           finalDiff = differenceHead.x;
         }
         break;
-      case 2: // Distance
+      case 1: // Distance
         if (finalDist > dist)
         {
           target = player;
           finalDist = dist;
         }
         break;
-      case 3: // health
+      case 2: // health
         if (finalHealth > player.health)
         {
           target = player;
