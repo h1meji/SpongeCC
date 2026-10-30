@@ -35,10 +35,43 @@ add_library(SpongeCC_Base SHARED ${SOURCE_FILES})
 # Precompiled headers
 target_precompile_headers(SpongeCC_Base PRIVATE src/pch.h)
 
+# MinHook: the prebuilt .lib is MSVC-only, so other compilers build it from source
+if(MSVC)
+    set(MINHOOK_LIB ${CMAKE_SOURCE_DIR}/vendor/minhook/libMinHook.x64.lib)
+else()
+    enable_language(C)
+    include(FetchContent)
+    FetchContent_Declare(minhook
+        URL https://github.com/TsudaKageyu/minhook/archive/refs/tags/v1.3.3.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    )
+    # Populate only (don't add_subdirectory upstream's CMakeLists); we build the sources ourselves
+    if(POLICY CMP0169)
+        cmake_policy(SET CMP0169 OLD)
+    endif()
+    FetchContent_GetProperties(minhook)
+    if(NOT minhook_POPULATED)
+        FetchContent_Populate(minhook)
+    endif()
+    add_library(minhook STATIC
+        ${minhook_SOURCE_DIR}/src/buffer.c
+        ${minhook_SOURCE_DIR}/src/hook.c
+        ${minhook_SOURCE_DIR}/src/trampoline.c
+        ${minhook_SOURCE_DIR}/src/hde/hde64.c
+    )
+    target_include_directories(minhook PRIVATE ${minhook_SOURCE_DIR}/include)
+    set(MINHOOK_LIB minhook)
+
+    # Self-contained DLL: no libstdc++/libgcc/winpthread DLLs needed in the game process
+    target_link_options(SpongeCC_Base PRIVATE -static)
+    set_target_properties(SpongeCC_Base PROPERTIES PREFIX "")
+endif()
+
 # Link libraries
-target_link_libraries(SpongeCC_Base PRIVATE 
-    opengl32.lib
-    ${CMAKE_SOURCE_DIR}/vendor/minhook/libMinHook.x64.lib
+target_link_libraries(SpongeCC_Base PRIVATE
+    opengl32
+    dwmapi
+    ${MINHOOK_LIB}
     ${CMAKE_SOURCE_DIR}/vendor/jni/jvm.lib
 )
 
