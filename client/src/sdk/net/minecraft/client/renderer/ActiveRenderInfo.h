@@ -13,7 +13,7 @@ public:
   {
     CFieldID modelviewId = Sponge::Java::mapper->GetFieldID("ActiveRenderInfo", "MODELVIEW");
     jobject modelview = Sponge::Java::mapper->GetField<jobject>(modelviewId, nullptr);
-    FloatBuffer floatBuffer = FloatBuffer::FloatBuffer(modelview);
+    FloatBuffer floatBuffer = FloatBuffer(modelview);
     Matrix4 matrix = floatBuffer.GetMatrix();
 
     return matrix;
@@ -23,7 +23,7 @@ public:
   {
     CFieldID projectionId = Sponge::Java::mapper->GetFieldID("ActiveRenderInfo", "PROJECTION");
     jobject projection = Sponge::Java::mapper->GetField<jobject>(projectionId, nullptr);
-    FloatBuffer floatBuffer = FloatBuffer::FloatBuffer(projection);
+    FloatBuffer floatBuffer = FloatBuffer(projection);
     Matrix4 matrix = floatBuffer.GetMatrix();
 
     return matrix;

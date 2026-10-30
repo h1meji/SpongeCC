@@ -2,7 +2,6 @@
 
 #include <windows.h>
 #include <psapi.h>
-#include <d3dkmthk.h>
 
 namespace Performance
 {

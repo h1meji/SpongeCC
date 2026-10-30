@@ -1,6 +1,7 @@
 #include "ImGuiRangeSlider.h"
 #include <sstream>
 #include <string>
+#include <algorithm>
 
 namespace ImGui
 {
@@ -10,7 +11,7 @@ namespace ImGui
   template <typename T>
   void clip(T &n, const T &lower, const T &upper)
   {
-    n = max(lower, min(n, upper));
+    n = (std::max)(lower, (std::min)(n, upper));
   }
 
   template <class t>

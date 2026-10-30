@@ -117,7 +117,7 @@ public:
       return "";
 
     CMethodID getNameM = Sponge::Java::mapper->GetMethodID("Entity", "getName");
-    return String::String(Sponge::Java::mapper->CallMethod<jobject>(getNameM, this->GetInstance())).ToString();
+    return String(Sponge::Java::mapper->CallMethod<jobject>(getNameM, this->GetInstance())).ToString();
   }
 
   float GetYaw()

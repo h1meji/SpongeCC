@@ -25,7 +25,7 @@ public:
       return "";
 
     CMethodID getUsernameM = Sponge::Java::mapper->GetMethodID("Session", "getUsername");
-    return String::String(Sponge::Java::mapper->CallMethod<jobject>(getUsernameM, this->GetInstance())).ToString();
+    return String(Sponge::Java::mapper->CallMethod<jobject>(getUsernameM, this->GetInstance())).ToString();
   }
 
 private:

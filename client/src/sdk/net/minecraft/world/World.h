@@ -29,7 +29,7 @@ public:
 
     CFieldID playerEntitiesId = Sponge::Java::mapper->GetFieldID("World", "playerEntities");
     jobject playerEntities = Sponge::Java::mapper->GetField<jobject>(playerEntitiesId, this->GetInstance());
-    List list = List::List(playerEntities);
+    List list = List(playerEntities);
     std::vector<EntityPlayer> players = list.ToVector<EntityPlayer>();
 
     return players;
