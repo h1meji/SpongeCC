@@ -40,6 +40,14 @@ struct CMethodID
       : methodId(methodId), isStatic(isStatic), clazz(clazz) {}
 };
 
+struct MappedMethod
+{
+  std::string key;       // "Minecraft.getDebugFPS"
+  std::string className; // JVM name, e.g. "ave"
+  std::string name;      // JVM name, e.g. "ai"
+  std::string desc;      // "()I"
+};
+
 class JNIMapper
 {
 public:
@@ -47,6 +55,8 @@ public:
   void Shutdown();
 
 public:
+  std::vector<MappedMethod> GetMappedMethods() const;
+
   jclass GetClass(const std::string &className, bool useMappings = true);
   CFieldID GetFieldID(const std::string &className, const std::string &fieldName);
   CMethodID GetMethodID(const std::string &className, const std::string &methodName);

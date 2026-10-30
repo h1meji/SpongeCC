@@ -35,6 +35,8 @@ void Sponge::Gui::RenderMenu()
 
   ImGui::End();
 
+  RenderHookTester();
+
   //
   // Config Menu
   //
@@ -55,8 +57,18 @@ void Sponge::Gui::RenderMenu()
   static int selectedIndex = 0;
   std::vector<std::string> configs = Config::GetConfigList();
 
+  if (configs.empty())
+  {
+    ImGui::TextDisabled("No saved configs");
+    ImGui::End();
+    return;
+  }
+
+  // a config can be deleted from disk while it's selected
+  selectedIndex = std::clamp(selectedIndex, 0, static_cast<int>(configs.size()) - 1);
+
   std::string buttonText = "Load '" + configs[selectedIndex] + "'";
-  if (ImGui::Button(buttonText.c_str()) && selectedIndex < configs.size())
+  if (ImGui::Button(buttonText.c_str()))
   {
     if (Config::LoadConfig(selectedIndex))
     {

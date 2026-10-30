@@ -81,7 +81,7 @@ std::vector<std::string> Sponge::Config::GetConfigList()
 bool Sponge::Config::LoadConfig(int index)
 {
   std::vector<std::string> configs = GetConfigList();
-  if (index > configs.size() - 1)
+  if (index < 0 || index >= static_cast<int>(configs.size()))
   {
     LOG_ERROR("Failed to load config '%d', index out of range", index);
     return false;
@@ -135,14 +135,14 @@ bool Sponge::Config::SaveConfig(std::string name)
 bool Sponge::Config::RemoveConfig(int index)
 {
   std::vector<std::string> configs = GetConfigList();
-  if (index > configs.size() - 1)
+  if (index < 0 || index >= static_cast<int>(configs.size()))
   {
     LOG_ERROR("Failed to load config '%d', index out of range", index);
     return false;
   }
 
   std::string name = configs[index];
-  std::string file = (std::filesystem::path(GetConfigPath()) / name / FILE_SUFFIX).string();
+  std::string file = (std::filesystem::path(GetConfigPath()) / (name + FILE_SUFFIX)).string();
 
   return std::filesystem::remove(file);
 }

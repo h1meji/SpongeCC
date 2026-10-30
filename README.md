@@ -14,7 +14,7 @@ The base project is a C++ client that can be used to create other clients. It in
 
 - [x] ImGui menu and overlay rendering.
 - [x] JNI integration for Java interaction.
-- [ ] ~Hooking of Minecraft methods.~
+- [x] Hooking of Minecraft methods.
 - [x] Module system.
 - [x] Config system.
 - [x] Notification system.

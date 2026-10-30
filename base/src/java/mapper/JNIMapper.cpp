@@ -71,6 +71,25 @@ void JNIMapper::Shutdown()
   }
 }
 
+std::vector<MappedMethod> JNIMapper::GetMappedMethods() const
+{
+  std::vector<MappedMethod> result;
+
+  for (auto &[key, value] : mappings.items())
+  {
+    if (!value.is_object() || !value.contains("name") || !value.contains("methods"))
+      continue;
+
+    for (auto &[mKey, mValue] : value["methods"].items())
+    {
+      DecodedSig decodedSig(mValue.get<std::string>());
+      result.push_back({key + "." + mKey, value["name"].get<std::string>(), decodedSig.name, decodedSig.sig});
+    }
+  }
+
+  return result;
+}
+
 jclass JNIMapper::GetClass(const std::string &className, bool useMappings)
 {
   if (className.empty())

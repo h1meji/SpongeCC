@@ -17,6 +17,7 @@ namespace Sponge::Gui
   void RenderMenu();
   void RenderHud();
   void RenderOverlay();
+  void RenderHookTester();
 
   bool InstallHooks();
   void UninstallHooks();

@@ -4,6 +4,7 @@
 #include "util/logger.h"
 #include "gui/gui.h"
 #include "java/java.h"
+#include "java/hook/javaHook.h"
 #include "sdk/sdk.h"
 #include "modules/modules.h"
 #include "sdk/clientCache.h"
@@ -26,6 +27,10 @@ void Sponge::Initialize()
     return;
   }
 
+  // Optional: the client still works without Java hooks
+  if (!JavaHook::Initialize(Java::vm))
+    LOG_WARNING("Java hooks are unavailable");
+
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
 }
@@ -33,6 +38,8 @@ void Sponge::Initialize()
 void Sponge::Shutdown()
 {
   FrameData::Shutdown();
+  // Restore every hooked class before our natives disappear with the DLL
+  JavaHook::Shutdown();
   Modules::Shutdown();
   SDK::Shutdown();
   Java::Shutdown();
