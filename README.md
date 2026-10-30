@@ -168,7 +168,7 @@ Logs are written to `Documents/SpongeCC/logs` (debug builds also open a console 
 
 ## 🪝 Java Hooks
 
-`base/` contains a library for hooking Java methods from C++. Hooked methods are rewritten through JVMTI class retransformation and run your callback on the calling thread before the original code, on any Java version from 8 onward.
+SpongeCC contains a library for hooking Java methods from C++. Hooked methods are rewritten through JVMTI class retransformation and run your callback on the calling thread before the original code, on any Java version from 8 onward.
 
 ```cpp
 using namespace Sponge::JavaHook;
@@ -190,7 +190,7 @@ Unhook(handle);
 | `ctx.CallOriginal<T>()` | Run the original with the current arguments |
 | `ctx.self` / `ctx.env` | The instance (`nullptr` for static methods) and the thread's `JNIEnv` |
 
-The **Java Hook Tester** window (opened with the menu) lets you try all of this on any method without writing code.
+The **Java Hook Tester** window in the base project (opened with the menu) lets you try all of this on any method without writing code.
 
 ---
 
