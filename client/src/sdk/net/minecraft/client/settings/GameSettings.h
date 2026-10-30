@@ -4,6 +4,8 @@
 
 #include "java/java.h"
 
+#include "sdk/net/minecraft/client/settings/KeyBinding.h"
+
 class GameSettings
 {
 public:
@@ -43,6 +45,16 @@ public:
 
     CFieldID fovSettingF = Sponge::Java::mapper->GetFieldID("GameSettings", "fovSetting");
     return Sponge::Java::mapper->GetField<float>(fovSettingF, this->GetInstance());
+  }
+
+  KeyBinding GetKeyBindSprint()
+  {
+    if (this->GetInstance() == nullptr)
+      return KeyBinding(nullptr);
+    
+    CFieldID keyBindSprintF = Sponge::Java::mapper->GetFieldID("GameSettings", "keyBindSprint");
+    jobject keyBindSprintObj = Sponge::Java::mapper->GetField<jobject>(keyBindSprintF, this->GetInstance());
+    return KeyBinding(keyBindSprintObj);
   }
 
 private:

@@ -147,7 +147,17 @@
     "fields": {
       "thirdPersonView": "N|I|field_74320_O",
       "mouseSensitivity": "N|F|field_74341_c",
-      "fovSetting": "N|F|field_74334_X"
+      "fovSetting": "N|F|field_74334_X",
+      "keyBindSprint": "N|Lnet/minecraft/client/settings/KeyBinding;|field_151444_V"
+    }
+  },
+  "KeyBinding": {
+    "name": "net/minecraft/client/settings/KeyBinding",
+    "fields": {
+      "pressed": "N|Z|field_74513_e"
+    },
+    "methods": {
+      "setKeyBindState": "S|(IZ)V|func_74510_a"
     }
   }
 }

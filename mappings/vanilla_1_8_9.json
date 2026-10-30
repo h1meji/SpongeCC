@@ -147,7 +147,17 @@
     "fields": {
       "thirdPersonView": "N|I|aB",
       "mouseSensitivity": "N|F|a",
-      "fovSetting": "N|F|aI"
+      "fovSetting": "N|F|aI",
+      "keyBindSprint": "N|Lavb;|ae"
+    }
+  },
+  "KeyBinding": {
+    "name": "avb",
+    "fields": {
+      "pressed": "N|Z|h"
+    },
+    "methods": {
+      "setKeyBindState": "S|(IZ)V|a"
     }
   }
 }

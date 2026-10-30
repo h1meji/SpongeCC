@@ -170,5 +170,14 @@ namespace Sponge
       inline const char *PresetList[5]{"vanilla", "forge", "lunar", "custom"};
       inline char BrandName[32] = "vanilla";
     }
+
+    //
+    // Sprint
+    //
+    namespace Sprint
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+    }
   }
 }
