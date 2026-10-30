@@ -91,4 +91,13 @@ public:
     CFieldID prevLimbSwingAmountF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "prevLimbSwingAmount");
     return Sponge::Java::mapper->GetField<float>(prevLimbSwingAmountF, this->GetInstance());
   }
+
+  int GetHurtTime()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0;
+    
+    CFieldID hurtTimeF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "hurtTime");
+    return Sponge::Java::mapper->GetField<int>(hurtTimeF, this->GetInstance());
+  }
 };

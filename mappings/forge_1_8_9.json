@@ -75,8 +75,7 @@
       "rotationYaw": "N|F|field_70177_z",
       "rotationPitch": "N|F|field_70125_A",
       "prevRotationYaw": "N|F|field_70126_B",
-      "prevRotationPitch": "N|F|field_70127_C",
-      "hurtResistantTime": "N|I|field_70172_ad"
+      "prevRotationPitch": "N|F|field_70127_C"
     },
     "methods": {
       "isSneaking": "N|()Z|func_70093_af",
@@ -105,7 +104,8 @@
       "prevRotationYawHead": "N|F|field_70758_at",
       "limbSwing": "N|F|field_70754_ba",
       "limbSwingAmount": "N|F|field_70721_aZ",
-      "prevLimbSwingAmount": "N|F|field_70722_aY"
+      "prevLimbSwingAmount": "N|F|field_70722_aY",
+      "hurtTime": "N|I|field_70737_aN"
     },
     "methods": {
       "getHealth": "N|()F|func_110143_aJ",

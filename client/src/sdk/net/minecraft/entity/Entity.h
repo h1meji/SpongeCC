@@ -194,15 +194,6 @@ public:
     SetPitch(angles.y);
   }
 
-  int GetHurtResistantTime()
-  {
-    if (this->GetInstance() == nullptr)
-      return 0;
-
-    CFieldID hurtResistantTimeF = Sponge::Java::mapper->GetFieldID("Entity", "hurtResistantTime");
-    return Sponge::Java::mapper->GetField<int>(hurtResistantTimeF, this->GetInstance());
-  }
-
 protected:
   jobject m_instance;
 };

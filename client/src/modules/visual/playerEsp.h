@@ -69,7 +69,7 @@ public:
           corners,
           bones,
           false,
-          plyr.hurtResistantTime > 10,});
+          plyr.hurtTime > 0,});
     }
 
     return newData;
