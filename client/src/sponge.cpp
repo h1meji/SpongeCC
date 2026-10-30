@@ -4,6 +4,7 @@
 #include "util/logger.h"
 #include "gui/gui.h"
 #include "java/java.h"
+#include "java/hook/javaHook.h"
 #include "sdk/sdk.h"
 #include "modules/modules.h"
 #include "sdk/clientCache.h"
@@ -31,6 +32,9 @@ void Sponge::Initialize()
 
   Config::CaptureDefaults();
 
+  if (!JavaHook::Initialize(Java::vm))
+    LOG_WARNING("Java hooks are unavailable, some features may not work properly!");
+
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
 }
@@ -38,6 +42,7 @@ void Sponge::Initialize()
 void Sponge::Shutdown()
 {
   FrameData::Shutdown();
+  JavaHook::Shutdown();
   Modules::Shutdown();
   SDK::Shutdown();
   Java::Shutdown();
