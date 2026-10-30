@@ -354,8 +354,8 @@ namespace Sponge::Keys
   inline bool SendKey(HWND hwnd, WORD vkKey, bool sendDown = true)
   {
     if (sendDown)
-      PostMessage(hwnd, WM_KEYDOWN, vkKey, static_cast<LPARAM>(MapVirtualKey(vkKey, 0) << 16));
+      return PostMessage(hwnd, WM_KEYDOWN, vkKey, static_cast<LPARAM>(MapVirtualKey(vkKey, 0) << 16));
     else
-      PostMessage(hwnd, WM_KEYUP, vkKey, (static_cast<LPARAM>(MapVirtualKey(vkKey, 0)) << 16) | (static_cast<long long>(1) << 30) | (static_cast<long long>(1) << 31));
+      return PostMessage(hwnd, WM_KEYUP, vkKey, (static_cast<LPARAM>(MapVirtualKey(vkKey, 0)) << 16) | (static_cast<long long>(1) << 30) | (static_cast<long long>(1) << 31));
   }
 }
