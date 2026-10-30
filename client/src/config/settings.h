@@ -156,5 +156,17 @@ namespace Sponge
       inline bool FOVCircle = false;
       inline float FOVCircleColor[4] = {1.f, 1.f, 1.f, 1.f};
     }
+
+    //
+    // Client Brand Changer
+    //
+    namespace ClientBrandChanger
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+      inline int PresetListIndex = 0;
+      inline const char *PresetList[5]{"vanilla", "forge", "lunar", "custom"};
+      inline char BrandName[32] = "vanilla";
+    }
   }
 }

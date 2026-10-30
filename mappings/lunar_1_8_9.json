@@ -1,4 +1,10 @@
 {
+  "ClientBrandRetriever": {
+    "name": "net/minecraft/client/ClientBrandRetriever",
+    "methods": {
+      "getClientModName": "N|()Ljava/lang/String;|getClientModName"
+    }
+  },
   "Minecraft": {
     "name": "net/minecraft/client/Minecraft",
     "fields": {
