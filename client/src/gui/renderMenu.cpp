@@ -148,7 +148,7 @@ void Sponge::Gui::RenderMenu()
 
   ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8.f);
 
-  if (Components::CategoryButton(Components::StyleFormat("Settings").c_str(), Settings::Style::TextColor, -1 == selectedCategory))
+  if (Components::CategoryButton(Components::StyleFormat("Settings##bottom").c_str(), Settings::Style::TextColor, -1 == selectedCategory))
   {
     selectedCategory = -1;
     search_buffer[0] = '\0';
