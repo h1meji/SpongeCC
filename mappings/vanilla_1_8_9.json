@@ -75,7 +75,8 @@
       "rotationYaw": "N|F|y",
       "rotationPitch": "N|F|z",
       "prevRotationYaw": "N|F|A",
-      "prevRotationPitch": "N|F|B"
+      "prevRotationPitch": "N|F|B",
+      "hurtResistantTime": "N|I|Z"
     },
     "methods": {
       "isSneaking": "N|()Z|av",

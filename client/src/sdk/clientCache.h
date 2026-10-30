@@ -20,6 +20,7 @@ struct EntityCache
   float health;
   float maxHealth;
   Vector2 angles;
+  int hurtResistantTime = 0;
 
   // model pose, used by the skeleton esp
   Vector2 prevAngles;
@@ -32,8 +33,8 @@ struct EntityCache
   float prevLimbSwingAmount = 0.f;
   bool isSneaking = false;
 
-  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, float width, std::string name, float health, float maxHealth, Vector2 angels)
-      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), width(width), name(name), health(health), maxHealth(maxHealth), angles(angels)
+  EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, float width, std::string name, float health, float maxHealth, Vector2 angels, int hurtResistantTime, Vector2 prevAngles, float bodyYaw, float prevBodyYaw, float headYaw, float prevHeadYaw, float limbSwing, float limbSwingAmount, float prevLimbSwingAmount, bool isSneaking)
+      : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), width(width), name(name), health(health), maxHealth(maxHealth), angles(angels), hurtResistantTime(hurtResistantTime), prevAngles(prevAngles), bodyYaw(bodyYaw), prevBodyYaw(prevBodyYaw), headYaw(headYaw), prevHeadYaw(prevHeadYaw), limbSwing(limbSwing), limbSwingAmount(limbSwingAmount), prevLimbSwingAmount(prevLimbSwingAmount), isSneaking(isSneaking)
   {
   }
 
@@ -48,7 +49,7 @@ struct EntityCache
     this->health = plyr.GetHealth();
     this->maxHealth = plyr.GetMaxHealth();
     this->angles = plyr.GetAngles();
-
+    this->hurtResistantTime = plyr.GetHurtResistantTime();
     this->prevAngles = Vector2(plyr.GetPrevYaw(), plyr.GetPrevPitch());
     this->bodyYaw = plyr.GetRenderYawOffset();
     this->prevBodyYaw = plyr.GetPrevRenderYawOffset();

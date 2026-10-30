@@ -75,7 +75,8 @@
       "rotationYaw": "N|F|field_70177_z",
       "rotationPitch": "N|F|field_70125_A",
       "prevRotationYaw": "N|F|field_70126_B",
-      "prevRotationPitch": "N|F|field_70127_C"
+      "prevRotationPitch": "N|F|field_70127_C",
+      "hurtResistantTime": "N|I|field_70172_ad"
     },
     "methods": {
       "isSneaking": "N|()Z|func_70093_af",

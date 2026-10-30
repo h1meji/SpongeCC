@@ -66,6 +66,8 @@ namespace Sponge
       inline const char *BoxTypeList[3]{"Dynamic 2D Box", "3D Box", "Skeleton"};
       inline float LineColor[4] = {1.f, 1.f, 1.f, 1.f};
       inline float LineThickness = 2.f;
+      inline bool HighlightHitPlayers = true;
+      inline float LineColorHit[4] = {1.f, 0.f, 0.f, 1.f};
 
       // 2D Box Settings
       inline bool FilledBox = true;

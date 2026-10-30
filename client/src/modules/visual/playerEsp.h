@@ -19,6 +19,7 @@ private:
     std::vector<Vector3> bbCorners;
     std::vector<std::pair<Vector3, Vector3>> bones;
     bool isFriend;
+    bool isHit;
   };
 
 public:
@@ -67,7 +68,8 @@ public:
           plyr.maxHealth,
           corners,
           bones,
-          false});
+          false,
+          plyr.hurtResistantTime > 10,});
     }
 
     return newData;
@@ -82,14 +84,20 @@ public:
 
     for (Data data : BuildRenderData())
     {
+      ImU32 color = IM_COL32(Sponge::Settings::PlayerESP::LineColor[0] * 255, Sponge::Settings::PlayerESP::LineColor[1] * 255, Sponge::Settings::PlayerESP::LineColor[2] * 255, Sponge::Settings::PlayerESP::LineColor[3] * 255);
+      float thickness = Sponge::Settings::PlayerESP::LineThickness;
+
+      // Highlight damaged players
+      if (Sponge::Settings::PlayerESP::HighlightHitPlayers && data.isHit)
+      {
+        color = IM_COL32(Sponge::Settings::PlayerESP::LineColorHit[0] * 255, Sponge::Settings::PlayerESP::LineColorHit[1] * 255, Sponge::Settings::PlayerESP::LineColorHit[2] * 255, Sponge::Settings::PlayerESP::LineColorHit[3] * 255);
+      }
+
       if (Sponge::Settings::PlayerESP::BoxType == 0) // Dynamic 2D Box
       {
         float left, top, right, bottom;
         if (!GetScreenBounds(data, left, top, right, bottom))
           continue;
-
-        ImU32 color = IM_COL32(Sponge::Settings::PlayerESP::LineColor[0] * 255, Sponge::Settings::PlayerESP::LineColor[1] * 255, Sponge::Settings::PlayerESP::LineColor[2] * 255, Sponge::Settings::PlayerESP::LineColor[3] * 255);
-        float thickness = Sponge::Settings::PlayerESP::LineThickness;
 
         drawList->AddRect(ImVec2(left, top), ImVec2(right, bottom), color, 0.f, 0, thickness);
         if (Sponge::Settings::PlayerESP::FilledBox)
@@ -121,9 +129,6 @@ public:
 
         if (!allVisible)
           continue;
-
-        ImU32 color = IM_COL32(Sponge::Settings::PlayerESP::LineColor[0] * 255, Sponge::Settings::PlayerESP::LineColor[1] * 255, Sponge::Settings::PlayerESP::LineColor[2] * 255, Sponge::Settings::PlayerESP::LineColor[3] * 255);
-        float thickness = Sponge::Settings::PlayerESP::LineThickness;
 
         // Bottom face
         drawList->AddLine(screenCorners[0].ToImVec2(), screenCorners[1].ToImVec2(), color, thickness);
@@ -173,9 +178,6 @@ public:
       }
       else if (Sponge::Settings::PlayerESP::BoxType == 2) // Skeleton
       {
-        ImU32 color = IM_COL32(Sponge::Settings::PlayerESP::LineColor[0] * 255, Sponge::Settings::PlayerESP::LineColor[1] * 255, Sponge::Settings::PlayerESP::LineColor[2] * 255, Sponge::Settings::PlayerESP::LineColor[3] * 255);
-        float thickness = Sponge::Settings::PlayerESP::LineThickness;
-
         for (const auto &[from, to] : data.bones)
         {
           Vector2 a, b;
@@ -215,6 +217,12 @@ public:
         Sponge::Gui::Components::ColorPicker("Filled Box Bottom Color", Sponge::Settings::PlayerESP::FilledBoxBottomColor);
       }
     }
+
+    Sponge::Gui::Components::HorizontalSeperator();
+
+    Sponge::Gui::Components::Checkbox("Highlight Hit Players", &Sponge::Settings::PlayerESP::HighlightHitPlayers);
+    if (Sponge::Settings::PlayerESP::HighlightHitPlayers)
+      Sponge::Gui::Components::ColorPicker("Hit Player Color", Sponge::Settings::PlayerESP::LineColorHit);
   }
 
   bool IsEnabled() { return Sponge::Settings::PlayerESP::Enabled; }
