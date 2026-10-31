@@ -1,4 +1,5 @@
 import os
+import sys
 
 def file_to_hex_array(path):
     """Read a file as raw bytes and return a list of hex strings."""
@@ -37,7 +38,12 @@ def generate_cpp_array(identifier, hex_values, size):
 
 def main():
     folder = "."
-    output = input("Enter output header file path (.h): ").strip()
+    output = ""
+
+    if len(sys.argv) > 1:
+        output = sys.argv[1]
+    else:
+        output = input("Enter output header file path (.h): ").strip()
 
     cpp_blocks = []
 
