@@ -170,6 +170,15 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::NoRightClickDelay::Key = noRightClickDelay.value("Key", 0x0);
   }
 
+  if (IsValidObject(j, "PlayerESP"))
+  {
+    const auto &playerESP = j["PlayerESP"];
+    Settings::PlayerESP::Enabled = playerESP.value("Enabled", false);
+    Settings::PlayerESP::Key = playerESP.value("Key", 0x0);
+    Settings::PlayerESP::ShowName = playerESP.value("ShowName", true);
+    Settings::PlayerESP::ShowHealth = playerESP.value("ShowHealth", true);
+  }
+
   return true;
 }
 
@@ -184,6 +193,12 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
   j["NoRightClickDelay"] = {
       {"Enabled", Settings::NoRightClickDelay::Enabled},
       {"Key", Settings::NoRightClickDelay::Key}};
+
+  j["PlayerESP"] = {
+      {"Enabled", Settings::PlayerESP::Enabled},
+      {"Key", Settings::PlayerESP::Key},
+      {"ShowName", Settings::PlayerESP::ShowName},
+      {"ShowHealth", Settings::PlayerESP::ShowHealth}};
 
   return true;
 }

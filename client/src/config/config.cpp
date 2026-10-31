@@ -5,6 +5,7 @@
 #include <fstream>
 
 #include "util/logger.h"
+#include "modules/modules.h"
 #include "settings.h"
 
 std::string Sponge::Config::GetDocumentsPath()
@@ -268,6 +269,12 @@ bool Sponge::Config::IsValidObject(const json &j, std::string key)
 
 bool Sponge::Config::LoadSettingsFromJson(const json &j)
 {
+  // some modules do more than flip a flag when toggled (java hooks, held keys), so remember the
+  // enabled states and toggle those that changed through SetEnabled once everything is loaded
+  std::vector<bool> wasEnabled;
+  for (const std::unique_ptr<ModuleBase> &module : Modules::m_modules)
+    wasEnabled.push_back(module->IsEnabled());
+
   if (IsValidObject(j, "Style"))
   {
     const auto &style = j["Style"];
@@ -321,6 +328,8 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::PlayerESP::BoxType = playerESP.value("BoxType", 0);
     LoadColor(playerESP, "LineColor", Settings::PlayerESP::LineColor);
     Settings::PlayerESP::LineThickness = playerESP.value("LineThickness", 2.f);
+    Settings::PlayerESP::HighlightHitPlayers = playerESP.value("HighlightHitPlayers", true);
+    LoadColor(playerESP, "LineColorHit", Settings::PlayerESP::LineColorHit);
 
     Settings::PlayerESP::FilledBox = playerESP.value("FilledBox", true);
     LoadColor(playerESP, "FilledBoxTopColor", Settings::PlayerESP::FilledBoxTopColor);
@@ -397,6 +406,47 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     LoadColor(aimAssist, "FOVCircleColor", Settings::AimAssist::FOVCircleColor);
   }
 
+  if (IsValidObject(j, "ClientBrandChanger"))
+  {
+    const auto &clientBrandChanger = j["ClientBrandChanger"];
+    Settings::ClientBrandChanger::Enabled = clientBrandChanger.value("Enabled", false);
+    Settings::ClientBrandChanger::Key = clientBrandChanger.value("Key", 0x0);
+    Settings::ClientBrandChanger::PresetListIndex = std::clamp(clientBrandChanger.value("PresetListIndex", 0), 0, 3);
+
+    std::string brandName = clientBrandChanger.value("BrandName", std::string("vanilla"));
+    snprintf(Settings::ClientBrandChanger::BrandName, sizeof(Settings::ClientBrandChanger::BrandName), "%s", brandName.c_str());
+  }
+
+  if (IsValidObject(j, "Sprint"))
+  {
+    const auto &sprint = j["Sprint"];
+    Settings::Sprint::Enabled = sprint.value("Enabled", false);
+    Settings::Sprint::Key = sprint.value("Key", 0x0);
+  }
+
+  if (IsValidObject(j, "Nametags"))
+  {
+    const auto &nametags = j["Nametags"];
+    Settings::Nametags::Enabled = nametags.value("Enabled", false);
+    Settings::Nametags::Key = nametags.value("Key", 0x0);
+    Settings::Nametags::Offset = nametags.value("Offset", 4.f);
+    Settings::Nametags::ShowHealth = nametags.value("ShowHealth", true);
+    Settings::Nametags::ShowDistance = nametags.value("ShowDistance", true);
+    LoadColor(nametags, "BackgroundColor", Settings::Nametags::BackgroundColor);
+    LoadColor(nametags, "TextColor", Settings::Nametags::TextColor);
+    LoadColor(nametags, "LineColor", Settings::Nametags::LineColor);
+    LoadColor(nametags, "LineColorFriends", Settings::Nametags::LineColorFriends);
+    Settings::Nametags::HighlightHitPlayers = nametags.value("HighlightHitPlayers", true);
+    LoadColor(nametags, "LineColorHit", Settings::Nametags::LineColorHit);
+  }
+
+  for (size_t i = 0; i < Modules::m_modules.size() && i < wasEnabled.size(); i++)
+  {
+    const std::unique_ptr<ModuleBase> &module = Modules::m_modules[i];
+    if (module->IsEnabled() != wasEnabled[i])
+      module->SetEnabled(module->IsEnabled());
+  }
+
   return true;
 }
 
@@ -443,9 +493,11 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
       {"ShowHealth", Settings::PlayerESP::ShowHealth},
       {"BoxType", Settings::PlayerESP::BoxType},
       {"LineThickness", Settings::PlayerESP::LineThickness},
+      {"HighlightHitPlayers", Settings::PlayerESP::HighlightHitPlayers},
       {"FilledBox", Settings::PlayerESP::FilledBox}};
 
   SaveColor(j["PlayerESP"], "LineColor", Settings::PlayerESP::LineColor);
+  SaveColor(j["PlayerESP"], "LineColorHit", Settings::PlayerESP::LineColorHit);
   SaveColor(j["PlayerESP"], "FilledBoxTopColor", Settings::PlayerESP::FilledBoxTopColor);
   SaveColor(j["PlayerESP"], "FilledBoxBottomColor", Settings::PlayerESP::FilledBoxBottomColor);
 
@@ -506,6 +558,30 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
 
   SaveColor(j["AimAssist"], "FeedbackColor", Settings::AimAssist::FeedbackColor);
   SaveColor(j["AimAssist"], "FOVCircleColor", Settings::AimAssist::FOVCircleColor);
+
+  j["ClientBrandChanger"] = {
+      {"Enabled", Settings::ClientBrandChanger::Enabled},
+      {"Key", Settings::ClientBrandChanger::Key},
+      {"PresetListIndex", Settings::ClientBrandChanger::PresetListIndex},
+      {"BrandName", std::string(Settings::ClientBrandChanger::BrandName)}};
+
+  j["Sprint"] = {
+      {"Enabled", Settings::Sprint::Enabled},
+      {"Key", Settings::Sprint::Key}};
+
+  j["Nametags"] = {
+      {"Enabled", Settings::Nametags::Enabled},
+      {"Key", Settings::Nametags::Key},
+      {"Offset", Settings::Nametags::Offset},
+      {"ShowHealth", Settings::Nametags::ShowHealth},
+      {"ShowDistance", Settings::Nametags::ShowDistance},
+      {"HighlightHitPlayers", Settings::Nametags::HighlightHitPlayers}};
+
+  SaveColor(j["Nametags"], "BackgroundColor", Settings::Nametags::BackgroundColor);
+  SaveColor(j["Nametags"], "TextColor", Settings::Nametags::TextColor);
+  SaveColor(j["Nametags"], "LineColor", Settings::Nametags::LineColor);
+  SaveColor(j["Nametags"], "LineColorFriends", Settings::Nametags::LineColorFriends);
+  SaveColor(j["Nametags"], "LineColorHit", Settings::Nametags::LineColorHit);
 
   return true;
 }
