@@ -5,6 +5,7 @@
 #include "modules/combat/rightClicker.h"
 #include "modules/combat/aimAssist.h"
 #include "modules/visual/playerEsp.h"
+#include "modules/visual/nametags.h"
 #include "modules/util/noRightClickDelay.h"
 #include "modules/util/clientBrandChanger.h"
 #include "modules/hud/debugHud.h"
@@ -18,6 +19,7 @@ bool Sponge::Modules::Initialize()
   m_modules.push_back(std::make_unique<AimAssist>());
 
   m_modules.push_back(std::make_unique<PlayerESP>());
+  m_modules.push_back(std::make_unique<Nametags>());
 
   m_modules.push_back(std::make_unique<NoRightClickDelay>());
   m_modules.push_back(std::make_unique<ClientBrandChanger>());

@@ -179,5 +179,24 @@ namespace Sponge
       inline bool Enabled = false;
       inline int Key = 0x0;
     }
+
+    //
+    // Nametags
+    //
+    namespace Nametags
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+      inline float Offset = 4.f;
+      inline bool ShowHealth = true;
+      inline bool ShowDistance = true;
+      inline float BackgroundColor[4] = {.06f, .06f, .07f, .75f};
+      inline float TextColor[4] = {1.f, 1.f, 1.f, 1.f};
+
+      inline float LineColor[4] = {1.f, 1.f, 1.f, 1.f};
+      inline float LineColorFriends[4] = {.0f, 1.f, .0f, 1.f};
+      inline bool HighlightHitPlayers = true;
+      inline float LineColorHit[4] = {1.f, 0.f, 0.f, 1.f};
+    }
   }
 }

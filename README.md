@@ -231,8 +231,8 @@ The **Java Hook Tester** window in the base project (opened with the menu) lets 
 | Category | Modules |
 |---|---|
 | ⚔️ **Combat** | ✅ Left Auto Clicker · ✅ Right Auto Clicker · ✅ Aim Assist · 🚧 Reach · 🚧 Velocity · 🚧 Sprint Reset · 🚧 Auto Weapon · 🚧 Auto Soup / Pot |
-| 👁️ **Visual** | ✅ Player ESP · 🚧 Tracers · 🚧 Nametags · 🚧 Radar · 🚧 Fullbright · 🚧 Block ESP |
-| 🏃 **Movement** | 🚧 Sprint · 🚧 Bridge Assist |
+| 👁️ **Visual** | ✅ Player ESP · 🚧 Tracers · ✅ Nametags · 🚧 Radar · 🚧 Fullbright · 🚧 Block ESP |
+| 🏃 **Movement** | ✅ Sprint · 🚧 Bridge Assist |
 | 🧰 **Utility** | ✅ No Right Click Delay · 🚧 Chest Stealer |
 | 📊 **HUD** | ✅ Info Dock (FPS, TPS, ping, etc.) · 🚧 Array List |
 | ⚙️ **Settings** | 🚧 Weapons (select weapon types) |
