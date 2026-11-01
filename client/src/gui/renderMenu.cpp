@@ -618,8 +618,11 @@ void Sponge::Gui::RenderMenu()
       ImGui::SetCursorPos(ImVec2(10.f, 10.f));
       Components::ColoredText(moduleName.c_str(), Settings::Style::TextColor, Fonts::JetBrains16);
 
-      ImGui::SameLine(Components::RowRight() - 120.f);
-      Components::KeybindButton(moduleName.c_str(), *module->GetKeyPtr(), true, true);
+      if (module->GetKeyPtr() != nullptr)
+      {
+        ImGui::SameLine(Components::RowRight() - 120.f);
+        Components::KeybindButton(moduleName.c_str(), *module->GetKeyPtr(), true, true);
+      }
 
       ImGui::SetCursorPosX(6.f);
       Components::Description(module->GetDescription().c_str());

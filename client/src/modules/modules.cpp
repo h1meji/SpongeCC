@@ -11,6 +11,7 @@
 #include "modules/hud/debugHud.h"
 #include "modules/hud/infoDock.h"
 #include "modules/movement/sprint.h"
+#include "modules/settings/weapons.h"
 
 bool Sponge::Modules::Initialize()
 {
@@ -28,6 +29,8 @@ bool Sponge::Modules::Initialize()
   m_modules.push_back(std::make_unique<InfoDock>());
 
   m_modules.push_back(std::make_unique<Sprint>());
+
+  m_modules.push_back(std::make_unique<Weapons>());
 
   return true;
 }

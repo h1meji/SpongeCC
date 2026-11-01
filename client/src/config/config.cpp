@@ -290,6 +290,23 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     LoadColor(style, "GreenColor", Settings::Style::GreenColor);
   }
 
+  if (j.contains("Weapons") && j["Weapons"].is_array())
+  {
+    memset(Settings::Weapons::Items, 0, sizeof(Settings::Weapons::Items));
+
+    int i = 0;
+    for (const auto &item : j["Weapons"])
+    {
+      if (i >= Settings::Weapons::MaxItems)
+        break;
+
+      if (!item.is_string() || item.get<std::string>().empty())
+        continue;
+
+      snprintf(Settings::Weapons::Items[i++], Settings::Weapons::MaxNameLength, "%s", item.get<std::string>().c_str());
+    }
+  }
+
   if (IsValidObject(j, "LeftClicker"))
   {
     const auto &leftClicker = j["LeftClicker"];
@@ -464,6 +481,10 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
   SaveColor(j["Style"], "TextColor", Settings::Style::TextColor);
   SaveColor(j["Style"], "GreenColor", Settings::Style::GreenColor);
   SaveColor(j["Style"], "RedColor", Settings::Style::RedColor);
+
+  j["Weapons"] = json::array();
+  for (int i = 0; i < Settings::Weapons::MaxItems && Settings::Weapons::Items[i][0] != '\0'; i++)
+    j["Weapons"].push_back(std::string(Settings::Weapons::Items[i]));
 
   j["LeftClicker"] = {
       {"Enabled", Settings::LeftClicker::Enabled},

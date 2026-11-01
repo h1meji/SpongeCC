@@ -22,6 +22,23 @@ namespace Sponge
     }
 
     //
+    // Weapons
+    //
+    namespace Weapons
+    {
+      inline constexpr int MaxItems = 64;
+      inline constexpr int MaxNameLength = 64;
+
+      // unlocalized item names, the list ends at the first empty entry
+      inline char Items[MaxItems][MaxNameLength]{
+          "item.swordWood",
+          "item.swordStone",
+          "item.swordIron",
+          "item.swordGold",
+          "item.swordDiamond"};
+    }
+
+    //
     // Left Clicker
     //
     namespace LeftClicker

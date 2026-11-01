@@ -13,9 +13,6 @@
 #include "util/performance.h"
 #include "notification/notification.h"
 
-#include "sdk/net/minecraft/init/Items.h"
-#include "sdk/net/minecraft/init/Blocks.h"
-
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
   Initialize();
@@ -40,12 +37,6 @@ void Sponge::Initialize()
 
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
-
-  for (Item item : Items::GetAllItems())
-    LOG_DEBUG("%s", item.GetLocalizedName().c_str());
-  
-  for (Block block : Blocks::GetAllBlocks())
-    LOG_DEBUG("%s", block.GetLocalizedName().c_str());
 }
 
 void Sponge::Shutdown()
