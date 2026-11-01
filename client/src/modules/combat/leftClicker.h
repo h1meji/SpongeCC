@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <chrono>
 #include <random>
 
@@ -18,6 +19,17 @@ class LeftClicker : public ModuleBase
 public:
   void Update()
   {
+    using Clock = std::chrono::steady_clock;
+    Clock::time_point now = Clock::now();
+
+    // A click that is still held down gets released on time, whatever happens below
+    if (m_holding)
+    {
+      if (now < m_releaseAt)
+        return;
+      Release();
+    }
+
     if (!Sponge::ClientCache::isInGame || Sponge::Gui::menuOpen)
       return;
 
@@ -39,98 +51,30 @@ public:
     }
     m_fix = false;
 
-    long milli = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
-    if (m_lastClickTime == 0)
-      m_lastClickTime = milli;
-    if ((milli - m_lastClickTime) < (1000 / m_nextCps))
+    if (!(GetAsyncKeyState(VK_LBUTTON) & 0x8000))
       return;
 
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    if (Sponge::Settings::LeftClicker::AdvancedMode && Sponge::Settings::LeftClicker::DropChance > 0.f)
-    {
-      std::uniform_real_distribution<> dropDist(0.0, 100.0);
-      m_shouldDrop = dropDist(gen) < Sponge::Settings::LeftClicker::DropChance;
-    }
-    else
-    {
-      m_shouldDrop = false;
-    }
+    if (now < m_nextClick)
+      return;
 
-    if (Sponge::Settings::LeftClicker::AdvancedMode && Sponge::Settings::LeftClicker::SpikeChance > 0.f)
-    {
-      std::uniform_real_distribution<> spikeDist(0.0, 100.0);
-      m_shouldSpike = spikeDist(gen) < Sponge::Settings::LeftClicker::SpikeChance;
-    }
-    else
-    {
-      m_shouldSpike = false;
-    }
+    float delayMs = NextDelayMs();
+    m_nextClick = now + std::chrono::microseconds(static_cast<long long>(delayMs * 1000.f));
 
-    if (GetAsyncKeyState(VK_LBUTTON) & 0x8000)
-    {
-      if (m_shouldDrop)
-      {
-        m_lastClickTime = milli;
-        return;
-      }
+    // Dropped click: skip this one, the gap becomes twice as long
+    if (Sponge::Settings::LeftClicker::AdvancedMode && Chance(Sponge::Settings::LeftClicker::DropChance))
+      return;
 
-      POINT pos_cursor;
-      GetCursorPos(&pos_cursor);
-      SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(pos_cursor.x, pos_cursor.y));
-      SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONUP, 0, MAKELPARAM(pos_cursor.x, pos_cursor.y));
+    POINT pos_cursor;
+    GetCursorPos(&pos_cursor);
+    SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(pos_cursor.x, pos_cursor.y));
 
-      m_lastClickTime = milli;
+    // Hold the button for part of the interval instead of releasing instantly
+    std::uniform_real_distribution<float> holdDist(.2f, .45f);
+    float holdMs = (std::max)(delayMs * holdDist(m_gen), 8.f);
+    m_releaseAt = now + std::chrono::microseconds(static_cast<long long>(holdMs * 1000.f));
+    m_holding = true;
 
-      float multiplier = Sponge::ClientCache::isInInventory ? Sponge::Settings::LeftClicker::InventoryMultiplier : 1.0f;
-      float minCps = Sponge::Settings::LeftClicker::MinCps * multiplier;
-      float maxCps = Sponge::Settings::LeftClicker::MaxCps * multiplier;
-
-      if (Sponge::Settings::LeftClicker::AdvancedMode)
-      {
-        if (m_shouldSpike)
-          maxCps = (std::min)(maxCps * Sponge::Settings::LeftClicker::SpikeMultiplier, 25.0f);
-
-        if (Sponge::Settings::LeftClicker::Kurtosis > 0.f)
-        {
-          float meanCps = (minCps + maxCps) / 2.f;
-          if (m_normalCps == 0.f || std::abs(Sponge::Settings::LeftClicker::Kurtosis - m_lastKurtosisValue) > .1f)
-          {
-            std::normal_distribution<float> normalDist(meanCps, (maxCps - minCps) / (4.0f + Sponge::Settings::LeftClicker::Kurtosis * 2.0f));
-            m_normalCps = normalDist(gen);
-            m_lastKurtosisValue = Sponge::Settings::LeftClicker::Kurtosis;
-          }
-
-          std::normal_distribution<float> walkDist(0.0f, 0.5f);
-          m_normalCps += walkDist(gen);
-
-          m_normalCps = std::max<float>(minCps, std::min<float>(maxCps, m_normalCps));
-          m_nextCps = static_cast<int>(m_normalCps);
-        }
-        else
-        {
-          std::uniform_int_distribution<> distrib(minCps, maxCps);
-          m_nextCps = distrib(gen);
-        }
-
-        if (Sponge::Settings::LeftClicker::BurstEnabled)
-        {
-          std::uniform_real_distribution<> burstChanceDist(0.0, 100.0);
-          if (burstChanceDist(gen) < Sponge::Settings::LeftClicker::BurstChance)
-          {
-            float meanCps = (Sponge::Settings::LeftClicker::MinCps + Sponge::Settings::LeftClicker::MaxCps) / 2.f;
-            m_nextCps = static_cast<int>(meanCps * multiplier);
-          }
-        }
-      }
-      else
-      {
-        std::uniform_int_distribution<> distrib(minCps, maxCps);
-        m_nextCps = distrib(gen);
-      }
-
-      // sword block check here!
-    }
+    // sword block check here!
   }
 
   void RenderOverlay() {};
@@ -171,10 +115,15 @@ public:
   }
 
   bool IsEnabled() { return Sponge::Settings::LeftClicker::Enabled; }
-  void SetEnabled(bool v) { Sponge::Settings::LeftClicker::Enabled = v; }
+  void SetEnabled(bool v)
+  {
+    Sponge::Settings::LeftClicker::Enabled = v;
+    if (!v && m_holding)
+      Release();
+  }
   bool Toggle()
   {
-    Sponge::Settings::LeftClicker::Enabled = !Sponge::Settings::LeftClicker::Enabled;
+    SetEnabled(!Sponge::Settings::LeftClicker::Enabled);
     return Sponge::Settings::LeftClicker::Enabled;
   }
 
@@ -189,13 +138,99 @@ private:
   std::string m_description = "Automatically spams left mouse clicks at a set speed.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::COMBAT;
 
-  long m_lastClickTime = 0;
-  int m_nextCps = 10;
-  bool m_shouldDrop = false;
-  bool m_shouldSpike = false;
+  std::mt19937 m_gen{std::random_device{}()};
+
+  std::chrono::steady_clock::time_point m_nextClick;
+  std::chrono::steady_clock::time_point m_releaseAt;
+  bool m_holding = false;
 
   float m_normalCps = 0.0f;
   float m_lastKurtosisValue = 0.0f;
+
+  bool Chance(float percent)
+  {
+    if (percent <= 0.f)
+      return false;
+    std::uniform_real_distribution<float> dist(0.f, 100.f);
+    return dist(m_gen) < percent;
+  }
+
+  void Release()
+  {
+    POINT pos_cursor;
+    GetCursorPos(&pos_cursor);
+    SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONUP, 0, MAKELPARAM(pos_cursor.x, pos_cursor.y));
+    m_holding = false;
+  }
+
+  // Time until the next click, as a continuous value (not 1000 / int cps)
+  float NextDelayMs()
+  {
+    float multiplier = Sponge::ClientCache::isInInventory ? Sponge::Settings::LeftClicker::InventoryMultiplier : 1.0f;
+    float minCps = Sponge::Settings::LeftClicker::MinCps * multiplier;
+    float maxCps = (std::max)(Sponge::Settings::LeftClicker::MaxCps * multiplier, minCps);
+    float range = maxCps - minCps;
+
+    float cps;
+    if (!Sponge::Settings::LeftClicker::AdvancedMode || Sponge::Settings::LeftClicker::Kurtosis <= 0.f)
+    {
+      std::uniform_real_distribution<float> dist(minCps, maxCps);
+      cps = range > 0.f ? dist(m_gen) : minCps;
+    }
+    else
+    {
+      // Random walk around the mean; higher kurtosis keeps it closer to the center
+      float meanCps = (minCps + maxCps) / 2.f;
+      float spread = range / (4.0f + Sponge::Settings::LeftClicker::Kurtosis * 2.0f);
+      if (m_normalCps == 0.f || std::abs(Sponge::Settings::LeftClicker::Kurtosis - m_lastKurtosisValue) > .1f)
+      {
+        std::normal_distribution<float> normalDist(meanCps, (std::max)(spread, .01f));
+        m_normalCps = normalDist(m_gen);
+        m_lastKurtosisValue = Sponge::Settings::LeftClicker::Kurtosis;
+      }
+
+      std::normal_distribution<float> walkDist(0.0f, .5f);
+      m_normalCps += walkDist(m_gen);
+      m_normalCps += (meanCps - m_normalCps) * .05f; // drift back toward the mean
+
+      // Reflect off the bounds instead of clamping, so values don't pile up on min/max
+      if (range > 0.f)
+      {
+        for (int i = 0; i < 4 && (m_normalCps < minCps || m_normalCps > maxCps); i++)
+        {
+          if (m_normalCps < minCps)
+            m_normalCps = 2.f * minCps - m_normalCps;
+          if (m_normalCps > maxCps)
+            m_normalCps = 2.f * maxCps - m_normalCps;
+        }
+        m_normalCps = std::clamp(m_normalCps, minCps, maxCps);
+      }
+      else
+      {
+        m_normalCps = minCps;
+      }
+      cps = m_normalCps;
+    }
+
+    if (Sponge::Settings::LeftClicker::AdvancedMode)
+    {
+      if (Chance(Sponge::Settings::LeftClicker::SpikeChance))
+        cps = (std::min)(cps * Sponge::Settings::LeftClicker::SpikeMultiplier, 25.0f);
+
+      // Burst: a short run near the mean, with some spread instead of one exact value
+      if (Sponge::Settings::LeftClicker::BurstEnabled && Chance(Sponge::Settings::LeftClicker::BurstChance))
+      {
+        std::normal_distribution<float> burstDist((minCps + maxCps) / 2.f, (std::max)(range * .1f, .3f));
+        cps = burstDist(m_gen);
+      }
+    }
+
+    cps = std::clamp(cps, 1.f, 30.f);
+
+    // Per-click noise, slightly right-skewed like human timing
+    std::lognormal_distribution<float> noise(0.f, .08f);
+    return (1000.f / cps) * noise(m_gen);
+  }
 
   bool m_fix = false;
 };
