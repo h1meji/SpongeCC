@@ -55,7 +55,11 @@ public:
 
   bool IsInInventory()
   {
+    // null until the inventory was opened once, the class only gets loaded then
     jclass guiInventoryClass = Sponge::Java::mapper->GetClass("GuiInventory");
+    if (!guiInventoryClass)
+      return false;
+
     CFieldID currentScreenF = Sponge::Java::mapper->GetFieldID("Minecraft", "currentScreen");
     return Sponge::Java::env->IsInstanceOf(Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance()), guiInventoryClass);
   }

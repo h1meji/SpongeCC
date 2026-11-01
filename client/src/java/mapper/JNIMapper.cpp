@@ -19,41 +19,25 @@ JNIMapper::JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *
     mappings = nlohmann::json::parse(jsonStr);
     LOG_INFO("Loaded %d mappings from JSON data", mappings.size() - 1);
 
-    // Get all mapped classes.
+    // Resolve everything that is already loaded up front, the rest gets cached once the game loads it.
     for (auto &[key, value] : mappings.items())
     {
       jclass clazz = GetClass(key);
-      if (clazz)
-      {
-        classes[key] = clazz;
-        LOG_DEBUG("Added '%s' to the class map. (%p)", key.c_str(), clazz);
-      }
+      if (!clazz)
+        continue;
 
-      // Get all mapped fields and methods.
+      LOG_DEBUG("Added '%s' to the class map. (%p)", key.c_str(), clazz);
+
       if (mappings[key].contains("fields"))
       {
         for (auto &[fKey, fValue] : mappings[key]["fields"].items())
-        {
-          CFieldID fieldId = GetFieldID(key, fKey);
-          if (fieldId.fieldId)
-          {
-            fields[key + ":" + fKey] = fieldId;
-            LOG_DEBUG("Added '%s' to the fields map. (%p)", fKey.c_str(), fieldId.fieldId);
-          }
-        }
+          GetFieldID(key, fKey);
       }
 
       if (mappings[key].contains("methods"))
       {
         for (auto &[mKey, mValue] : mappings[key]["methods"].items())
-        {
-          CMethodID methodId = GetMethodID(key, mKey);
-          if (methodId.methodId)
-          {
-            methods[key + ":" + mKey] = methodId;
-            LOG_DEBUG("Added '%s' to the methods map. (%p)", mKey.c_str(), methodId.methodId);
-          }
-        }
+          GetMethodID(key, mKey);
       }
     }
   }
@@ -65,10 +49,16 @@ JNIMapper::JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *
 
 void JNIMapper::Shutdown()
 {
+  std::lock_guard lock(cacheMutex);
+
   for (auto &[key, value] : classes)
   {
-    env->DeleteLocalRef(value);
+    if (value)
+      env->DeleteGlobalRef(value);
   }
+  classes.clear();
+  fields.clear();
+  methods.clear();
 }
 
 jclass JNIMapper::GetClass(const std::string &className, bool useMappings)
@@ -79,10 +69,21 @@ jclass JNIMapper::GetClass(const std::string &className, bool useMappings)
     return nullptr;
   }
 
+  std::lock_guard lock(cacheMutex);
+
   // Check if the class is already cached (most likely is)
-  if (classes[className])
+  auto cached = classes.find(className);
+  if (cached != classes.end())
   {
-    return classes[className];
+    return cached->second;
+  }
+
+  auto now = std::chrono::steady_clock::now();
+  auto miss = classMisses.find(className);
+  bool missedBefore = miss != classMisses.end();
+  if (missedBefore && now - miss->second < ClassRetryInterval)
+  {
+    return nullptr;
   }
 
   if (!env)
@@ -91,19 +92,24 @@ jclass JNIMapper::GetClass(const std::string &className, bool useMappings)
     return nullptr;
   }
 
+  // Remember the attempt, also when the mappings are broken so the warnings below aren't logged every call.
+  classMisses[className] = now;
+
   std::string classPath;
   if (useMappings)
   {
     // Get the class "path" from the mappings.
     if (!mappings.contains(className))
     {
-      LOG_WARNING("Class '%s' not found in mappings", className.c_str());
+      if (!missedBefore)
+        LOG_WARNING("Class '%s' not found in mappings", className.c_str());
       return nullptr;
     }
 
     if (!mappings[className].contains("name"))
     {
-      LOG_WARNING("Missing 'name' field for class '%s'", className.c_str());
+      if (!missedBefore)
+        LOG_WARNING("Missing 'name' field for class '%s'", className.c_str());
       return nullptr;
     }
     classPath = mappings[className]["name"].get<std::string>();
@@ -113,7 +119,24 @@ jclass JNIMapper::GetClass(const std::string &className, bool useMappings)
     classPath = className;
   }
 
-  return Sponge::Java::GetClass(classPath);
+  jclass localClass = Sponge::Java::GetClass(classPath);
+  if (!localClass)
+  {
+    if (!missedBefore)
+      LOG_DEBUG("Class '%s' is not loaded yet, retrying every %llds", className.c_str(), static_cast<long long>(ClassRetryInterval.count()));
+    return nullptr;
+  }
+
+  jclass globalClass = static_cast<jclass>(env->NewGlobalRef(localClass));
+  env->DeleteLocalRef(localClass);
+
+  classes[className] = globalClass;
+  classMisses.erase(className);
+
+  if (missedBefore)
+    LOG_DEBUG("Class '%s' got loaded, added it to the class map. (%p)", className.c_str(), globalClass);
+
+  return globalClass;
 }
 
 CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &fieldName)
@@ -130,11 +153,19 @@ CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &
     return CFieldID();
   }
 
+  std::lock_guard lock(cacheMutex);
+
   // Check if the field is already cached (most likely is)
   std::string fullName = className + ":" + fieldName;
-  if (fields[fullName].fieldId)
+  auto cached = fields.find(fullName);
+  if (cached != fields.end())
   {
-    return fields[fullName];
+    return cached->second;
+  }
+
+  if (fieldMisses.contains(fullName))
+  {
+    return CFieldID();
   }
 
   if (!env)
@@ -143,10 +174,10 @@ CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &
     return CFieldID();
   }
 
+  // Not loaded yet, try again once it is (GetClass limits how often it looks)
   jclass clazz = GetClass(className);
   if (!clazz)
   {
-    LOG_ERROR("Failed to get class %s of field %s", className.c_str(), fieldName.c_str());
     return CFieldID();
   }
 
@@ -154,18 +185,21 @@ CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &
   if (!mappings.contains(className))
   {
     LOG_WARNING("Class '%s' not found in mappings", className.c_str());
+    fieldMisses.insert(fullName);
     return CFieldID();
   }
 
   if (!mappings[className].contains("fields"))
   {
     LOG_WARNING("Class '%s' not setup correctly in mappings, 'fields' missing", className.c_str());
+    fieldMisses.insert(fullName);
     return CFieldID();
   }
 
   if (!mappings[className]["fields"].contains(fieldName))
   {
     LOG_WARNING("Field '%s' not found in class '%s' in mappings", fieldName.c_str(), className.c_str());
+    fieldMisses.insert(fullName);
     return CFieldID();
   }
 
@@ -183,11 +217,18 @@ CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &
 
   if (!fieldId)
   {
+    // GetFieldID leaves a NoSuchFieldError pending, which breaks every JNI call after it
+    if (env->ExceptionCheck())
+      env->ExceptionClear();
+
     LOG_ERROR("Failed to get field ID '%s' from the class '%s'", fieldName.c_str(), className.c_str());
+    fieldMisses.insert(fullName);
     return CFieldID();
   }
 
-  return CFieldID(fieldId, decodedSig.isStatic, clazz);
+  CFieldID result(fieldId, decodedSig.isStatic, clazz);
+  fields[fullName] = result;
+  return result;
 }
 
 CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string &methodName)
@@ -204,11 +245,19 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
     return CMethodID();
   }
 
+  std::lock_guard lock(cacheMutex);
+
   // Check if the method is already cached (most likely is)
   std::string fullName = className + ":" + methodName;
-  if (methods[fullName].methodId)
+  auto cached = methods.find(fullName);
+  if (cached != methods.end())
   {
-    return methods[fullName];
+    return cached->second;
+  }
+
+  if (methodMisses.contains(fullName))
+  {
+    return CMethodID();
   }
 
   if (!env)
@@ -217,10 +266,10 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
     return CMethodID();
   }
 
+  // Not loaded yet, try again once it is (GetClass limits how often it looks)
   jclass clazz = GetClass(className);
   if (!clazz)
   {
-    LOG_ERROR("Failed to get class %s of method %s", className.c_str(), methodName.c_str());
     return CMethodID();
   }
 
@@ -228,18 +277,21 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
   if (!mappings.contains(className))
   {
     LOG_WARNING("Class '%s' not found in mappings", className.c_str());
+    methodMisses.insert(fullName);
     return CMethodID();
   }
 
   if (!mappings[className].contains("methods"))
   {
     LOG_WARNING("Class '%s' not setup correctly in mappings, 'methods' missing", className.c_str());
+    methodMisses.insert(fullName);
     return CMethodID();
   }
 
   if (!mappings[className]["methods"].contains(methodName))
   {
     LOG_WARNING("Method '%s' not found in class '%s' in mappings", methodName.c_str(), className.c_str());
+    methodMisses.insert(fullName);
     return CMethodID();
   }
 
@@ -257,11 +309,18 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
 
   if (!methodId)
   {
+    // GetMethodID leaves a NoSuchMethodError pending, which breaks every JNI call after it
+    if (env->ExceptionCheck())
+      env->ExceptionClear();
+
     LOG_ERROR("Failed to get method ID '%s' from the class '%s'", methodName.c_str(), className.c_str());
+    methodMisses.insert(fullName);
     return CMethodID();
   }
 
-  return CMethodID(methodId, decodedSig.isStatic, clazz);
+  CMethodID result(methodId, decodedSig.isStatic, clazz);
+  methods[fullName] = result;
+  return result;
 }
 
 std::string JNIMapper::GetClassPath(const std::string &className)

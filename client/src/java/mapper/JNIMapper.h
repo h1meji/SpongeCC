@@ -2,6 +2,9 @@
 
 #include <string>
 #include <map>
+#include <set>
+#include <mutex>
+#include <chrono>
 
 #include <jni/jni.h>
 #include <jni/jvmti.h>
@@ -70,9 +73,20 @@ private:
   jvmtiEnv *tiEnv;
   nlohmann::json mappings;
 
+  // Classes are global refs, so they stay valid outside the local frame they were found in.
   std::map<std::string, jclass> classes;
   std::map<std::string, CFieldID> fields;
   std::map<std::string, CMethodID> methods;
+
+  // A class that isn't loaded yet (GuiInventory before the inventory was opened, ...) gets looked up again
+  // at most once per ClassRetryInterval, finding it means scanning every loaded class.
+  static constexpr std::chrono::seconds ClassRetryInterval{2};
+  std::map<std::string, std::chrono::steady_clock::time_point> classMisses;
+  // Fields / methods missing from the mappings or the loaded class, they won't show up later.
+  std::set<std::string> fieldMisses;
+  std::set<std::string> methodMisses;
+
+  std::recursive_mutex cacheMutex;
 };
 
 template <typename>

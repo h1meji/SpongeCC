@@ -96,10 +96,11 @@ namespace Sponge::ClientCache
   inline EntityCache player;
   inline std::vector<EntityCache> players;
   inline std::vector<jobject> playerRefs; // global refs matching "players", handed over to FrameData
+  inline bool playerListChanged = false;  // "players" was rebuilt (once per tick), FrameData takes the new refs
 
   inline std::atomic<bool> matricesFromRenderThread = false; // set by FrameData while it reads valid matrices every frame
 
-  inline ItemStack handItem;
+  inline ItemStack handItem; // local ref, only valid during the update that set it
 
   // ActiveRenderInfo's buffers can briefly hold other matrices, only a perspective projection is the world camera.
   inline bool IsWorldProjection(const Matrix4 &projection)
@@ -123,66 +124,127 @@ namespace Sponge::ClientCache
     return isInGame;
   }
 
-  inline void Update()
+  namespace Internal
   {
-    if (!Validate())
-      return;
+    // Most of the cache only changes once per game tick (50ms), only movement is read every update.
+    constexpr std::chrono::milliseconds TickInterval{50};
+    inline std::chrono::steady_clock::time_point lastTickUpdate;
 
-    // Put here things that can be done in the main menu. example: FPS
-    fps = SDK::minecraft->GetFPS();
-    username = SDK::minecraft->GetSession().GetUsername();
+    // Our own global refs to the players in "players" (same order), so their movement can be read every update
+    // without rebuilding the list. FrameData gets separate refs through playerRefs.
+    inline std::vector<jobject> trackedRefs;
 
-    if (!IsInGame())
-      return;
-
-    isInGui = SDK::minecraft->IsInGui();
-    isInInventory = SDK::minecraft->IsInInventory();
-
-    MovingObjectPosition movingObjectPos = SDK::minecraft->GetMovingObjectPosition();
-    isLookingAtBlock = movingObjectPos.IsTypeOfBlock();
-
-    renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
-
-    if (!matricesFromRenderThread)
+    struct MotionFields
     {
-      Matrix4 newModelView = SDK::activeRenderInfo->GetModelView();
-      Matrix4 newProjection = SDK::activeRenderInfo->GetProjection();
-      if (IsWorldProjection(newProjection))
-      {
-        modelView = newModelView;
-        projection = newProjection;
-      }
+      jfieldID posX, posY, posZ;
+      jfieldID lastTickPosX, lastTickPosY, lastTickPosZ;
+      jfieldID yaw, pitch, prevYaw, prevPitch;
+      jfieldID bodyYaw, prevBodyYaw, headYaw, prevHeadYaw;
+      jfieldID limbSwing, limbSwingAmount, prevLimbSwingAmount;
+    };
+    inline MotionFields motionFields{};
+    inline bool motionResolved = false;
+    inline bool motionOk = false;
+
+    // Positions are required, without them movement is only read once per tick. Pose fields are optional.
+    inline bool ResolveMotionFields()
+    {
+      if (motionResolved)
+        return motionOk;
+      motionResolved = true;
+
+      auto id = [](const char *clazz, const char *field)
+      { return Java::mapper->GetFieldID(clazz, field).fieldId; };
+
+      motionFields = MotionFields{
+          id("Entity", "posX"), id("Entity", "posY"), id("Entity", "posZ"),
+          id("Entity", "lastTickPosX"), id("Entity", "lastTickPosY"), id("Entity", "lastTickPosZ"),
+          id("Entity", "rotationYaw"), id("Entity", "rotationPitch"), id("Entity", "prevRotationYaw"), id("Entity", "prevRotationPitch"),
+          id("EntityLivingBase", "renderYawOffset"), id("EntityLivingBase", "prevRenderYawOffset"),
+          id("EntityLivingBase", "rotationYawHead"), id("EntityLivingBase", "prevRotationYawHead"),
+          id("EntityLivingBase", "limbSwing"), id("EntityLivingBase", "limbSwingAmount"), id("EntityLivingBase", "prevLimbSwingAmount"),
+      };
+
+      const MotionFields &f = motionFields;
+      motionOk = f.posX && f.posY && f.posZ && f.lastTickPosX && f.lastTickPosY && f.lastTickPosZ;
+      if (!motionOk)
+        LOG_ERROR("ClientCache: position fields could not be resolved, players only update once per tick");
+
+      return motionOk;
     }
 
-    // Player
-    EntityPlayerSP thePlayer = SDK::minecraft->GetThePlayer();
+    // Raw field reads with cached ids, the cheap part of EntityCache(EntityPlayer) that changes every tick.
+    inline void ReadMotion(jobject entity, EntityCache &e)
+    {
+      JNIEnv *env = Java::env;
+      const MotionFields &f = motionFields;
+
+      auto readFloat = [&](jfieldID fieldId, float &value)
+      {
+        if (fieldId)
+          value = env->GetFloatField(entity, fieldId);
+      };
+
+      e.pos = Vector3((float)env->GetDoubleField(entity, f.posX), (float)env->GetDoubleField(entity, f.posY), (float)env->GetDoubleField(entity, f.posZ));
+      e.lastTickPos = Vector3((float)env->GetDoubleField(entity, f.lastTickPosX), (float)env->GetDoubleField(entity, f.lastTickPosY), (float)env->GetDoubleField(entity, f.lastTickPosZ));
+
+      readFloat(f.yaw, e.angles.x);
+      readFloat(f.pitch, e.angles.y);
+      readFloat(f.prevYaw, e.prevAngles.x);
+      readFloat(f.prevPitch, e.prevAngles.y);
+      readFloat(f.bodyYaw, e.bodyYaw);
+      readFloat(f.prevBodyYaw, e.prevBodyYaw);
+      readFloat(f.headYaw, e.headYaw);
+      readFloat(f.prevHeadYaw, e.prevHeadYaw);
+      readFloat(f.limbSwing, e.limbSwing);
+      readFloat(f.limbSwingAmount, e.limbSwingAmount);
+      readFloat(f.prevLimbSwingAmount, e.prevLimbSwingAmount);
+    }
+
+    inline void ReleaseTracked()
+    {
+      for (jobject ref : trackedRefs)
+        Java::env->DeleteGlobalRef(ref);
+      trackedRefs.clear();
+    }
+
+    inline void ClearPlayers()
+    {
+      ReleaseTracked();
+      players.clear();
+      lastTickUpdate = {}; // the first update back in game rebuilds everything
+    }
+  }
+
+  // Once per tick: the player list and everything that doesn't change between ticks.
+  inline void UpdateTick(EntityPlayerSP &thePlayer)
+  {
     player = EntityCache(thePlayer);
 
     GameSettings gameSettings = SDK::minecraft->GetGameSettings();
     thirdPersonView = gameSettings.GetThirdPersonView();
-    // The modelview matrix from ActiveRenderInfo is relative to the interpolated viewer position (RenderManager.renderPos).
-    // Eye height, view bobbing and the third person camera offset are already part of that matrix.
-    renderPosition = SDK::minecraft->GetRenderManager().GetRenderPos();
+    mouseSensitivity = gameSettings.GetSensitivity();
+    fov = gameSettings.GetFOV();
 
-    viewerPosition = SDK::minecraft->GetRenderManager().GetViewerPos();
+    ping = thePlayer.GetNetworkPlayerInfo().GetResponseTime();
 
     // Player List
     WorldClient theWorld = SDK::minecraft->GetTheWorld();
+
+    Internal::ReleaseTracked();
     std::vector<EntityCache> tempPlayers;
     for (EntityPlayer plyr : theWorld.GetPlayerEntities())
     {
-      std::string name = plyr.GetName();
-
       // Check for local player
       if (Sponge::Java::env->IsSameObject(plyr.GetInstance(), thePlayer.GetInstance()))
         continue;
 
       tempPlayers.push_back(EntityCache(plyr));
+      Internal::trackedRefs.push_back(Java::env->NewGlobalRef(plyr.GetInstance()));
       playerRefs.push_back(Java::env->NewGlobalRef(plyr.GetInstance()));
     }
-    players = tempPlayers;
-
-    ping = thePlayer.GetNetworkPlayerInfo().GetResponseTime();
+    players = std::move(tempPlayers);
+    playerListChanged = true;
 
     // TPS
     static long lastTick = theWorld.GetTotalWorldTime();
@@ -203,12 +265,84 @@ namespace Sponge::ClientCache
       lastTick = newTick;
       lastTime = newTime;
     }
+  }
 
-    // GameSettings
-    mouseSensitivity = gameSettings.GetSensitivity();
-    fov = gameSettings.GetFOV();
+  // Between ticks: only movement, read straight from the fields.
+  inline void UpdateMotion(EntityPlayerSP &thePlayer)
+  {
+    if (!Internal::ResolveMotionFields())
+      return;
+
+    Internal::ReadMotion(thePlayer.GetInstance(), player);
+
+    for (size_t i = 0; i < players.size() && i < Internal::trackedRefs.size(); i++)
+      Internal::ReadMotion(Internal::trackedRefs[i], players[i]);
+  }
+
+  inline void Update()
+  {
+    // the previous update's local frame is gone, don't keep its item stack around
+    handItem = ItemStack();
+
+    if (!Validate())
+      return;
+
+    auto now = std::chrono::steady_clock::now();
+    bool tick = now - Internal::lastTickUpdate >= Internal::TickInterval;
+    if (tick)
+    {
+      Internal::lastTickUpdate = now;
+
+      // Put here things that can be done in the main menu. example: FPS
+      fps = SDK::minecraft->GetFPS();
+      username = SDK::minecraft->GetSession().GetUsername();
+    }
+
+    if (!IsInGame())
+    {
+      Internal::ClearPlayers();
+      return;
+    }
+
+    EntityPlayerSP thePlayer = SDK::minecraft->GetThePlayer();
+
+    isInGui = SDK::minecraft->IsInGui();
+    isInInventory = SDK::minecraft->IsInInventory();
+
+    MovingObjectPosition movingObjectPos = SDK::minecraft->GetMovingObjectPosition();
+    isLookingAtBlock = movingObjectPos.IsTypeOfBlock();
+
+    renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
+
+    if (!matricesFromRenderThread)
+    {
+      Matrix4 newModelView = SDK::activeRenderInfo->GetModelView();
+      Matrix4 newProjection = SDK::activeRenderInfo->GetProjection();
+      if (IsWorldProjection(newProjection))
+      {
+        modelView = newModelView;
+        projection = newProjection;
+      }
+    }
+
+    // The modelview matrix from ActiveRenderInfo is relative to the interpolated viewer position (RenderManager.renderPos).
+    // Eye height, view bobbing and the third person camera offset are already part of that matrix.
+    RenderManager renderManager = SDK::minecraft->GetRenderManager();
+    renderPosition = renderManager.GetRenderPos();
+    viewerPosition = renderManager.GetViewerPos();
 
     // Inventory
-    handItem = Sponge::SDK::minecraft->GetThePlayer().GetInventoryPlayer().GetCurrentItem();
+    handItem = thePlayer.GetInventoryPlayer().GetCurrentItem();
+
+    if (tick)
+      UpdateTick(thePlayer);
+    else
+      UpdateMotion(thePlayer);
+  }
+
+  // Client thread, before the Java interface shuts down.
+  inline void Shutdown()
+  {
+    Internal::ClearPlayers();
   }
 }
