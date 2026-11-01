@@ -210,7 +210,6 @@ The **Java Hook Tester** window in the base project (opened with the menu) lets 
 | Module system | ✅ |
 | Config system | ✅ |
 | Notification system | ✅ |
-| Linux & Windows support | 🚧 |
 
 **Modules:** ✅ Left Auto Clicker · ✅ No Right Click Delay · ✅ Player ESP
 
@@ -226,7 +225,6 @@ The **Java Hook Tester** window in the base project (opened with the menu) lets 
 | Custom menu and HUD style | ✅ |
 | More module settings | ✅ |
 | Friends system | 🚧 |
-| Multi-threading | 🚧 |
 
 | Category | Modules |
 |---|---|
@@ -244,7 +242,7 @@ The **Java Hook Tester** window in the base project (opened with the menu) lets 
 
 <br>
 
-The injector for the client, which will also work for other `.dll`/`.so` files.
+The injector for the client, which will also work for other `.dll` files.
 
 | Feature | Status |
 |---|:-:|
