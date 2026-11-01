@@ -47,6 +47,7 @@ namespace
   JavaVM *g_vm = nullptr;
   jvmtiEnv *g_ti = nullptr;
   jclass g_bridge = nullptr;
+  std::vector<jclass> g_loaderBridges; // bridge copies defined in other class loaders, guarded by g_installMutex
   bool g_initialized = false;
 
   std::atomic<bool> g_enabled{false};
@@ -297,6 +298,8 @@ namespace
     return local;
   }
 
+  bool RegisterBridgeNatives(JNIEnv *env, jclass bridge, std::string &error);
+
   bool SetupBridge(JNIEnv *env, std::string &error)
   {
     // Already defined by an earlier injection? Then only the natives need to be (re)bound.
@@ -305,7 +308,8 @@ namespace
     {
       env->ExceptionClear();
 
-      // Defined in the bootstrap loader so every class loader (vanilla, LaunchClassLoader, Lunar) can see it
+      // Defined in the bootstrap loader so every delegating class loader (vanilla, LaunchClassLoader) can see it.
+      // Loaders that don't delegate get their own copy from EnsureBridgeFor().
       std::vector<uint8_t> bytes = Bytecode::BuildBridgeClass();
       bridge = env->DefineClass(Bytecode::BRIDGE_CLASS, nullptr, reinterpret_cast<const jbyte *>(bytes.data()),
                                 static_cast<jsize>(bytes.size()));
@@ -316,6 +320,97 @@ namespace
       }
     }
 
+    if (!RegisterBridgeNatives(env, bridge, error))
+    {
+      env->DeleteLocalRef(bridge);
+      return false;
+    }
+
+    g_bridge = static_cast<jclass>(env->NewGlobalRef(bridge));
+    env->DeleteLocalRef(bridge);
+    return true;
+  }
+
+  // Some class loaders (Lunar's Genesis) don't delegate unknown packages to the bootstrap loader, so classes they
+  // define can't see the bootstrap bridge. The JVM looks in a class loader's own classes before asking it to load
+  // anything, so a copy of the bridge defined directly in that loader is found by the classes we patch there.
+  bool EnsureBridgeFor(JNIEnv *env, jclass target, std::string &error)
+  {
+    jobject loader = nullptr;
+    if (g_ti->GetClassLoader(target, &loader) != JVMTI_ERROR_NONE || !loader)
+      return true; // bootstrap: the main bridge is already there
+
+    auto sameLoader = [&](jclass clazz)
+    {
+      jobject other = nullptr;
+      bool same = g_ti->GetClassLoader(clazz, &other) == JVMTI_ERROR_NONE && other && env->IsSameObject(other, loader);
+      if (other)
+        env->DeleteLocalRef(other);
+      return same;
+    };
+
+    for (jclass bridge : g_loaderBridges)
+    {
+      if (sameLoader(bridge))
+      {
+        env->DeleteLocalRef(loader);
+        return true;
+      }
+    }
+
+    // Left over in this loader by an earlier injection? Then only the natives need to be (re)bound.
+    jclass bridge = nullptr;
+    {
+      jint count = 0;
+      jclass *classes = nullptr;
+      if (g_ti->GetLoadedClasses(&count, &classes) == JVMTI_ERROR_NONE)
+      {
+        std::string wanted = std::string("L") + Bytecode::BRIDGE_CLASS + ";";
+        for (jint i = 0; i < count; i++)
+        {
+          if (!bridge)
+          {
+            char *signature = nullptr;
+            if (g_ti->GetClassSignature(classes[i], &signature, nullptr) == JVMTI_ERROR_NONE && signature)
+            {
+              if (wanted == signature && sameLoader(classes[i]))
+                bridge = static_cast<jclass>(env->NewLocalRef(classes[i]));
+              g_ti->Deallocate(reinterpret_cast<unsigned char *>(signature));
+            }
+          }
+          env->DeleteLocalRef(classes[i]);
+        }
+        g_ti->Deallocate(reinterpret_cast<unsigned char *>(classes));
+      }
+    }
+
+    if (!bridge)
+    {
+      std::vector<uint8_t> bytes = Bytecode::BuildBridgeClass();
+      bridge = env->DefineClass(Bytecode::BRIDGE_CLASS, loader, reinterpret_cast<const jbyte *>(bytes.data()),
+                                static_cast<jsize>(bytes.size()));
+    }
+    env->DeleteLocalRef(loader);
+
+    if (!bridge)
+    {
+      error = "failed to define bridge class in the target's class loader: " + DescribeException(env);
+      return false;
+    }
+
+    if (!RegisterBridgeNatives(env, bridge, error))
+    {
+      env->DeleteLocalRef(bridge);
+      return false;
+    }
+
+    g_loaderBridges.push_back(static_cast<jclass>(env->NewGlobalRef(bridge)));
+    env->DeleteLocalRef(bridge);
+    return true;
+  }
+
+  bool RegisterBridgeNatives(JNIEnv *env, jclass bridge, std::string &error)
+  {
     JNINativeMethod natives[] = {
         {const_cast<char *>("enter"), const_cast<char *>("(ILjava/lang/Object;[Ljava/lang/Object;)Z"), reinterpret_cast<void *>(&Native_enter)},
         {const_cast<char *>("retI"), const_cast<char *>("()I"), reinterpret_cast<void *>(&Native_retI)},
@@ -328,12 +423,9 @@ namespace
     if (env->RegisterNatives(bridge, natives, sizeof(natives) / sizeof(natives[0])) != JNI_OK)
     {
       error = "failed to register bridge natives: " + DescribeException(env);
-      env->DeleteLocalRef(bridge);
       return false;
     }
 
-    g_bridge = static_cast<jclass>(env->NewGlobalRef(bridge));
-    env->DeleteLocalRef(bridge);
     return true;
   }
 
@@ -664,6 +756,19 @@ void Sponge::JavaHook::Shutdown()
   }
   g_bridge = nullptr;
 
+  {
+    std::lock_guard install(g_installMutex);
+    for (jclass bridge : g_loaderBridges)
+    {
+      if (env)
+      {
+        env->UnregisterNatives(bridge);
+        env->DeleteGlobalRef(bridge);
+      }
+    }
+    g_loaderBridges.clear();
+  }
+
   ReleaseUnboxers(env);
 
   if (g_ti)
@@ -750,6 +855,13 @@ int Sponge::JavaHook::Hook(const std::string &className, const std::string &meth
   {
     env->DeleteGlobalRef(clazz);
     return SetError(error, methodName + descriptor + " is native or abstract and has no bytecode to hook"), 0;
+  }
+
+  std::string bridgeError;
+  if (!EnsureBridgeFor(env, clazz, bridgeError))
+  {
+    env->DeleteGlobalRef(clazz);
+    return SetError(error, bridgeError), 0;
   }
 
   auto method = std::make_shared<HookedMethod>();

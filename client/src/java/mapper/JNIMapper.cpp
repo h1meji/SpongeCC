@@ -264,6 +264,30 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
   return CMethodID(methodId, decodedSig.isStatic, clazz);
 }
 
+std::string JNIMapper::GetClassPath(const std::string &className)
+{
+  if (!mappings.contains(className) || !mappings[className].contains("name"))
+    return "";
+
+  return mappings[className]["name"].get<std::string>();
+}
+
+std::string JNIMapper::GetMethodName(const std::string &className, const std::string &methodName)
+{
+  if (!mappings.contains(className) || !mappings[className].contains("methods") || !mappings[className]["methods"].contains(methodName))
+    return "";
+
+  return DecodedSig(mappings[className]["methods"][methodName].get<std::string>()).name;
+}
+
+std::string JNIMapper::GetMethodDescriptor(const std::string &className, const std::string &methodName)
+{
+  if (!mappings.contains(className) || !mappings[className].contains("methods") || !mappings[className]["methods"].contains(methodName))
+    return "";
+
+  return DecodedSig(mappings[className]["methods"][methodName].get<std::string>()).sig;
+}
+
 DecodedSig::DecodedSig(std::string encoded)
 {
   std::string isStatic = Strings::Split(encoded.c_str(), "|", 0);

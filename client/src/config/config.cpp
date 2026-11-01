@@ -423,6 +423,19 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     LoadColor(aimAssist, "FOVCircleColor", Settings::AimAssist::FOVCircleColor);
   }
 
+  if (IsValidObject(j, "Reach"))
+  {
+    const auto &reach = j["Reach"];
+    Settings::Reach::Enabled = reach.value("Enabled", false);
+    Settings::Reach::Key = reach.value("Key", 0x0);
+    Settings::Reach::MinReach = reach.value("MinReach", 3.f);
+    Settings::Reach::MaxReach = reach.value("MaxReach", 3.3f);
+    Settings::Reach::Chance = reach.value("Chance", 100.f);
+    Settings::Reach::WeaponOnly = reach.value("WeaponOnly", false);
+    Settings::Reach::HitThroughBlocks = reach.value("HitThroughBlocks", false);
+    Settings::Reach::RequireMousePress = reach.value("RequireMousePress", false);
+  }
+
   if (IsValidObject(j, "ClientBrandChanger"))
   {
     const auto &clientBrandChanger = j["ClientBrandChanger"];
@@ -579,6 +592,16 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
 
   SaveColor(j["AimAssist"], "FeedbackColor", Settings::AimAssist::FeedbackColor);
   SaveColor(j["AimAssist"], "FOVCircleColor", Settings::AimAssist::FOVCircleColor);
+
+  j["Reach"] = {
+      {"Enabled", Settings::Reach::Enabled},
+      {"Key", Settings::Reach::Key},
+      {"MinReach", Settings::Reach::MinReach},
+      {"MaxReach", Settings::Reach::MaxReach},
+      {"Chance", Settings::Reach::Chance},
+      {"WeaponOnly", Settings::Reach::WeaponOnly},
+      {"HitThroughBlocks", Settings::Reach::HitThroughBlocks},
+      {"RequireMousePress", Settings::Reach::RequireMousePress}};
 
   j["ClientBrandChanger"] = {
       {"Enabled", Settings::ClientBrandChanger::Enabled},

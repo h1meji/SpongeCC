@@ -51,6 +51,11 @@ public:
   CFieldID GetFieldID(const std::string &className, const std::string &fieldName);
   CMethodID GetMethodID(const std::string &className, const std::string &methodName);
 
+  // Raw mapped names as the JVM sees them (for JavaHook::Hook). Empty if not in the mappings.
+  std::string GetClassPath(const std::string &className);
+  std::string GetMethodName(const std::string &className, const std::string &methodName);
+  std::string GetMethodDescriptor(const std::string &className, const std::string &methodName);
+
   template <typename T>
   T GetField(CFieldID fieldId, jobject instance = nullptr);
 

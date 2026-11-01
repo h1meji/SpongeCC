@@ -177,6 +177,23 @@ namespace Sponge
     }
 
     //
+    // Reach
+    //
+    namespace Reach
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+      inline float MinReach = 3.f;
+      inline float MaxReach = 3.3f;
+      inline float Chance = 100.f;
+
+      // Checks
+      inline bool WeaponOnly = false;
+      inline bool HitThroughBlocks = false; // Allow reaching through blocks that are closer than the target
+      inline bool RequireMousePress = false;
+    }
+
+    //
     // Client Brand Changer
     //
     namespace ClientBrandChanger

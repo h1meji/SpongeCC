@@ -33,6 +33,9 @@
       "typeOfHit": "N|Lnet/minecraft/util/MovingObjectPosition$MovingObjectType;|field_72313_a",
       "hitVec": "N|Lnet/minecraft/util/Vec3;|field_72307_f",
       "entityHit": "N|Lnet/minecraft/entity/Entity;|field_72308_g"
+    },
+    "methods": {
+      "initEntity": "N|(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/Vec3;)V|<init>"
     }
   },
   "MovingObjectPosition$MovingObjectType": {
@@ -93,7 +96,10 @@
     }
   },
   "EntityPlayer": {
-    "name": "net/minecraft/entity/player/EntityPlayer"
+    "name": "net/minecraft/entity/player/EntityPlayer",
+    "fields": {
+      "inventory": "N|Lnet/minecraft/entity/player/InventoryPlayer;|field_71071_by"
+    }
   },
   "EntityLivingBase": {
     "name": "net/minecraft/entity/EntityLivingBase",
@@ -188,6 +194,39 @@
     "name": "net/minecraft/init/Blocks",
     "methods": {
       "getRegisteredBlock": "S|(Ljava/lang/String;)Lnet/minecraft/block/Block;|func_180383_a"
+    }
+  },
+  "ItemStack": {
+    "name": "net/minecraft/item/ItemStack",
+    "methods": {
+      "getItem": "N|()Lnet/minecraft/item/Item;|func_77973_b"
+    }
+  },
+  "InventoryPlayer": {
+    "name": "net/minecraft/entity/player/InventoryPlayer",
+    "fields": {
+      "mainInventory": "N|[Lnet/minecraft/item/ItemStack;|field_70462_a",
+      "armorInventory": "N|[Lnet/minecraft/item/ItemStack;|field_70460_b"
+    },
+    "methods": {
+      "getCurrentItem": "N|()Lnet/minecraft/item/ItemStack;|func_70448_g"
+    }
+  },
+  "EntityRenderer": {
+    "name": "net/minecraft/client/renderer/EntityRenderer",
+    "methods": {
+      "getMouseOver": "N|(F)V|func_78473_a"
+    }
+  },
+  "Vec3": {
+    "name": "net/minecraft/util/Vec3",
+    "fields": {
+      "xCoord": "N|D|field_72450_a",
+      "yCoord": "N|D|field_72448_b",
+      "zCoord": "N|D|field_72449_c"
+    },
+    "methods": {
+      "init": "N|(DDD)V|<init>"
     }
   }
 }

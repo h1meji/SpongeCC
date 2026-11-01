@@ -33,6 +33,9 @@
       "typeOfHit": "N|Lauh$a;|a",
       "hitVec": "N|Laui;|c",
       "entityHit": "N|Lpk;|d"
+    },
+    "methods": {
+      "initEntity": "N|(Lpk;Laui;)V|<init>"
     }
   },
   "MovingObjectPosition$MovingObjectType": {
@@ -93,7 +96,10 @@
     }
   },
   "EntityPlayer": {
-    "name": "wn"
+    "name": "wn",
+    "fields": {
+      "inventory": "N|Lwm;|bi"
+    }
   },
   "EntityLivingBase": {
     "name": "pr",
@@ -188,6 +194,39 @@
     "name": "afi",
     "methods": {
       "getRegisteredBlock": "S|(Ljava/lang/String;)Lafh;|a"
+    }
+  },
+  "ItemStack": {
+    "name": "zx",
+    "methods": {
+      "getItem": "N|()Lzw;|b"
+    }
+  },
+  "InventoryPlayer": {
+    "name": "wm",
+    "fields": {
+      "mainInventory": "N|[Lzx;|a",
+      "armorInventory": "N|[Lzx;|b"
+    },
+    "methods": {
+      "getCurrentItem": "N|()Lzx;|h"
+    }
+  },
+  "EntityRenderer": {
+    "name": "bfk",
+    "methods": {
+      "getMouseOver": "N|(F)V|a"
+    }
+  },
+  "Vec3": {
+    "name": "aui",
+    "fields": {
+      "xCoord": "N|D|a",
+      "yCoord": "N|D|b",
+      "zCoord": "N|D|c"
+    },
+    "methods": {
+      "init": "N|(DDD)V|<init>"
     }
   }
 }
