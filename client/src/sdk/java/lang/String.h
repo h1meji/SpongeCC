@@ -27,9 +27,13 @@ public:
   std::string ToString()
   {
     jstring jstr = (jstring)this->m_instance;
-    const char *nativeStr = Sponge::Java::env->GetStringUTFChars((jstring)this->m_instance, nullptr);
+    if (!jstr)
+      return "";
+
+    const char *nativeStr = Sponge::Java::env->GetStringUTFChars(jstr, nullptr);
+    std::string result(nativeStr);
     Sponge::Java::env->ReleaseStringUTFChars(jstr, nativeStr);
-    return std::string(nativeStr);
+    return result;
   }
 
 private:

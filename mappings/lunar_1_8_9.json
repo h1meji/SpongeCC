@@ -159,5 +159,23 @@
     "methods": {
       "setKeyBindState": "S|(IZ)V|setKeyBindState"
     }
+  },
+  "StatCollector": {
+    "name": "net/minecraft/util/StatCollector",
+    "methods": {
+      "translateToLocal": "S|(Ljava/lang/String;)Ljava/lang/String;|translateToLocal"
+    }
+  },
+  "Item": {
+    "name": "net/minecraft/item/Item",
+    "methods": {
+      "getUnlocalizedName": "N|()Ljava/lang/String;|getUnlocalizedName"
+    }
+  },
+  "Items": {
+    "name": "net/minecraft/init/Items",
+    "methods": {
+      "getRegisteredItem": "S|(Ljava/lang/String;)Lnet/minecraft/item/Item;|getRegisteredItem"
+    }
   }
 }

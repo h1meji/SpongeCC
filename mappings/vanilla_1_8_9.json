@@ -159,5 +159,23 @@
     "methods": {
       "setKeyBindState": "S|(IZ)V|a"
     }
+  },
+  "StatCollector": {
+    "name": "di",
+    "methods": {
+      "translateToLocal": "S|(Ljava/lang/String;)Ljava/lang/String;|a"
+    }
+  },
+  "Item": {
+    "name": "zw",
+    "methods": {
+      "getUnlocalizedName": "N|()Ljava/lang/String;|a"
+    }
+  },
+  "Items": {
+    "name": "zy",
+    "methods": {
+      "getRegisteredItem": "S|(Ljava/lang/String;)Lzw;|a"
+    }
   }
 }
