@@ -7,6 +7,7 @@
 #include "config/settings.h"
 #include "gui/components.h"
 #include "util/keys.h"
+#include "modules/settings/weapons.h"
 
 class AimAssist : public ModuleBase
 {
@@ -37,8 +38,13 @@ public:
       return;
     }
 
+    if (Sponge::Settings::AimAssist::WeaponOnly && !Weapons::IsWeapon(Sponge::ClientCache::handItem.GetItem()))
+    {
+      m_target = Vector3();
+      return;
+    }
+
     // Checks need to add:
-    // - WeaponOnly
     // - Require Sprint
 
     Vector3 pos = Sponge::ClientCache::player.pos;

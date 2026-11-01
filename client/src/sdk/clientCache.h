@@ -99,6 +99,8 @@ namespace Sponge::ClientCache
 
   inline std::atomic<bool> matricesFromRenderThread = false; // set by FrameData while it reads valid matrices every frame
 
+  inline ItemStack handItem;
+
   // ActiveRenderInfo's buffers can briefly hold other matrices, only a perspective projection is the world camera.
   inline bool IsWorldProjection(const Matrix4 &projection)
   {
@@ -205,5 +207,8 @@ namespace Sponge::ClientCache
     // GameSettings
     mouseSensitivity = gameSettings.GetSensitivity();
     fov = gameSettings.GetFOV();
+
+    // Inventory
+    handItem = Sponge::SDK::minecraft->GetThePlayer().GetInventoryPlayer().GetCurrentItem();
   }
 }

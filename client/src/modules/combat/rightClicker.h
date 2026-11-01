@@ -9,6 +9,7 @@
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
 #include "util/keys.h"
+#include "util/strings.h"
 #include "config/settings.h"
 #include "gui/components.h"
 
@@ -22,7 +23,8 @@ public:
 
     if (Sponge::ClientCache::isInGui && !(Sponge::Settings::RightClicker::AllowInInventory && Sponge::ClientCache::isInInventory))
       return;
-    // block check here!
+    if (Sponge::Settings::RightClicker::BlockOnly && !Strings::ContainsIgnoreCase(Sponge::ClientCache::handItem.GetItem().GetUnlocalizedName().c_str(), "tile"))
+      return;
 
     long milli = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
     if (m_lastClickTime == 0)
@@ -124,7 +126,7 @@ public:
 
     Sponge::Gui::Components::HorizontalSeperator();
 
-    // Sponge::Gui::Components::Checkbox("Blocks Only", &Sponge::Settings::RightClicker::BlockOnly);
+    Sponge::Gui::Components::Checkbox("Blocks Only", &Sponge::Settings::RightClicker::BlockOnly);
     Sponge::Gui::Components::Checkbox("Allow In Inventory", &Sponge::Settings::RightClicker::AllowInInventory);
     if (Sponge::Settings::RightClicker::AllowInInventory)
     {

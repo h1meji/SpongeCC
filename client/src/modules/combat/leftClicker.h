@@ -11,6 +11,7 @@
 #include "util/keys.h"
 #include "config/settings.h"
 #include "gui/components.h"
+#include "modules/settings/weapons.h"
 
 class LeftClicker : public ModuleBase
 {
@@ -22,7 +23,8 @@ public:
 
     if (Sponge::ClientCache::isInGui && !(Sponge::Settings::LeftClicker::AllowInInventory && Sponge::ClientCache::isInInventory))
       return;
-    // weapon check here!
+    if (Sponge::Settings::LeftClicker::WeaponOnly && !Weapons::IsWeapon(Sponge::ClientCache::handItem.GetItem()))
+      return;
 
     if (Sponge::Settings::LeftClicker::BlockCheck && Sponge::ClientCache::isLookingAtBlock)
     {
@@ -141,7 +143,7 @@ public:
 
     Sponge::Gui::Components::Checkbox("Block Check", &Sponge::Settings::LeftClicker::BlockCheck);
     // Sponge::Gui::Components::Checkbox("Auto Block", &Sponge::Settings::LeftClicker::AutoBlock);
-    // Sponge::Gui::Components::Checkbox("Weapon Only", &Sponge::Settings::LeftClicker::WeaponOnly);
+    Sponge::Gui::Components::Checkbox("Weapon Only", &Sponge::Settings::LeftClicker::WeaponOnly);
     Sponge::Gui::Components::Checkbox("Allow In Inventory", &Sponge::Settings::LeftClicker::AllowInInventory);
     if (Sponge::Settings::LeftClicker::AllowInInventory)
     {
