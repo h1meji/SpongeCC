@@ -139,6 +139,9 @@ bool Sponge::Java::Initialize()
 
 void Sponge::Java::Shutdown()
 {
+  if (mapper)
+    mapper->Shutdown();
+
   CleanUpClassLoader();
   LOG_INFO("ClassLoader cleaned up");
 
@@ -186,19 +189,22 @@ jclass Sponge::Java::GetClass(std::string name)
 
     tiEnv->GetLoadedClasses(&classCount, &classes);
 
+    // Signatures look like "Lnet/minecraft/client/Minecraft;"
+    std::string wanted = "L" + name + ";";
+
     for (int i = 0; i < classCount; ++i)
     {
-      char *signatureBuffer = nullptr;
-
-      tiEnv->GetClassSignature(classes[i], &signatureBuffer, nullptr);
-      std::string signature = signatureBuffer;
-      tiEnv->Deallocate((unsigned char *)signatureBuffer);
-
-      signature = signature.substr(1);
-      signature.pop_back();
-      if (signature == name)
+      // keep going after a match only to release the remaining refs
+      if (!foundClass)
       {
-        foundClass = (jclass)env->NewLocalRef(classes[i]);
+        char *signatureBuffer = nullptr;
+
+        if (tiEnv->GetClassSignature(classes[i], &signatureBuffer, nullptr) == JVMTI_ERROR_NONE && signatureBuffer)
+        {
+          if (wanted == signatureBuffer)
+            foundClass = (jclass)env->NewLocalRef(classes[i]);
+          tiEnv->Deallocate((unsigned char *)signatureBuffer);
+        }
       }
       env->DeleteLocalRef(classes[i]);
     }

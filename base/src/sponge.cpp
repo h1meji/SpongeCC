@@ -38,6 +38,7 @@ void Sponge::Initialize()
 void Sponge::Shutdown()
 {
   FrameData::Shutdown();
+  ClientCache::Shutdown();
   // Restore every hooked class before our natives disappear with the DLL
   JavaHook::Shutdown();
   Modules::Shutdown();
@@ -49,8 +50,35 @@ void Sponge::Shutdown()
   FreeLibraryAndExitThread(hModule, 0);
 }
 
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+
+// sleep_for rounds up to the system timer step (15.6ms unless something in the process lowered it), which caps the
+// loop at ~64 UPS. A high resolution waitable timer sleeps ~1ms precise without changing the timer for the whole process.
+static void LoopSleep(HANDLE timer, std::chrono::microseconds duration)
+{
+  if (timer)
+  {
+    LARGE_INTEGER dueTime;
+    dueTime.QuadPart = -static_cast<LONGLONG>(duration.count() * 10); // relative, in 100ns units
+    if (SetWaitableTimer(timer, &dueTime, 0, nullptr, nullptr, FALSE))
+    {
+      WaitForSingleObject(timer, INFINITE);
+      return;
+    }
+  }
+
+  std::this_thread::sleep_for(duration);
+}
+
 void Sponge::MainLoop()
 {
+  // null before Windows 10 1803, LoopSleep falls back to sleep_for then
+  HANDLE sleepTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+  if (!sleepTimer)
+    LOG_WARNING("High resolution timer unavailable, UPS will be limited by the system timer");
+
   while (isRunning)
   {
     static auto lastTime = std::chrono::high_resolution_clock::now();
@@ -65,7 +93,7 @@ void Sponge::MainLoop()
       lastTime = now;
     }
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    LoopSleep(sleepTimer, std::chrono::milliseconds(5));
 
     if (GetAsyncKeyState(VK_END) & 0x8000)
     {
@@ -73,12 +101,23 @@ void Sponge::MainLoop()
       break;
     }
 
-    if (!ClientCache::Validate())
+    // This thread never returns to java, so local refs are only freed when we free them. The frame releases every
+    // local ref made during this update, anything that has to live longer must be a global ref.
+    if (Java::env->PushLocalFrame(256) != 0)
+    {
+      Java::env->ExceptionClear();
       continue;
+    }
 
     ClientCache::Update();
     FrameData::Capture();
 
-    Modules::UpdateModules();
+    if (ClientCache::isValid)
+      Modules::UpdateModules();
+
+    Java::env->PopLocalFrame(nullptr);
   }
+
+  if (sleepTimer)
+    CloseHandle(sleepTimer);
 }

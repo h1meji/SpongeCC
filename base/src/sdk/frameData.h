@@ -185,9 +185,13 @@ namespace Sponge::FrameData
   }
 
   // Client thread: hands the current player list (and their global refs) over to the render thread.
+  // The list is only rebuilt once per tick, in between the published list stays (positions are read per frame anyway).
   inline void Capture()
   {
     using namespace Internal;
+
+    bool republish = !ClientCache::isValid || ClientCache::playerListChanged;
+    ClientCache::playerListChanged = false;
 
     std::vector<std::pair<jobject, EntityCache>> newPlayers;
     std::vector<jobject> refs;
@@ -232,8 +236,11 @@ namespace Sponge::FrameData
       projection = GetMatrixAddress("PROJECTION");
     }
 
-    ReleasePlayers(published);
-    published = std::move(newPlayers);
+    if (republish)
+    {
+      ReleasePlayers(published);
+      published = std::move(newPlayers);
+    }
   }
 
   // Render thread (wglSwapBuffers hook): reads everything that changes per frame or per tick.
