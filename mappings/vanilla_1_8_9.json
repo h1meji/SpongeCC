@@ -177,5 +177,17 @@
     "methods": {
       "getRegisteredItem": "S|(Ljava/lang/String;)Lzw;|a"
     }
+  },
+  "Block": {
+    "name": "afh",
+    "methods": {
+      "getUnlocalizedName": "N|()Ljava/lang/String;|a"
+    }
+  },
+  "Blocks": {
+    "name": "afi",
+    "methods": {
+      "getRegisteredBlock": "S|(Ljava/lang/String;)Lafh;|a"
+    }
   }
 }

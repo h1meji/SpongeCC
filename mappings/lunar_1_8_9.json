@@ -177,5 +177,17 @@
     "methods": {
       "getRegisteredItem": "S|(Ljava/lang/String;)Lnet/minecraft/item/Item;|getRegisteredItem"
     }
+  },
+  "Block": {
+    "name": "net/minecraft/block/Block",
+    "methods": {
+      "getUnlocalizedName": "N|()Ljava/lang/String;|getUnlocalizedName"
+    }
+  },
+  "Blocks": {
+    "name": "net/minecraft/init/Blocks",
+    "methods": {
+      "getRegisteredBlock": "S|(Ljava/lang/String;)Lnet/minecraft/block/Block;|getRegisteredBlock"
+    }
   }
 }
