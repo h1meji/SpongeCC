@@ -37,6 +37,8 @@ void Sponge::Initialize()
 
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
+
+  LOG_DEBUG("Main Item: %s", SDK::minecraft->GetThePlayer().GetInventoryPlayer().GetCurrentItem().GetItem().GetUnlocalizedName().c_str());
 }
 
 void Sponge::Shutdown()

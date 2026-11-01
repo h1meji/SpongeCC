@@ -93,7 +93,10 @@
     }
   },
   "EntityPlayer": {
-    "name": "net/minecraft/entity/player/EntityPlayer"
+    "name": "net/minecraft/entity/player/EntityPlayer",
+    "fields": {
+      "inventory": "N|Lnet/minecraft/entity/player/InventoryPlayer;|inventory"
+    }
   },
   "EntityLivingBase": {
     "name": "net/minecraft/entity/EntityLivingBase",
@@ -172,6 +175,12 @@
       "getUnlocalizedName": "N|()Ljava/lang/String;|getUnlocalizedName"
     }
   },
+  "ItemStack": {
+    "name": "net/minecraft/item/ItemStack",
+    "methods": {
+      "getItem": "N|()Lnet/minecraft/item/Item;|getItem"
+    }
+  },
   "Items": {
     "name": "net/minecraft/init/Items",
     "methods": {
@@ -188,6 +197,16 @@
     "name": "net/minecraft/init/Blocks",
     "methods": {
       "getRegisteredBlock": "S|(Ljava/lang/String;)Lnet/minecraft/block/Block;|getRegisteredBlock"
+    }
+  },
+  "InventoryPlayer": {
+    "name": "net/minecraft/entity/player/InventoryPlayer",
+    "fields": {
+      "mainInventory": "N|[Lnet/minecraft/item/ItemStack;|mainInventory",
+      "armorInventory": "N|[Lnet/minecraft/item/ItemStack;|armorInventory"
+    },
+    "methods": {
+      "getCurrentItem": "N|()Lnet/minecraft/item/ItemStack;|getCurrentItem"
     }
   }
 }
