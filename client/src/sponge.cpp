@@ -12,6 +12,7 @@
 #include "sdk/frameData.h"
 #include "util/performance.h"
 #include "notification/notification.h"
+#include "commands/commands.h"
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
@@ -24,7 +25,7 @@ DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 
 void Sponge::Initialize()
 {
-  if (!Logger::Initialize() || !Java::Initialize() || !SDK::Initialize() || !Gui::Initialize() || !Modules::Initialize())
+  if (!Logger::Initialize() || !Java::Initialize() || !SDK::Initialize() || !Gui::Initialize() || !Modules::Initialize() || !Commands::Initialize())
   {
     LOG_ERROR("%s failed to initialize!", ClientName);
     return;
@@ -37,14 +38,13 @@ void Sponge::Initialize()
 
   LOG_INFO("%s finished initializing!", ClientName);
   isRunning = true;
-
-  LOG_DEBUG("Main Item: %s", SDK::minecraft->GetThePlayer().GetInventoryPlayer().GetCurrentItem().GetItem().GetUnlocalizedName().c_str());
 }
 
 void Sponge::Shutdown()
 {
   FrameData::Shutdown();
   ClientCache::Shutdown();
+  Commands::Shutdown();
   JavaHook::Shutdown();
   Modules::Shutdown();
   SDK::Shutdown();
@@ -111,6 +111,7 @@ void Sponge::MainLoop()
       ClientCache::Update();
       FrameData::Capture();
 
+      Commands::Update();
       Modules::UpdateModules();
     }
 

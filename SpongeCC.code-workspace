@@ -1,0 +1,10 @@
+{
+    "folders": [
+        { "name": "client", "path": "client" },
+        { "name": "base", "path": "base" },
+        { "name": "SpongeCC (root)", "path": "." }
+    ],
+    "settings": {
+        "cmake.autoSelectActiveFolder": true
+    }
+}

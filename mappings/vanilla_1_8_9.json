@@ -83,11 +83,21 @@
     "methods": {
       "isSneaking": "N|()Z|av",
       "getEyeHeight": "N|()F|aS",
-      "getName": "N|()Ljava/lang/String;|e_"
+      "getName": "N|()Ljava/lang/String;|e_",
+      "addChatMessage": "N|(Leu;)V|a"
     }
   },
   "EntityPlayerSP": {
-    "name": "bew"
+    "name": "bew",
+    "methods": {
+      "sendChatMessage": "N|(Ljava/lang/String;)V|e"
+    }
+  },
+  "ChatComponentText": {
+    "name": "fa",
+    "methods": {
+      "init": "N|(Ljava/lang/String;)V|<init>"
+    }
   },
   "AbstractClientPlayer": {
     "name": "bet",

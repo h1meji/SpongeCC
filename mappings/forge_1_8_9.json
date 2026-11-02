@@ -83,11 +83,21 @@
     "methods": {
       "isSneaking": "N|()Z|func_70093_af",
       "getEyeHeight": "N|()F|func_70047_e",
-      "getName": "N|()Ljava/lang/String;|func_70005_c_"
+      "getName": "N|()Ljava/lang/String;|func_70005_c_",
+      "addChatMessage": "N|(Lnet/minecraft/util/IChatComponent;)V|func_145747_a"
     }
   },
   "EntityPlayerSP": {
-    "name": "net/minecraft/client/entity/EntityPlayerSP"
+    "name": "net/minecraft/client/entity/EntityPlayerSP",
+    "methods": {
+      "sendChatMessage": "N|(Ljava/lang/String;)V|func_71165_d"
+    }
+  },
+  "ChatComponentText": {
+    "name": "net/minecraft/util/ChatComponentText",
+    "methods": {
+      "init": "N|(Ljava/lang/String;)V|<init>"
+    }
   },
   "AbstractClientPlayer": {
     "name": "net/minecraft/client/entity/AbstractClientPlayer",
