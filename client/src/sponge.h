@@ -16,6 +16,6 @@ namespace Sponge
   inline bool isRunning = false;
 
   // Client Settings
-  inline const char *ClientVersion = "0.1.0-dev.005";
+  inline const char *ClientVersion = "0.1.0-dev.006";
   inline const char *ClientName = "SpongeCC";
 }
