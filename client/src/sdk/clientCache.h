@@ -101,6 +101,8 @@ namespace Sponge::ClientCache
   inline std::atomic<bool> matricesFromRenderThread = false; // set by FrameData while it reads valid matrices every frame
 
   inline ItemStack handItem; // local ref, only valid during the update that set it
+  inline std::vector<ItemStack> inventoryItems; // local refs, only valid during the update that set them
+  inline std::vector<ItemStack> armorItems; // local refs, only valid during the update that set them
 
   // ActiveRenderInfo's buffers can briefly hold other matrices, only a perspective projection is the world camera.
   inline bool IsWorldProjection(const Matrix4 &projection)
@@ -283,6 +285,9 @@ namespace Sponge::ClientCache
   {
     // the previous update's local frame is gone, don't keep its item stack around
     handItem = ItemStack();
+    std::vector<ItemStack> empty;
+    inventoryItems = std::move(empty);
+    armorItems = std::move(empty);
 
     if (!Validate())
       return;
@@ -333,6 +338,10 @@ namespace Sponge::ClientCache
 
     // Inventory
     handItem = thePlayer.GetInventoryPlayer().GetCurrentItem();
+    std::vector<ItemStack> items = thePlayer.GetInventoryPlayer().GetMainInventory();
+    inventoryItems = std::move(items);
+    std::vector<ItemStack> armor = thePlayer.GetInventoryPlayer().GetArmorInventory();
+    armorItems = std::move(armor);
 
     if (tick)
       UpdateTick(thePlayer);

@@ -8,6 +8,7 @@
 #include "sdk/java/lang/String.h"
 
 #include "sdk/net/minecraft/item/ItemStack.h"
+#include "sdk/java/util/Array.h"
 
 class InventoryPlayer
 {
@@ -23,13 +24,31 @@ public:
 
   jobject GetInstance() { return m_instance; }
 
-  // std::vector<ItemStack> GetMainInventory()
-  // {
-  // }
+  std::vector<ItemStack> GetMainInventory()
+  {
+    if (this->GetInstance() == nullptr)
+      return std::vector<ItemStack>();
 
-  // std::vector<ItemStack> GetArmorInventory()
-  // {
-  // }
+    CFieldID mainInventoryId = Sponge::Java::mapper->GetFieldID("InventoryPlayer", "mainInventory");
+    jobject mainInventory = Sponge::Java::mapper->GetField<jobject>(mainInventoryId, this->GetInstance());
+    Array array = Array(mainInventory);
+    std::vector<ItemStack> items = array.ToVector<ItemStack>();
+
+    return items;
+  }
+
+  std::vector<ItemStack> GetArmorInventory()
+  {
+    if (this->GetInstance() == nullptr)
+      return std::vector<ItemStack>();
+
+    CFieldID armorInventoryId = Sponge::Java::mapper->GetFieldID("InventoryPlayer", "armorInventory");
+    jobject armorInventory = Sponge::Java::mapper->GetField<jobject>(armorInventoryId, this->GetInstance());
+    Array array = Array(armorInventory);
+    std::vector<ItemStack> items = array.ToVector<ItemStack>();
+
+    return items;
+  }
 
   ItemStack GetCurrentItem()
   {
