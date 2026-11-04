@@ -195,5 +195,5 @@ public:
   }
 
 protected:
-  jobject m_instance;
+  jobject m_instance = nullptr;
 };

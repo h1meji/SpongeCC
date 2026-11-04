@@ -71,6 +71,12 @@ public:
     return MovingObjectPosition(objectMouseOverObj);
   }
 
+  void SetMovingObjectPosition(MovingObjectPosition mop)
+  {
+    CFieldID objectMouseOverF = Sponge::Java::mapper->GetFieldID("Minecraft", "objectMouseOver");
+    Sponge::Java::mapper->SetField<jobject>(objectMouseOverF, mop.GetInstance(), this->GetInstance());
+  }
+
   RenderManager GetRenderManager()
   {
     CFieldID renderManagerF = Sponge::Java::mapper->GetFieldID("Minecraft", "renderManager");

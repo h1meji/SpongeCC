@@ -5,6 +5,7 @@
 #include "java/java.h"
 
 #include "sdk/net/minecraft/entity/Entity.h"
+#include "sdk/net/minecraft/util/Vec3.h"
 
 class MovingObjectPosition
 {
@@ -17,6 +18,16 @@ public:
   {
   }
 
+  // new MovingObjectPosition(entity, hitVec), a local ref on the current thread's env
+  static MovingObjectPosition Create(Entity entity, Vec3 hitVec)
+  {
+    CMethodID initM = Sponge::Java::mapper->GetMethodID("MovingObjectPosition", "initEntity");
+    if (!initM.methodId || !initM.clazz)
+      return MovingObjectPosition();
+
+    return MovingObjectPosition(Sponge::Java::Env()->NewObject(initM.clazz, initM.methodId, entity.GetInstance(), hitVec.GetInstance()));
+  }
+
   jobject GetInstance() { return m_instance; }
 
   bool IsTypeOfBlock()
@@ -24,13 +35,23 @@ public:
     if (this->GetInstance() == nullptr)
       return false;
 
+    // typeOfHit and BLOCK are enum constants (objects), compare them by identity
     CFieldID typeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "typeOfHit");
-    int type = Sponge::Java::mapper->GetField<int>(typeF, this->GetInstance());
+    jobject type = Sponge::Java::mapper->GetField<jobject>(typeF, this->GetInstance());
 
     CFieldID blockTypeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition$MovingObjectType", "BLOCK");
-    int blockType = Sponge::Java::mapper->GetField<int>(blockTypeF);
+    jobject blockType = Sponge::Java::mapper->GetField<jobject>(blockTypeF);
 
-    return (type == blockType);
+    return type && blockType && Sponge::Java::Env()->IsSameObject(type, blockType);
+  }
+
+  Vec3 GetHitVec()
+  {
+    if (this->GetInstance() == nullptr)
+      return Vec3();
+
+    CFieldID hitVecF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "hitVec");
+    return Vec3(Sponge::Java::mapper->GetField<jobject>(hitVecF, this->GetInstance()));
   }
 
   Entity GetEntityHit()
@@ -45,5 +66,5 @@ public:
   }
 
 private:
-  jobject m_instance;
+  jobject m_instance = nullptr;
 };
