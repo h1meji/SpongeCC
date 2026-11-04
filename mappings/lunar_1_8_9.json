@@ -216,7 +216,8 @@
     "name": "net/minecraft/entity/player/InventoryPlayer",
     "fields": {
       "mainInventory": "N|[Lnet/minecraft/item/ItemStack;|mainInventory",
-      "armorInventory": "N|[Lnet/minecraft/item/ItemStack;|armorInventory"
+      "armorInventory": "N|[Lnet/minecraft/item/ItemStack;|armorInventory",
+      "currentItem": "N|I|currentItem"
     },
     "methods": {
       "getCurrentItem": "N|()Lnet/minecraft/item/ItemStack;|getCurrentItem"

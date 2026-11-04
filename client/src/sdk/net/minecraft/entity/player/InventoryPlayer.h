@@ -59,6 +59,15 @@ public:
     return ItemStack(Sponge::Java::mapper->CallMethod<jobject>(getCurrentItemM, this->GetInstance()));
   }
 
+  void SetCurrentItem(int index)
+  {
+    if (this->GetInstance() == nullptr)
+      return;
+
+    CFieldID currentItemId = Sponge::Java::mapper->GetFieldID("InventoryPlayer", "currentItem");
+    Sponge::Java::mapper->SetField<int>(currentItemId, index, this->GetInstance());
+  }
+
 protected:
   jobject m_instance;
 };
