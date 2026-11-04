@@ -5,6 +5,7 @@
         { "name": "SpongeCC (root)", "path": "." }
     ],
     "settings": {
-        "cmake.autoSelectActiveFolder": true
+        "cmake.autoSelectActiveFolder": true,
+        "editor.tabSize": 2
     }
 }

@@ -232,5 +232,14 @@ namespace Sponge
       inline bool HighlightHitPlayers = true;
       inline float LineColorHit[4] = {1.f, 0.f, 0.f, 1.f};
     }
+
+    //
+    // Auto Weapon
+    //
+    namespace AutoWeapon
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+    }
   }
 }

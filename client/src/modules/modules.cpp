@@ -5,6 +5,7 @@
 #include "modules/combat/rightClicker.h"
 #include "modules/combat/aimAssist.h"
 #include "modules/combat/reach.h"
+#include "modules/combat/autoWeapon.h"
 #include "modules/visual/playerEsp.h"
 #include "modules/visual/nametags.h"
 #include "modules/util/noRightClickDelay.h"
@@ -20,6 +21,7 @@ bool Sponge::Modules::Initialize()
   m_modules.push_back(std::make_unique<RightClicker>());
   m_modules.push_back(std::make_unique<AimAssist>());
   m_modules.push_back(std::make_unique<Reach>());
+  m_modules.push_back(std::make_unique<AutoWeapon>());
 
   m_modules.push_back(std::make_unique<PlayerESP>());
   m_modules.push_back(std::make_unique<Nametags>());

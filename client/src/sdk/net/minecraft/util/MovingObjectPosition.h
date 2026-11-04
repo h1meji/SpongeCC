@@ -4,6 +4,8 @@
 
 #include "java/java.h"
 
+#include "sdk/net/minecraft/entity/Entity.h"
+
 class MovingObjectPosition
 {
 public:
@@ -29,6 +31,17 @@ public:
     int blockType = Sponge::Java::mapper->GetField<int>(blockTypeF);
 
     return (type == blockType);
+  }
+
+  Entity GetEntityHit()
+  {
+    if (this->GetInstance() == nullptr)
+      return Entity();
+
+    CFieldID entityF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "entityHit");
+    jobject entity = Sponge::Java::mapper->GetField<jobject>(entityF, this->GetInstance());
+
+    return Entity(entity);
   }
 
 private:

@@ -84,6 +84,8 @@ namespace Sponge::ClientCache
   inline bool isInGui = false;
   inline bool isInInventory = false;
   inline bool isLookingAtBlock = false;
+  inline bool isLookingAtEntity = false;
+  inline Entity lookedAtEntity;
 
   inline float renderPartialTicks = 1.f;
 
@@ -316,6 +318,8 @@ namespace Sponge::ClientCache
 
     MovingObjectPosition movingObjectPos = SDK::minecraft->GetMovingObjectPosition();
     isLookingAtBlock = movingObjectPos.IsTypeOfBlock();
+    lookedAtEntity = movingObjectPos.GetEntityHit();
+    isLookingAtEntity = lookedAtEntity.GetInstance() != nullptr;
 
     renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
 
