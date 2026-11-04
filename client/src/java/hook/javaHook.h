@@ -24,8 +24,9 @@
 //     ctx.SetReturn(fps * 2);            // caller sees the doubled value
 //   });
 //
-// Callbacks run on whatever thread calls the method (usually the game thread), so only use ctx.env
-// inside them, never Sponge::Java::env.
+// Callbacks run on whatever thread calls the method (usually the game thread). While they run,
+// Sponge::Java::Env(), the mapper and the SDK wrappers use that thread's env (same as ctx.env), so the SDK
+// can be used normally. Never use Sponge::Java::env (the module thread's env) directly inside them.
 namespace Sponge::JavaHook
 {
   struct HookedMethod;

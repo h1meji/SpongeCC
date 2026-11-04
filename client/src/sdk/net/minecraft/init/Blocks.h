@@ -464,7 +464,7 @@ private:
   {
     static CMethodID getRegisteredBlockM = Sponge::Java::mapper->GetMethodID("Blocks", "getRegisteredBlock");
 
-    JNIEnv *env = Sponge::Java::env;
+    JNIEnv *env = Sponge::Java::Env();
     jstring jname = env->NewStringUTF(name);
     jobject obj = Sponge::Java::mapper->CallMethod<jobject>(getRegisteredBlockM, nullptr, jname);
     env->DeleteLocalRef(jname);

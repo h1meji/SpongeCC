@@ -470,6 +470,17 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     LoadColor(nametags, "LineColorHit", Settings::Nametags::LineColorHit);
   }
 
+  if (IsValidObject(j, "Spinner"))
+  {
+    const auto &spinner = j["Spinner"];
+    Settings::Spinner::Enabled = spinner.value("Enabled", false);
+    Settings::Spinner::Key = spinner.value("Key", 0x0);
+    Settings::Spinner::Speed = spinner.value("Speed", 720.f);
+    Settings::Spinner::Reverse = spinner.value("Reverse", false);
+    Settings::Spinner::SpinHead = spinner.value("SpinHead", true);
+    Settings::Spinner::ServerSide = spinner.value("ServerSide", false);
+  }
+
   for (size_t i = 0; i < Modules::m_modules.size() && i < wasEnabled.size(); i++)
   {
     const std::unique_ptr<ModuleBase> &module = Modules::m_modules[i];
@@ -626,6 +637,14 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
   SaveColor(j["Nametags"], "LineColor", Settings::Nametags::LineColor);
   SaveColor(j["Nametags"], "LineColorFriends", Settings::Nametags::LineColorFriends);
   SaveColor(j["Nametags"], "LineColorHit", Settings::Nametags::LineColorHit);
+
+  j["Spinner"] = {
+      {"Enabled", Settings::Spinner::Enabled},
+      {"Key", Settings::Spinner::Key},
+      {"Speed", Settings::Spinner::Speed},
+      {"Reverse", Settings::Spinner::Reverse},
+      {"SpinHead", Settings::Spinner::SpinHead},
+      {"ServerSide", Settings::Spinner::ServerSide}};
 
   return true;
 }

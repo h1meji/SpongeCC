@@ -62,6 +62,9 @@
       "viewerPosX": "N|D|h",
       "viewerPosY": "N|D|i",
       "viewerPosZ": "N|D|j"
+    },
+    "methods": {
+      "doRenderEntity": "N|(Lpk;DDDFFZ)Z|a"
     }
   },
   "Entity": {
@@ -90,7 +93,8 @@
   "EntityPlayerSP": {
     "name": "bew",
     "methods": {
-      "sendChatMessage": "N|(Ljava/lang/String;)V|e"
+      "sendChatMessage": "N|(Ljava/lang/String;)V|e",
+      "onUpdateWalkingPlayer": "N|()V|p"
     }
   },
   "ChatComponentText": {

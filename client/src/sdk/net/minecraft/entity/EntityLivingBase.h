@@ -65,6 +65,42 @@ public:
     return Sponge::Java::mapper->GetField<float>(prevRotationYawHeadF, this->GetInstance());
   }
 
+  void SetRenderYawOffset(float value)
+  {
+    if (this->GetInstance() == nullptr)
+      return;
+
+    CFieldID renderYawOffsetF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "renderYawOffset");
+    Sponge::Java::mapper->SetField<float>(renderYawOffsetF, value, this->GetInstance());
+  }
+
+  void SetPrevRenderYawOffset(float value)
+  {
+    if (this->GetInstance() == nullptr)
+      return;
+
+    CFieldID prevRenderYawOffsetF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "prevRenderYawOffset");
+    Sponge::Java::mapper->SetField<float>(prevRenderYawOffsetF, value, this->GetInstance());
+  }
+
+  void SetRotationYawHead(float value)
+  {
+    if (this->GetInstance() == nullptr)
+      return;
+
+    CFieldID rotationYawHeadF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "rotationYawHead");
+    Sponge::Java::mapper->SetField<float>(rotationYawHeadF, value, this->GetInstance());
+  }
+
+  void SetPrevRotationYawHead(float value)
+  {
+    if (this->GetInstance() == nullptr)
+      return;
+
+    CFieldID prevRotationYawHeadF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "prevRotationYawHead");
+    Sponge::Java::mapper->SetField<float>(prevRotationYawHeadF, value, this->GetInstance());
+  }
+
   float GetLimbSwing()
   {
     if (this->GetInstance() == nullptr)

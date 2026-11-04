@@ -15,7 +15,7 @@ public:
 
   String(std::string s)
   {
-    this->m_instance = (jobject)Sponge::Java::env->NewStringUTF(s.c_str());
+    this->m_instance = (jobject)Sponge::Java::Env()->NewStringUTF(s.c_str());
   }
 
   ~String()
@@ -30,9 +30,9 @@ public:
     if (!jstr)
       return "";
 
-    const char *nativeStr = Sponge::Java::env->GetStringUTFChars(jstr, nullptr);
+    const char *nativeStr = Sponge::Java::Env()->GetStringUTFChars(jstr, nullptr);
     std::string result(nativeStr);
-    Sponge::Java::env->ReleaseStringUTFChars(jstr, nativeStr);
+    Sponge::Java::Env()->ReleaseStringUTFChars(jstr, nativeStr);
     return result;
   }
 

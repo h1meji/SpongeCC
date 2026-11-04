@@ -11,6 +11,7 @@
 
 #include <jni/jvmti.h>
 
+#include "java/env.h"
 #include "java/hook/classFile.h"
 #include "util/logger.h"
 
@@ -216,6 +217,9 @@ namespace
       return JNI_FALSE;
 
     ActiveCall active;
+
+    // Lets callbacks use the mapper / SDK, which then run on this thread's env
+    Sponge::Java::ScopedThreadEnv scopedEnv(env);
 
     std::shared_ptr<HookedMethod> method = GetMethod(id);
     if (!method)

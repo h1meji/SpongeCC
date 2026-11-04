@@ -23,7 +23,7 @@ public:
     if (!m_instance)
       return 0;
 
-    return Sponge::Java::env->GetArrayLength(static_cast<jobjectArray>(m_instance));
+    return Sponge::Java::Env()->GetArrayLength(static_cast<jobjectArray>(m_instance));
   }
 
   template <typename T>
@@ -34,11 +34,11 @@ public:
       return v;
 
     jobjectArray objectArray = static_cast<jobjectArray>(m_instance);
-    int arraySize = Sponge::Java::env->GetArrayLength(objectArray);
+    int arraySize = Sponge::Java::Env()->GetArrayLength(objectArray);
     v.reserve(arraySize);
 
     for (int i = 0; i < arraySize; i++)
-      v.emplace_back(Sponge::Java::env->GetObjectArrayElement(objectArray, i));
+      v.emplace_back(Sponge::Java::Env()->GetObjectArrayElement(objectArray, i));
 
     return v;
   }

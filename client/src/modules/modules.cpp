@@ -10,6 +10,7 @@
 #include "modules/visual/nametags.h"
 #include "modules/util/noRightClickDelay.h"
 #include "modules/util/clientBrandChanger.h"
+#include "modules/util/spinner.h"
 #include "modules/hud/debugHud.h"
 #include "modules/hud/infoDock.h"
 #include "modules/movement/sprint.h"
@@ -28,6 +29,7 @@ bool Sponge::Modules::Initialize()
 
   m_modules.push_back(std::make_unique<NoRightClickDelay>());
   m_modules.push_back(std::make_unique<ClientBrandChanger>());
+  m_modules.push_back(std::make_unique<Spinner>());
 
   m_modules.push_back(std::make_unique<DebugHUD>());
   m_modules.push_back(std::make_unique<InfoDock>());

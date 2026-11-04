@@ -174,7 +174,7 @@ jclass Sponge::Java::GetClass(std::string name)
     return nullptr;
   }
 
-  if (!env)
+  if (!Env())
   {
     LOG_ERROR("Cannot get class '%s' - JNI environment is null", name.c_str());
     return nullptr;
@@ -202,21 +202,21 @@ jclass Sponge::Java::GetClass(std::string name)
         if (tiEnv->GetClassSignature(classes[i], &signatureBuffer, nullptr) == JVMTI_ERROR_NONE && signatureBuffer)
         {
           if (wanted == signatureBuffer)
-            foundClass = (jclass)env->NewLocalRef(classes[i]);
+            foundClass = (jclass)Env()->NewLocalRef(classes[i]);
           tiEnv->Deallocate((unsigned char *)signatureBuffer);
         }
       }
-      env->DeleteLocalRef(classes[i]);
+      Env()->DeleteLocalRef(classes[i]);
     }
     tiEnv->Deallocate((unsigned char *)classes);
   }
 
   if (!foundClass)
   {
-    foundClass = env->FindClass(name.c_str());
-    if (env->ExceptionCheck())
+    foundClass = Env()->FindClass(name.c_str());
+    if (Env()->ExceptionCheck())
     {
-      env->ExceptionClear();
+      Env()->ExceptionClear();
     }
   }
 

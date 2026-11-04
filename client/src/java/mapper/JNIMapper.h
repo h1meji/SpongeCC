@@ -11,6 +11,7 @@
 #include <nlohmann/json.hpp>
 
 #include "util/logger.h"
+#include "java/env.h"
 
 struct DecodedSig
 {
@@ -69,7 +70,11 @@ public:
   T CallMethod(CMethodID methodId, jobject instance, Args... args);
 
 private:
-  JNIEnv *env;
+  JNIEnv *env; // the module thread's env
+
+  // The current thread's env (a hook thread's env inside JavaHook callbacks), see java/env.h
+  JNIEnv *Env() const { return Sponge::Java::threadEnv ? Sponge::Java::threadEnv : env; }
+
   jvmtiEnv *tiEnv;
   nlohmann::json mappings;
 
@@ -108,57 +113,57 @@ inline T JNIMapper::GetField(CFieldID fieldId, jobject instance)
   if constexpr (std::is_same_v<T, jobject>)
   {
     return fieldId.isStatic
-               ? env->GetStaticObjectField(fieldId.clazz, fieldId.fieldId)
-               : env->GetObjectField(instance, fieldId.fieldId);
+               ? Env()->GetStaticObjectField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetObjectField(instance, fieldId.fieldId);
   }
   else if constexpr (std::is_same_v<T, bool>)
   {
     return fieldId.isStatic
-               ? env->GetStaticBooleanField(fieldId.clazz, fieldId.fieldId)
-               : env->GetBooleanField(instance, fieldId.fieldId);
+               ? Env()->GetStaticBooleanField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetBooleanField(instance, fieldId.fieldId);
   }
   else if constexpr (std::is_same_v<T, byte>)
   {
     return fieldId.isStatic
-               ? env->GetStaticByteField(fieldId.clazz, fieldId.fieldId)
-               : env->GetByteField(instance, fieldId.fieldId);
+               ? Env()->GetStaticByteField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetByteField(instance, fieldId.fieldId);
   }
   else if constexpr (std::is_same_v<T, char>)
   {
     return fieldId.isStatic
-               ? env->GetStaticCharField(fieldId.clazz, fieldId.fieldId)
-               : env->GetCharField(instance, fieldId.fieldId);
+               ? Env()->GetStaticCharField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetCharField(instance, fieldId.fieldId);
   }
   else if constexpr (std::is_same_v<T, short>)
   {
     return fieldId.isStatic
-               ? env->GetStaticShortField(fieldId.clazz, fieldId.fieldId)
-               : env->GetShortField(instance, fieldId.fieldId);
+               ? Env()->GetStaticShortField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetShortField(instance, fieldId.fieldId);
   }
   else if constexpr (std::is_same_v<T, int>)
   {
     return fieldId.isStatic
-               ? env->GetStaticIntField(fieldId.clazz, fieldId.fieldId)
-               : env->GetIntField(instance, fieldId.fieldId);
+               ? Env()->GetStaticIntField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetIntField(instance, fieldId.fieldId);
   }
   else if constexpr (std::is_same_v<T, long>)
   {
     return static_cast<T>(
         fieldId.isStatic
-            ? env->GetStaticLongField(fieldId.clazz, fieldId.fieldId)
-            : env->GetLongField(instance, fieldId.fieldId));
+            ? Env()->GetStaticLongField(fieldId.clazz, fieldId.fieldId)
+            : Env()->GetLongField(instance, fieldId.fieldId));
   }
   else if constexpr (std::is_same_v<T, float>)
   {
     return fieldId.isStatic
-               ? env->GetStaticFloatField(fieldId.clazz, fieldId.fieldId)
-               : env->GetFloatField(instance, fieldId.fieldId);
+               ? Env()->GetStaticFloatField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetFloatField(instance, fieldId.fieldId);
   }
   else if constexpr (std::is_same_v<T, double>)
   {
     return fieldId.isStatic
-               ? env->GetStaticDoubleField(fieldId.clazz, fieldId.fieldId)
-               : env->GetDoubleField(instance, fieldId.fieldId);
+               ? Env()->GetStaticDoubleField(fieldId.clazz, fieldId.fieldId)
+               : Env()->GetDoubleField(instance, fieldId.fieldId);
   }
   else
   {
@@ -182,56 +187,56 @@ inline void JNIMapper::SetField(CFieldID fieldId, T value, jobject instance)
   if constexpr (std::is_same_v<T, jobject>)
   {
     fieldId.isStatic
-        ? env->SetStaticObjectField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetObjectField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticObjectField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetObjectField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, bool>)
   {
     fieldId.isStatic
-        ? env->SetStaticBooleanField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetBooleanField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticBooleanField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetBooleanField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, byte>)
   {
     fieldId.isStatic
-        ? env->SetStaticByteField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetByteField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticByteField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetByteField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, char>)
   {
     fieldId.isStatic
-        ? env->SetStaticCharField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetCharField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticCharField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetCharField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, short>)
   {
     fieldId.isStatic
-        ? env->SetStaticShortField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetShortField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticShortField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetShortField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, int>)
   {
     fieldId.isStatic
-        ? env->SetStaticIntField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetIntField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticIntField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetIntField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, long>)
   {
     fieldId.isStatic
-        ? env->SetStaticLongField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetLongField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticLongField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetLongField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, float>)
   {
     fieldId.isStatic
-        ? env->SetStaticFloatField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetFloatField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticFloatField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetFloatField(instance, fieldId.fieldId, value);
   }
   else if constexpr (std::is_same_v<T, double>)
   {
     fieldId.isStatic
-        ? env->SetStaticDoubleField(fieldId.clazz, fieldId.fieldId, value)
-        : env->SetDoubleField(instance, fieldId.fieldId, value);
+        ? Env()->SetStaticDoubleField(fieldId.clazz, fieldId.fieldId, value)
+        : Env()->SetDoubleField(instance, fieldId.fieldId, value);
   }
   else
   {
@@ -255,62 +260,62 @@ inline T JNIMapper::CallMethod(CMethodID methodId, jobject instance, Args... arg
   if constexpr (std::is_same_v<T, jobject>)
   {
     return methodId.isStatic
-               ? env->CallStaticObjectMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallObjectMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticObjectMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallObjectMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, bool>)
   {
     return methodId.isStatic
-               ? env->CallStaticBooleanMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallBooleanMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticBooleanMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallBooleanMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, byte>)
   {
     return methodId.isStatic
-               ? env->CallStaticByteMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallByteMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticByteMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallByteMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, char>)
   {
     return methodId.isStatic
-               ? env->CallStaticCharMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallCharMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticCharMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallCharMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, short>)
   {
     return methodId.isStatic
-               ? env->CallStaticShortMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallShortMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticShortMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallShortMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, int>)
   {
     return methodId.isStatic
-               ? env->CallStaticIntMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallIntMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticIntMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallIntMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, long>)
   {
     return methodId.isStatic
-               ? env->CallStaticLongMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallLongMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticLongMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallLongMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, float>)
   {
     return methodId.isStatic
-               ? env->CallStaticFloatMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallFloatMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticFloatMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallFloatMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, double>)
   {
     return methodId.isStatic
-               ? env->CallStaticDoubleMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallDoubleMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticDoubleMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallDoubleMethod(instance, methodId.methodId, args...);
   }
   else if constexpr (std::is_same_v<T, void>)
   {
     return methodId.isStatic
-               ? env->CallStaticVoidMethod(methodId.clazz, methodId.methodId, args...)
-               : env->CallVoidMethod(instance, methodId.methodId, args...);
+               ? Env()->CallStaticVoidMethod(methodId.clazz, methodId.methodId, args...)
+               : Env()->CallVoidMethod(instance, methodId.methodId, args...);
   }
   else
   {

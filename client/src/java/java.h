@@ -3,6 +3,7 @@
 #include <jni/jni.h>
 #include <jni/jvmti.h>
 
+#include "java/env.h"
 #include "java/mapper/JNIMapper.h"
 
 namespace Sponge::Java
@@ -15,7 +16,6 @@ namespace Sponge::Java
     FORGE_1_8_9,
   };
 
-  inline JNIEnv *env = nullptr;
   inline jvmtiEnv *tiEnv = nullptr;
   inline JavaVM *vm = nullptr;
   inline bool initialized = false;

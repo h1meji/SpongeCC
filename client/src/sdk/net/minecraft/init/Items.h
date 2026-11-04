@@ -420,7 +420,7 @@ private:
   {
     static CMethodID getRegisteredItemM = Sponge::Java::mapper->GetMethodID("Items", "getRegisteredItem");
 
-    JNIEnv *env = Sponge::Java::env;
+    JNIEnv *env = Sponge::Java::Env();
     jstring jname = env->NewStringUTF(name);
     jobject obj = Sponge::Java::mapper->CallMethod<jobject>(getRegisteredItemM, nullptr, jname);
     env->DeleteLocalRef(jname);

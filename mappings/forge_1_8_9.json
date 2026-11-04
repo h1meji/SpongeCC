@@ -62,6 +62,9 @@
       "viewerPosX": "N|D|field_78730_l",
       "viewerPosY": "N|D|field_78731_m",
       "viewerPosZ": "N|D|field_78728_n"
+    },
+    "methods": {
+      "doRenderEntity": "N|(Lnet/minecraft/entity/Entity;DDDFFZ)Z|func_147939_a"
     }
   },
   "Entity": {
@@ -90,7 +93,8 @@
   "EntityPlayerSP": {
     "name": "net/minecraft/client/entity/EntityPlayerSP",
     "methods": {
-      "sendChatMessage": "N|(Ljava/lang/String;)V|func_71165_d"
+      "sendChatMessage": "N|(Ljava/lang/String;)V|func_71165_d",
+      "onUpdateWalkingPlayer": "N|()V|func_175161_p"
     }
   },
   "ChatComponentText": {

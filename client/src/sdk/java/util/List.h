@@ -16,10 +16,10 @@ public:
     std::call_once(initFlag, []()
                    {
       jclass localClazz = Sponge::Java::GetClass("java/util/List");
-      s_class = static_cast<jclass>(Sponge::Java::env->NewGlobalRef(localClazz));
-      Sponge::Java::env->DeleteLocalRef(localClazz);
+      s_class = static_cast<jclass>(Sponge::Java::Env()->NewGlobalRef(localClazz));
+      Sponge::Java::Env()->DeleteLocalRef(localClazz);
 
-      jmethodID toArrayMethodId = Sponge::Java::env->GetMethodID(s_class, "toArray", "()[Ljava/lang/Object;");
+      jmethodID toArrayMethodId = Sponge::Java::Env()->GetMethodID(s_class, "toArray", "()[Ljava/lang/Object;");
       s_toArrayId = CMethodID(toArrayMethodId, false, s_class); });
   }
 
@@ -36,18 +36,18 @@ public:
       return v;
 
     jobjectArray objectArray = static_cast<jobjectArray>(Sponge::Java::mapper->CallMethod<jobject>(s_toArrayId, this->GetInstance()));
-    int arraySize = Sponge::Java::env->GetArrayLength(objectArray);
+    int arraySize = Sponge::Java::Env()->GetArrayLength(objectArray);
 
     for (int i = 0; i < arraySize; i++)
     {
-      jobject obj = Sponge::Java::env->GetObjectArrayElement(objectArray, i);
+      jobject obj = Sponge::Java::Env()->GetObjectArrayElement(objectArray, i);
       if (!obj)
         continue;
 
       v.emplace_back(obj);
     }
 
-    Sponge::Java::env->DeleteLocalRef(objectArray);
+    Sponge::Java::Env()->DeleteLocalRef(objectArray);
 
     return v;
   }

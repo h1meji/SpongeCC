@@ -241,5 +241,18 @@ namespace Sponge
       inline bool Enabled = false;
       inline int Key = 0x0;
     }
+
+    //
+    // Spinner
+    //
+    namespace Spinner
+    {
+      inline bool Enabled = false;
+      inline int Key = 0x0;
+      inline float Speed = 720.f; // degrees per second
+      inline bool Reverse = false;
+      inline bool SpinHead = true;
+      inline bool ServerSide = false; // also send the spin to the server so other players see it
+    }
   }
 }
