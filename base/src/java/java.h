@@ -13,6 +13,7 @@ namespace Sponge::Java
     LUNAR_1_8_9,
     VANILLA_1_8_9,
     FORGE_1_8_9,
+    FABRIC_1_8_9
   };
 
   inline JNIEnv *env = nullptr;

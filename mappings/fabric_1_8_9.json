@@ -1,0 +1,247 @@
+{
+  "ClientBrandRetriever": {
+    "name": "net/minecraft/client/ClientBrandRetriever",
+    "methods": {
+      "getClientModName": "N|()Ljava/lang/String;|getClientModName"
+    }
+  },
+  "Minecraft": {
+    "name": "net/minecraft/client/Minecraft",
+    "fields": {
+      "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|f_33079084",
+      "rightClickDelayTimer": "N|I|f_98934656",
+      "currentScreen": "N|Lnet/minecraft/unmapped/C_85740840;|f_70816363",
+      "objectMouseOver": "N|Lnet/minecraft/unmapped/C_24654288;|f_81460813",
+      "renderManager": "N|Lnet/minecraft/unmapped/C_32232284;|f_55826321",
+      "thePlayer": "N|Lnet/minecraft/unmapped/C_57778754;|f_28396371",
+      "theWorld": "N|Lnet/minecraft/unmapped/C_34399650;|f_26407825",
+      "timer": "N|Lnet/minecraft/unmapped/C_82837181;|f_45385386",
+      "gameSettings": "N|Lnet/minecraft/unmapped/C_76792751;|f_58088711"
+    },
+    "methods": {
+      "getDebugFPS": "S|()I|m_10005242",
+      "clickMouse": "N|()V|m_16966855",
+      "getSession": "N|()Lnet/minecraft/unmapped/C_87604186;|m_69521290"
+    }
+  },
+  "GuiInventory": {
+    "name": "net/minecraft/unmapped/C_85589673"
+  },
+  "MovingObjectPosition": {
+    "name": "net/minecraft/unmapped/C_24654288",
+    "fields": {
+      "typeOfHit": "N|Lnet/minecraft/unmapped/C_24654288$C_25850426;|f_92820457",
+      "hitVec": "N|Lnet/minecraft/unmapped/C_94584382;|f_94083482",
+      "entityHit": "N|Lnet/minecraft/unmapped/C_42232651;|f_38514196"
+    },
+    "methods": {
+      "initEntity": "N|(Lnet/minecraft/unmapped/C_42232651;Lnet/minecraft/unmapped/C_94584382;)V|<init>"
+    }
+  },
+  "MovingObjectPosition$MovingObjectType": {
+    "name": "net/minecraft/unmapped/C_24654288$C_25850426",
+    "fields": {
+      "MISS": "S|Lnet/minecraft/unmapped/C_24654288$C_25850426;|f_05942551",
+      "BLOCK": "S|Lnet/minecraft/unmapped/C_24654288$C_25850426;|f_13890456",
+      "ENTITY": "S|Lnet/minecraft/unmapped/C_24654288$C_25850426;|f_19478796"
+    }
+  },
+  "ActiveRenderInfo": {
+    "name": "net/minecraft/unmapped/C_93577926",
+    "fields": {
+      "MODELVIEW": "S|Ljava/nio/FloatBuffer;|f_67310505",
+      "PROJECTION": "S|Ljava/nio/FloatBuffer;|f_04121695"
+    }
+  },
+  "RenderManager": {
+    "name": "net/minecraft/unmapped/C_32232284",
+    "fields": {
+      "renderPosX": "N|D|f_68565178",
+      "renderPosY": "N|D|f_74828668",
+      "renderPosZ": "N|D|f_85791452",
+      "viewerPosX": "N|D|f_38088493",
+      "viewerPosY": "N|D|f_85335818",
+      "viewerPosZ": "N|D|f_51446732"
+    },
+    "methods": {
+      "doRenderEntity": "N|(Lnet/minecraft/unmapped/C_42232651;DDDFFZ)Z|m_94187705"
+    }
+  },
+  "Entity": {
+    "name": "net/minecraft/unmapped/C_42232651",
+    "fields": {
+      "height": "N|F|f_80245663",
+      "width": "N|F|f_89295741",
+      "posX": "N|D|f_78826675",
+      "posY": "N|D|f_31030949",
+      "posZ": "N|D|f_97691941",
+      "lastTickPosX": "N|D|f_09368719",
+      "lastTickPosY": "N|D|f_93723721",
+      "lastTickPosZ": "N|D|f_84066837",
+      "rotationYaw": "N|F|f_80130373",
+      "rotationPitch": "N|F|f_03549461",
+      "prevRotationYaw": "N|F|f_74900774",
+      "prevRotationPitch": "N|F|f_45219594"
+    },
+    "methods": {
+      "isSneaking": "N|()Z|m_40164672",
+      "getEyeHeight": "N|()F|m_75246573",
+      "getName": "N|()Ljava/lang/String;|m_98997855",
+      "addChatMessage": "N|(net/minecraft/unmapped/C_95231345;)V|m_28323918"
+    }
+  },
+  "EntityPlayerSP": {
+    "name": "net/minecraft/unmapped/C_57778754",
+    "methods": {
+      "sendChatMessage": "N|(Ljava/lang/String;)V|m_83442988",
+      "onUpdateWalkingPlayer": "N|()V|m_25062711"
+    }
+  },
+  "ChatComponentText": {
+    "name": "net/minecraft/unmapped/C_69136080",
+    "methods": {
+      "init": "N|(Ljava/lang/String;)V|<init>"
+    }
+  },
+  "AbstractClientPlayer": {
+    "name": "net/minecraft/unmapped/C_23527099",
+    "methods": {
+      "getPlayerInfo": "N|()Lnet/minecraft/unmapped/C_97147141;|m_96591750"
+    }
+  },
+  "EntityPlayer": {
+    "name": "net/minecraft/entity/player/EntityPlayer",
+    "fields": {
+      "inventory": "N|Lnet/minecraft/entity/player/InventoryPlayer;|inventory"
+    }
+  },
+  "EntityLivingBase": {
+    "name": "net/minecraft/unmapped/C_74425583",
+    "fields": {
+      "renderYawOffset": "N|F|f_21972499",
+      "prevRenderYawOffset": "N|F|f_14416847",
+      "rotationYawHead": "N|F|f_50412996",
+      "prevRotationYawHead": "N|F|f_28781883",
+      "limbSwing": "N|F|f_00715684",
+      "limbSwingAmount": "N|F|f_18020014",
+      "prevLimbSwingAmount": "N|F|f_47083104",
+      "hurtTime": "N|I|f_51635995"
+    },
+    "methods": {
+      "getHealth": "N|()F|m_42302586",
+      "getMaxHealth": "N|()F|m_42484344"
+    }
+  },
+  "WorldClient": {
+    "name": "net/minecraft/unmapped/C_34399650"
+  },
+  "World": {
+    "name": "net/minecraft/unmapped/C_64041439",
+    "fields": {
+      "playerEntities": "N|Ljava/util/List;|f_51003174"
+    },
+    "methods": {
+      "getTotalWorldTime": "N|()J|m_34960538"
+    }
+  },
+  "Timer": {
+    "name": "net/minecraft/unmapped/C_82837181",
+    "fields": {
+      "renderPartialTicks": "N|F|f_09102819"
+    }
+  },
+  "NetworkPlayerInfo": {
+    "name": "net/minecraft/unmapped/C_97147141",
+    "methods": {
+      "getResponseTime": "N|()I|m_77971615"
+    }
+  },
+  "Session": {
+    "name": "net/minecraft/unmapped/C_87604186",
+    "methods": {
+      "getUsername": "N|()Ljava/lang/String;|m_65034209"
+    }
+  },
+  "GameSettings": {
+    "name": "net/minecraft/unmapped/C_76792751",
+    "fields": {
+      "thirdPersonView": "N|I|f_33865429",
+      "mouseSensitivity": "N|F|f_92231362",
+      "fovSetting": "N|F|f_24379561",
+      "keyBindSprint": "N|Lnet/minecraft/unmapped/C_23708450;|f_50204069"
+    }
+  },
+  "KeyBinding": {
+    "name": "net/minecraft/unmapped/C_23708450",
+    "fields": {
+      "pressed": "N|Z|f_12238520"
+    },
+    "methods": {
+      "setKeyBindState": "S|(IZ)V|m_57566831"
+    }
+  },
+  "StatCollector": {
+    "name": "net/minecraft/unmapped/C_76536438",
+    "methods": {
+      "translateToLocal": "S|(Ljava/lang/String;)Ljava/lang/String;|m_79832914"
+    }
+  },
+  "Item": {
+    "name": "net/minecraft/unmapped/C_98888256",
+    "methods": {
+      "getUnlocalizedName": "N|()Ljava/lang/String;|m_27822537"
+    }
+  },
+  "ItemStack": {
+    "name": "net/minecraft/unmapped/C_88708284",
+    "methods": {
+      "getItem": "N|()Lnet/minecraft/unmapped/C_98888256;|m_23235460"
+    }
+  },
+  "Items": {
+    "name": "net/minecraft/unmapped/C_97448347",
+    "methods": {
+      "getRegisteredItem": "S|(Ljava/lang/String;)Lnet/minecraft/unmapped/C_98888256;|m_43879938"
+    }
+  },
+  "Block": {
+    "name": "net/minecraft/unmapped/C_81592558",
+    "methods": {
+      "getUnlocalizedName": "N|()Ljava/lang/String;|m_44446722"
+    }
+  },
+  "Blocks": {
+    "name": "net/minecraft/unmapped/C_53524147",
+    "methods": {
+      "getRegisteredBlock": "S|(Ljava/lang/String;)Lnet/minecraft/block/Block;|m_24327720"
+    }
+  },
+  "InventoryPlayer": {
+    "name": "net/minecraft/unmapped/C_87542771",
+    "fields": {
+      "mainInventory": "N|[Lnet/minecraft/unmapped/C_88708284;|f_35249023",
+      "armorInventory": "N|[Lnet/minecraft/unmapped/C_88708284;|f_52412003",
+      "currentItem": "N|I|f_13682807"
+    },
+    "methods": {
+      "getCurrentItem": "N|()Lnet/minecraft/unmapped/C_88708284;|m_27760697"
+    }
+  },
+  "EntityRenderer": {
+    "name": "net/minecraft/unmapped/C_03140863",
+    "methods": {
+      "getMouseOver": "N|(F)V|m_09175101"
+    }
+  },
+  "Vec3": {
+    "name": "net/minecraft/unmapped/C_94584382",
+    "fields": {
+      "xCoord": "N|D|f_96140729",
+      "yCoord": "N|D|f_95060918",
+      "zCoord": "N|D|f_88390642"
+    },
+    "methods": {
+      "init": "N|(DDD)V|<init>"
+    }
+  }
+}

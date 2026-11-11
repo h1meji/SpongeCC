@@ -129,6 +129,11 @@ bool Sponge::Java::Initialize()
     mapper = std::make_unique<JNIMapper>(forge_1_8_9, sizeof(forge_1_8_9), env, tiEnv);
     LOG_INFO("JNIMapper initialized with Forge 1.8.9 mapping");
     break;
+  case FABRIC_1_8_9:
+    LOG_INFO("Initializing JNIMapper with Fabric 1.8.9 mapping");
+    mapper = std::make_unique<JNIMapper>(fabric_1_8_9, sizeof(fabric_1_8_9), env, tiEnv);
+    LOG_INFO("JNIMapper initialized with Fabric 1.8.9 mapping");
+    break;
   default:
     LOG_ERROR("Minecraft version could not befound, or minecraft version is invalid.");
     return false;
@@ -285,6 +290,10 @@ Sponge::Java::MinecraftVersion Sponge::Java::GetMinecraftVersion()
 
   if (CheckVersion(mappings, "forge_1_8_9").find("1.8.9-forge") != std::string::npos) // Because Forge includes its own version in version string :(
     return FORGE_1_8_9;
+  
+  LOG_DEBUG("Fabric version check output: %s", CheckVersion(mappings, "fabric_1_8_9").c_str());
+  if (CheckVersion(mappings, "fabric_1_8_9") == "1.8.9")
+    return FABRIC_1_8_9;
 
   return UNKOWN;
 }

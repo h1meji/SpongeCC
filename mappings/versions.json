@@ -1,5 +1,5 @@
 {
-  "lunar": {
+  "lunar_1_8_9": {
     "Minecraft": "net/minecraft/client/Minecraft",
     "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|theMinecraft",
     "launchedVersion": "N|Ljava/lang/String;|launchedVersion"
@@ -13,5 +13,10 @@
     "Minecraft": "net/minecraft/client/Minecraft",
     "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|field_71432_P",
     "launchedVersion": "N|Ljava/lang/String;|field_110447_Z"
+  },
+  "fabric_1_8_9": {
+    "Minecraft": "net/minecraft/client/Minecraft",
+    "theMinecraft": "S|Lnet/minecraft/client/Minecraft;|f_33079084",
+    "launchedVersion": "N|Ljava/lang/String;|f_10347709"
   }
 }
