@@ -31,6 +31,23 @@ file(GLOB_RECURSE SOURCE_FILES
 # Executable
 add_library(SpongeCC_Base SHARED ${SOURCE_FILES})
 
+# Embedded mappings: regenerate src/java/rsc.h from mappings/*.json
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(MAPPINGS_DIR ${CMAKE_SOURCE_DIR}/../mappings)
+set(MAPPINGS_HEADER ${CMAKE_SOURCE_DIR}/src/java/rsc.h)
+file(GLOB_RECURSE MAPPINGS_JSON CONFIGURE_DEPENDS "${MAPPINGS_DIR}/*.json")
+add_custom_command(
+    OUTPUT ${MAPPINGS_HEADER}
+    # The script scans its working directory for .json files
+    COMMAND ${CMAKE_COMMAND} -E env PYTHONIOENCODING=utf-8
+            ${Python3_EXECUTABLE} ${MAPPINGS_DIR}/json_to_cpp_hex.py ${MAPPINGS_HEADER}
+    WORKING_DIRECTORY ${MAPPINGS_DIR}
+    DEPENDS ${MAPPINGS_DIR}/json_to_cpp_hex.py ${MAPPINGS_JSON}
+    COMMENT "Generating rsc.h from mappings"
+    VERBATIM
+)
+add_custom_target(GenerateMappings DEPENDS ${MAPPINGS_HEADER})
+add_dependencies(SpongeCC_Base GenerateMappings)
 
 # Precompiled headers
 target_precompile_headers(SpongeCC_Base PRIVATE src/pch.h)

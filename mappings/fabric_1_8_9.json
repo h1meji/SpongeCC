@@ -12,7 +12,7 @@
       "rightClickDelayTimer": "N|I|f_98934656",
       "currentScreen": "N|Lnet/minecraft/unmapped/C_85740840;|f_70816363",
       "objectMouseOver": "N|Lnet/minecraft/unmapped/C_24654288;|f_81460813",
-      "renderManager": "N|Lnet/minecraft/unmapped/C_32232284;|f_55826321",
+      "renderManager": "N|Lnet/minecraft/unmapped/C_32232284;|f_25770364",
       "thePlayer": "N|Lnet/minecraft/unmapped/C_57778754;|f_28396371",
       "theWorld": "N|Lnet/minecraft/unmapped/C_34399650;|f_26407825",
       "timer": "N|Lnet/minecraft/unmapped/C_82837181;|f_45385386",
@@ -87,7 +87,7 @@
       "isSneaking": "N|()Z|m_40164672",
       "getEyeHeight": "N|()F|m_75246573",
       "getName": "N|()Ljava/lang/String;|m_98997855",
-      "addChatMessage": "N|(net/minecraft/unmapped/C_95231345;)V|m_28323918"
+      "addChatMessage": "N|(Lnet/minecraft/unmapped/C_95231345;)V|m_28323918"
     }
   },
   "EntityPlayerSP": {
@@ -128,7 +128,7 @@
       "hurtTime": "N|I|f_51635995"
     },
     "methods": {
-      "getHealth": "N|()F|m_42302586",
+      "getHealth": "N|()F|m_09697920",
       "getMaxHealth": "N|()F|m_42484344"
     }
   },
@@ -141,7 +141,7 @@
       "playerEntities": "N|Ljava/util/List;|f_51003174"
     },
     "methods": {
-      "getTotalWorldTime": "N|()J|m_34960538"
+      "getTotalWorldTime": "N|()J|m_13949261"
     }
   },
   "Timer": {
@@ -159,7 +159,7 @@
   "Session": {
     "name": "net/minecraft/unmapped/C_87604186",
     "methods": {
-      "getUsername": "N|()Ljava/lang/String;|m_65034209"
+      "getUsername": "N|()Ljava/lang/String;|m_46001946"
     }
   },
   "GameSettings": {
@@ -213,7 +213,7 @@
   "Blocks": {
     "name": "net/minecraft/unmapped/C_53524147",
     "methods": {
-      "getRegisteredBlock": "S|(Ljava/lang/String;)Lnet/minecraft/block/Block;|m_24327720"
+      "getRegisteredBlock": "S|(Ljava/lang/String;)Lnet/minecraft/unmapped/C_81592558;|m_24327720"
     }
   },
   "InventoryPlayer": {

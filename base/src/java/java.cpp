@@ -187,7 +187,7 @@ jclass Sponge::Java::GetClass(std::string name)
 
   jclass foundClass = nullptr;
 
-  if (classLoader && findClassMethod)
+  if (tiEnv)
   {
     jint classCount = 0;
     jclass *classes = nullptr;
@@ -281,7 +281,7 @@ Sponge::Java::MinecraftVersion Sponge::Java::GetMinecraftVersion()
   nlohmann::json mappings = nlohmann::json::parse(versionsStr);
 
   // Lunar Client
-  std::string lunarVersion = CheckVersion(mappings, "lunar");
+  std::string lunarVersion = CheckVersion(mappings, "lunar_1_8_9");
   if (lunarVersion == "1.8.9")
     return LUNAR_1_8_9;
 
@@ -291,8 +291,7 @@ Sponge::Java::MinecraftVersion Sponge::Java::GetMinecraftVersion()
   if (CheckVersion(mappings, "forge_1_8_9").find("1.8.9-forge") != std::string::npos) // Because Forge includes its own version in version string :(
     return FORGE_1_8_9;
   
-  LOG_DEBUG("Fabric version check output: %s", CheckVersion(mappings, "fabric_1_8_9").c_str());
-  if (CheckVersion(mappings, "fabric_1_8_9") == "1.8.9")
+  if (CheckVersion(mappings, "fabric_1_8_9").find("1.8.9") != std::string::npos)
     return FABRIC_1_8_9;
 
   return UNKOWN;
