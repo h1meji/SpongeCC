@@ -110,9 +110,9 @@
     }
   },
   "EntityPlayer": {
-    "name": "net/minecraft/entity/player/EntityPlayer",
+    "name": "net/minecraft/unmapped/C_40996800",
     "fields": {
-      "inventory": "N|Lnet/minecraft/entity/player/InventoryPlayer;|inventory"
+      "inventory": "N|Lnet/minecraft/unmapped/C_87542771;|f_29439708"
     }
   },
   "EntityLivingBase": {
