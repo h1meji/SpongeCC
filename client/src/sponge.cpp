@@ -42,6 +42,13 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
+  Gui::Shutdown();
+
+  auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+  while (Gui::inside_hook > 0 && std::chrono::steady_clock::now() < deadline)
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  std::this_thread::sleep_for(std::chrono::milliseconds(5));
+
   FrameData::Shutdown();
   ClientCache::Shutdown();
   Commands::Shutdown();
@@ -49,7 +56,6 @@ void Sponge::Shutdown()
   Modules::Shutdown();
   SDK::Shutdown();
   Java::Shutdown();
-  Gui::Shutdown();
   Logger::Shutdown();
 
   FreeLibraryAndExitThread(hModule, 0);

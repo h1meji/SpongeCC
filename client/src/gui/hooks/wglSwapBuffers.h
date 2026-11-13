@@ -22,6 +22,8 @@ namespace Sponge::Gui
 
   bool __stdcall hooked_wglSwapBuffers(_In_ HDC hdc)
   {
+    HookGuard guard;
+
     if (windowHandle != WindowFromDC(hdc) || !initialized) // window handle changes when you enter/exit fullscreen mode
     {
       windowHandle = WindowFromDC(hdc);

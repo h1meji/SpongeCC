@@ -30,4 +30,11 @@ namespace Sponge::Gui
   inline HGLRC originalGLContext = nullptr;
   inline HGLRC menuGLContext = nullptr;
   inline ImGuiContext* imGuiContext = nullptr;
+
+  inline std::atomic<int> inside_hook{0};
+  struct HookGuard
+  {
+    HookGuard() { inside_hook++; }
+    ~HookGuard() { inside_hook--; }
+  };
 }

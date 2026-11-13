@@ -33,6 +33,13 @@ namespace Sponge::Gui
   inline HGLRC menuGLContext = nullptr;
   inline ImGuiContext *imGuiContext = nullptr;
 
+  inline std::atomic<int> inside_hook{0};
+  struct HookGuard
+  {
+    HookGuard() { inside_hook++; }
+    ~HookGuard() { inside_hook--; }
+  };
+
   inline bool IsBindingKey = false;
 
   inline float NormalizeRGB(int n) { return n / 255.f; }

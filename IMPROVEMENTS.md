@@ -57,7 +57,7 @@ Each item has the same layout:
   - **Fix:** Queue menu actions (toggle, load, reset) and run them at the start of the next `MainLoop` iteration. Or make
     `Env()` look up the env with `vm->GetEnv` when no thread env is set, and never fall back to `Java::env` silently.
 
-- [ ] 🔴 **Detaching unloads the DLL while the render thread may still be running its code**
+- [x] 🔴 **Detaching unloads the DLL while the render thread may still be running its code**
   - **Where:** `sponge.cpp:43-56`, `gui/renderMenu.cpp:165`
   - **Problem:** `Sponge::Shutdown` runs on the module thread. It calls `MH_DisableHook` and then
     `FreeLibraryAndExitThread`, but the render thread can be inside `hooked_wglSwapBuffers` or `hooked_wndProc` at that

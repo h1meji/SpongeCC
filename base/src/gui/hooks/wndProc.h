@@ -16,6 +16,8 @@ namespace Sponge::Gui
 
   LRESULT __stdcall hooked_wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
   {
+    HookGuard guard;
+
     if (msg == WM_KEYDOWN)
     {
       if (wParam == menuKey)
