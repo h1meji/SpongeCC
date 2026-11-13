@@ -119,7 +119,7 @@ Each item has the same layout:
     call crashes.
   - **Fix:** `= nullptr` everywhere. Better, give all wrappers one shared base class (see [section 8](#8-consistency-and-code-structure)).
 
-- [ ] 🔴 **`RenderManager` owns a global ref but has no copy or move rules**
+- [x] 🔴 **`RenderManager` owns a global ref but has no copy or move rules**
   - **Where:** `sdk/net/minecraft/client/renderer/entity/RenderManager.h:12-28`
   - **Problem:** It creates a global ref and deletes it in the destructor, but copying the object (implicit copy
     constructor) deletes the same ref twice. The constructor also deletes the caller's local ref.
