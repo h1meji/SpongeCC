@@ -24,6 +24,16 @@ namespace Sponge::Gui
   {
     HookGuard guard;
 
+    if (teardownRequested)
+    {
+      if (!teardownDone)
+      {
+        TeardownOnRenderThread(hdc);
+        teardownDone = true;
+      }
+      return original_wglSwapBuffers(hdc);
+    }
+
     if (windowHandle != WindowFromDC(hdc) || !initialized) // window handle changes when you enter/exit fullscreen mode
     {
       windowHandle = WindowFromDC(hdc);
@@ -32,8 +42,10 @@ namespace Sponge::Gui
 
       if (initialized)
       {
+        wglMakeCurrent(hdc, menuGLContext);
         ImGui_ImplOpenGL2_Shutdown();
         ImGui_ImplWin32_Shutdown();
+        wglMakeCurrent(hdc, originalGLContext);
       }
 
       if (!initialized)

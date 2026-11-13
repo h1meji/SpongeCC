@@ -23,8 +23,17 @@ bool Sponge::Gui::Initialize()
 
 void Sponge::Gui::Shutdown()
 {
-  if (!initialized)
-    return;
+  if (initialized)
+  {
+    teardownRequested = true;
+
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+    while (!teardownDone && std::chrono::steady_clock::now() < deadline)
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
+    if (!teardownDone)
+      LOG_WARNING("Render thread did not tear down the GUI in time, leaking the GL context");
+  }
 
   UninstallHooks();
 
@@ -73,16 +82,41 @@ bool Sponge::Gui::InstallHooks()
 void Sponge::Gui::UninstallHooks()
 {
   // Unhook wndProc
-  SetWindowLongPtr(windowHandle, GWLP_WNDPROC, (LONG_PTR)original_wndProc);
+  if (original_wndProc)
+    SetWindowLongPtr(windowHandle, GWLP_WNDPROC, (LONG_PTR)original_wndProc);
 
   MH_DisableHook(MH_ALL_HOOKS);
   MH_RemoveHook(MH_ALL_HOOKS);
   MH_Uninitialize();
 
-  wglMakeCurrent(deviceContext, originalGLContext);
-  wglDeleteContext(menuGLContext);
-
   LOG_INFO("Hooks uninstalled");
+}
+
+void Sponge::Gui::TeardownOnRenderThread(HDC hdc)
+{
+  if (!initialized)
+    return;
+
+  // Clearup the fonts
+  Fonts::JetBrains8 = nullptr;
+  Fonts::JetBrains10 = nullptr;
+  Fonts::JetBrains12 = nullptr;
+  Fonts::JetBrains14 = nullptr;
+  Fonts::JetBrains16 = nullptr;
+
+  HGLRC gameContext = wglGetCurrentContext();
+
+  wglMakeCurrent(hdc, menuGLContext);
+  ImGui_ImplOpenGL2_Shutdown();
+  ImGui_ImplWin32_Shutdown();
+  ImGui::DestroyContext(imGuiContext);
+  imGuiContext = nullptr;
+
+  wglMakeCurrent(hdc, gameContext);
+  wglDeleteContext(menuGLContext);
+  menuGLContext = nullptr;
+
+  initialized = false;
 }
 
 void Sponge::Gui::SetupImGuiStyle()
@@ -93,11 +127,14 @@ void Sponge::Gui::SetupImGuiStyle()
   io.IniFilename = nullptr;
   io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
 
-  Fonts::JetBrains8 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 12);
-  Fonts::JetBrains10 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 14);
-  Fonts::JetBrains12 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 16);
-  Fonts::JetBrains14 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 18);
-  Fonts::JetBrains16 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 20);
+  ImFontConfig fontCfg;
+  fontCfg.FontDataOwnedByAtlas = false;
+
+  Fonts::JetBrains8 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 12, &fontCfg);
+  Fonts::JetBrains10 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 14, &fontCfg);
+  Fonts::JetBrains12 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 16, &fontCfg);
+  Fonts::JetBrains14 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 18, &fontCfg);
+  Fonts::JetBrains16 = io.Fonts->AddFontFromMemoryTTF(jetbrains_font, sizeof(jetbrains_font), 20, &fontCfg);
 
   io.Fonts->Build();
   io.FontDefault = Fonts::JetBrains14;

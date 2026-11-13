@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+#include <atomic>
 
 #include <imgui/imgui.h>
 
@@ -22,6 +23,7 @@ namespace Sponge::Gui
 
   bool InstallHooks();
   void UninstallHooks();
+  void TeardownOnRenderThread(HDC hdc);
 
   void SetupImGuiStyle();
   void ApplyStyleSettings(); // pushes Settings::Style (rounding + colors) into the ImGui style
@@ -39,6 +41,9 @@ namespace Sponge::Gui
     HookGuard() { inside_hook++; }
     ~HookGuard() { inside_hook--; }
   };
+
+  inline std::atomic<bool> teardownRequested{false};
+  inline std::atomic<bool> teardownDone{false};
 
   inline bool IsBindingKey = false;
 

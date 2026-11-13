@@ -67,7 +67,7 @@ Each item has the same layout:
     the wndproc and disable the hooks first, wait until the counter is 0, then wait a few more ms before
     `FreeLibraryAndExitThread`.
 
-- [ ] 🔴 **ImGui/GL teardown runs on the wrong thread and skips steps**
+- [x] 🔴 **ImGui/GL teardown runs on the wrong thread and skips steps**
   - **Where:** `gui/gui.cpp:73-86` (`Gui::UninstallHooks`)
   - **Problem:** It calls `wglMakeCurrent(deviceContext, originalGLContext)` on the module thread while that context is
     current on the game thread (this fails). It never calls `ImGui_ImplOpenGL2_Shutdown`, `ImGui_ImplWin32_Shutdown`
