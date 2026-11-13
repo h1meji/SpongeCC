@@ -79,7 +79,7 @@ public:
   }
 
 private:
-  jobject m_instance;
+  jobject m_instance = nullptr;
 
   inline static jclass s_class = nullptr;
   inline static CMethodID s_getId;

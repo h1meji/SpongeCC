@@ -111,7 +111,7 @@ Each item has the same layout:
 
 ### 1.3 SDK and JNI
 
-- [ ] 🔴 **Uninitialized `m_instance` in SDK default constructors**
+- [x] 🔴 **Uninitialized `m_instance` in SDK default constructors**
   - **Where:** `InventoryPlayer`, `Session`, `Timer`, `GameSettings`, `KeyBinding`, `NetworkPlayerInfo`, `RenderManager`
     (find them with `grep -rn "jobject m_instance;" sdk`)
   - **Problem:** `jobject m_instance;` has no initializer. When the default constructor runs (for example

@@ -94,5 +94,5 @@ public:
   }
 
 private:
-  jobject m_instance;
+  jobject m_instance = nullptr;
 };
