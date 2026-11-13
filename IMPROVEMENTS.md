@@ -75,7 +75,7 @@ Each item has the same layout:
   - **Fix:** Let the render thread do the teardown in its last hooked frame (set a "shutting down" flag, have the hook
     clean up and signal back), then unhook.
 
-- [ ] 🔴 **Hooks stay installed if `Gui::initialized` is still false**
+- [x] 🔴 **Hooks stay installed if `Gui::initialized` is still false**
   - **Where:** `gui/gui.cpp:26`
   - **Problem:** `Gui::Shutdown` returns early when `!initialized`, but `initialized` only becomes true on the first
     hooked frame. If init fails after `Gui::Initialize` (for example in `Modules::Initialize`), or End is pressed before a
@@ -84,7 +84,7 @@ Each item has the same layout:
 
 ### 1.2 Data races that can crash
 
-- [ ] 🔴 **Data race on `Notification::toasts`**
+- [x] 🔴 **Data race on `Notification::toasts`**
   - **Where:** `notification/notification.cpp:25`, callers in `sponge.cpp:90` and the Reach, Spinner and Commands installers
   - **Problem:** `AddNotification` is called from the module thread while `Notification::Render` erases from the same
     vector on the render thread.

@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <mutex>
 
 #include "imgui/imgui.h"
 
@@ -15,5 +16,6 @@ namespace Sponge
     void Render();
 
     inline std::vector<Toast> toasts;
+    inline std::mutex toasts_mutex;
   }
 }

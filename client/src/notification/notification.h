@@ -15,5 +15,6 @@ namespace Sponge
     void Render();
 
     inline std::vector<Toast> toasts;
+    inline std::mutex toasts_mutex;
   }
 }

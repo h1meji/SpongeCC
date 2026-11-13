@@ -3,11 +3,14 @@
 
 void Sponge::Notification::AddNotification(const std::string &message, const ImVec4 &color, float lifetime)
 {
+  std::lock_guard lock(toasts_mutex);
   toasts.emplace_back(message, color, lifetime);
 }
 
 void Sponge::Notification::Render()
 {
+  std::lock_guard lock(toasts_mutex);
+
   const float FADE_DURATION = 1.f;
   const float PADDING = 10.0f;
   const float SPACING = 6.0f;
