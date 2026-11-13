@@ -2,8 +2,6 @@
 
 #include <windows.h>
 
-#include <unordered_map>
-
 namespace Sponge::Keys
 {
   static inline const char *keys[] =
@@ -262,7 +260,7 @@ namespace Sponge::Keys
           "[clear]",
   };
 
-  inline std::unordered_map<int, bool> keyStates;
+  inline std::array<std::atomic<bool>, 256> keyStates;
 
   inline bool IsDown(int key)
   {

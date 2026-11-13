@@ -103,7 +103,7 @@ Each item has the same layout:
     freed memory.
   - **Fix:** Sample on the render thread, or use a mutex or fixed ring buffers.
 
-- [ ] 🔴 **`Keys::keyStates` is an `unordered_map` written from two threads**
+- [x] 🔴 **`Keys::keyStates` is an `unordered_map` written from two threads**
   - **Where:** `util/keys.h:265-300`, `gui/components.h:464`
   - **Problem:** `IsPressed/IsDown` insert into it from the module thread (`UpdateModules`, Reach, AimAssist) and from
     the render thread (`KeybindButton`). Concurrent inserts can corrupt the map.
