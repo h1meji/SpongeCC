@@ -13,8 +13,8 @@ public:
   {
     if (instance != nullptr)
     {
-      m_instance = Sponge::Java::env->NewGlobalRef(instance);
-      Sponge::Java::env->DeleteLocalRef(instance);
+      m_instance = Sponge::Java::Env()->NewGlobalRef(instance);
+      Sponge::Java::Env()->DeleteLocalRef(instance);
     }
   };
 
@@ -22,7 +22,7 @@ public:
   {
     if (m_instance != nullptr)
     {
-      Sponge::Java::env->DeleteGlobalRef(m_instance);
+      Sponge::Java::Env()->DeleteGlobalRef(m_instance);
       m_instance = nullptr;
     }
   }

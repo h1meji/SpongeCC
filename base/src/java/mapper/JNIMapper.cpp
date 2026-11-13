@@ -4,7 +4,7 @@
 #include "util/strings.h"
 #include "java/java.h"
 
-JNIMapper::JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv) : env(env), tiEnv(tiEnv)
+JNIMapper::JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv, JavaVM *vm) : env(env), tiEnv(tiEnv), vm(vm)
 {
   if (!env)
   {
@@ -54,7 +54,7 @@ void JNIMapper::Shutdown()
   for (auto &[key, value] : classes)
   {
     if (value)
-      env->DeleteGlobalRef(value);
+      Env()->DeleteGlobalRef(value);
   }
   classes.clear();
   fields.clear();
@@ -146,8 +146,8 @@ jclass JNIMapper::GetClass(const std::string &className, bool useMappings)
     return nullptr;
   }
 
-  jclass globalClass = static_cast<jclass>(env->NewGlobalRef(localClass));
-  env->DeleteLocalRef(localClass);
+  jclass globalClass = static_cast<jclass>(Env()->NewGlobalRef(localClass));
+  Env()->DeleteLocalRef(localClass);
 
   classes[className] = globalClass;
   classMisses.erase(className);
@@ -227,18 +227,18 @@ CFieldID JNIMapper::GetFieldID(const std::string &className, const std::string &
   jfieldID fieldId;
   if (decodedSig.isStatic)
   {
-    fieldId = env->GetStaticFieldID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
+    fieldId = Env()->GetStaticFieldID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
   }
   else
   {
-    fieldId = env->GetFieldID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
+    fieldId = Env()->GetFieldID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
   }
 
   if (!fieldId)
   {
     // GetFieldID leaves a NoSuchFieldError pending, which breaks every JNI call after it
-    if (env->ExceptionCheck())
-      env->ExceptionClear();
+    if (Env()->ExceptionCheck())
+      Env()->ExceptionClear();
 
     LOG_ERROR("Failed to get field ID '%s' from the class '%s'", fieldName.c_str(), className.c_str());
     fieldMisses.insert(fullName);
@@ -319,18 +319,18 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
   jmethodID methodId;
   if (decodedSig.isStatic)
   {
-    methodId = env->GetStaticMethodID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
+    methodId = Env()->GetStaticMethodID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
   }
   else
   {
-    methodId = env->GetMethodID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
+    methodId = Env()->GetMethodID(clazz, decodedSig.name.c_str(), decodedSig.sig.c_str());
   }
 
   if (!methodId)
   {
     // GetMethodID leaves a NoSuchMethodError pending, which breaks every JNI call after it
-    if (env->ExceptionCheck())
-      env->ExceptionClear();
+    if (Env()->ExceptionCheck())
+      Env()->ExceptionClear();
 
     LOG_ERROR("Failed to get method ID '%s' from the class '%s'", methodName.c_str(), className.c_str());
     methodMisses.insert(fullName);
@@ -340,6 +340,30 @@ CMethodID JNIMapper::GetMethodID(const std::string &className, const std::string
   CMethodID result(methodId, decodedSig.isStatic, clazz);
   methods[fullName] = result;
   return result;
+}
+
+std::string JNIMapper::GetClassPath(const std::string &className)
+{
+  if (!mappings.contains(className) || !mappings[className].contains("name"))
+    return "";
+
+  return mappings[className]["name"].get<std::string>();
+}
+
+std::string JNIMapper::GetMethodName(const std::string &className, const std::string &methodName)
+{
+  if (!mappings.contains(className) || !mappings[className].contains("methods") || !mappings[className]["methods"].contains(methodName))
+    return "";
+
+  return DecodedSig(mappings[className]["methods"][methodName].get<std::string>()).name;
+}
+
+std::string JNIMapper::GetMethodDescriptor(const std::string &className, const std::string &methodName)
+{
+  if (!mappings.contains(className) || !mappings[className].contains("methods") || !mappings[className]["methods"].contains(methodName))
+    return "";
+
+  return DecodedSig(mappings[className]["methods"][methodName].get<std::string>()).sig;
 }
 
 DecodedSig::DecodedSig(std::string encoded)

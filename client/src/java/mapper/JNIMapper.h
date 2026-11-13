@@ -47,7 +47,7 @@ struct CMethodID
 class JNIMapper
 {
 public:
-  JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv);
+  JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv, JavaVM *vm);
   void Shutdown();
 
 public:
@@ -71,9 +71,10 @@ public:
 
 private:
   JNIEnv *env; // the module thread's env
+  JavaVM *vm;
 
   // The current thread's env (a hook thread's env inside JavaHook callbacks), see java/env.h
-  JNIEnv *Env() const { return Sponge::Java::threadEnv ? Sponge::Java::threadEnv : env; }
+  JNIEnv *Env() const { return Sponge::Java::Env(vm); }
 
   jvmtiEnv *tiEnv;
   nlohmann::json mappings;
@@ -100,6 +101,11 @@ inline constexpr bool alwaysFalse = false;
 template <typename T>
 inline T JNIMapper::GetField(CFieldID fieldId, jobject instance)
 {
+  if (!Env())
+  {
+    return T{};
+  }
+
   if (!fieldId.fieldId)
   {
     return T{};
@@ -174,6 +180,11 @@ inline T JNIMapper::GetField(CFieldID fieldId, jobject instance)
 template <typename T>
 inline void JNIMapper::SetField(CFieldID fieldId, T value, jobject instance)
 {
+  if (!Env())
+  {
+    return;
+  }
+
   if (!fieldId.fieldId)
   {
     return;
@@ -247,6 +258,11 @@ inline void JNIMapper::SetField(CFieldID fieldId, T value, jobject instance)
 template <typename T, typename... Args>
 inline T JNIMapper::CallMethod(CMethodID methodId, jobject instance, Args... args)
 {
+  if (!Env())
+  {
+    return T{};
+  }
+
   if (!methodId.methodId)
   {
     return T{};

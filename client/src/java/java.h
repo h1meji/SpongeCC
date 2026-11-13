@@ -38,4 +38,6 @@ namespace Sponge::Java
 
   bool SetupClassLoader();
   void CleanUpClassLoader();
+
+  inline JNIEnv *Env() { return Java::Env(vm); }
 }

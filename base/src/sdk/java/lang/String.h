@@ -15,7 +15,7 @@ public:
 
   String(std::string s)
   {
-    this->m_instance = (jobject)Sponge::Java::env->NewStringUTF(s.c_str());
+    this->m_instance = (jobject)Sponge::Java::Env()->NewStringUTF(s.c_str());
   }
 
   ~String()
@@ -27,8 +27,8 @@ public:
   std::string ToString()
   {
     jstring jstr = (jstring)this->m_instance;
-    const char *nativeStr = Sponge::Java::env->GetStringUTFChars((jstring)this->m_instance, nullptr);
-    Sponge::Java::env->ReleaseStringUTFChars(jstr, nativeStr);
+    const char *nativeStr = Sponge::Java::Env()->GetStringUTFChars((jstring)this->m_instance, nullptr);
+    Sponge::Java::Env()->ReleaseStringUTFChars(jstr, nativeStr);
     return std::string(nativeStr);
   }
 

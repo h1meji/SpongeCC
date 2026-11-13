@@ -116,22 +116,22 @@ bool Sponge::Java::Initialize()
   {
   case LUNAR_1_8_9:
     LOG_INFO("Initializing JNIMapper with Lunar Client 1.8.9 mapping");
-    mapper = std::make_unique<JNIMapper>(lunar_1_8_9, sizeof(lunar_1_8_9), env, tiEnv);
+    mapper = std::make_unique<JNIMapper>(lunar_1_8_9, sizeof(lunar_1_8_9), env, tiEnv, vm);
     LOG_INFO("JNIMapper initialized with Lunar Client 1.8.9 mapping");
     break;
   case VANILLA_1_8_9:
     LOG_INFO("Initializing JNIMapper with Vanilla 1.8.9 mapping");
-    mapper = std::make_unique<JNIMapper>(vanilla_1_8_9, sizeof(vanilla_1_8_9), env, tiEnv);
+    mapper = std::make_unique<JNIMapper>(vanilla_1_8_9, sizeof(vanilla_1_8_9), env, tiEnv, vm);
     LOG_INFO("JNIMapper initialized with Vanilla 1.8.9 mapping");
     break;
   case FORGE_1_8_9:
     LOG_INFO("Initializing JNIMapper with Forge 1.8.9 mapping");
-    mapper = std::make_unique<JNIMapper>(forge_1_8_9, sizeof(forge_1_8_9), env, tiEnv);
+    mapper = std::make_unique<JNIMapper>(forge_1_8_9, sizeof(forge_1_8_9), env, tiEnv, vm);
     LOG_INFO("JNIMapper initialized with Forge 1.8.9 mapping");
     break;
   case FABRIC_1_8_9:
     LOG_INFO("Initializing JNIMapper with Fabric 1.8.9 mapping");
-    mapper = std::make_unique<JNIMapper>(fabric_1_8_9, sizeof(fabric_1_8_9), env, tiEnv);
+    mapper = std::make_unique<JNIMapper>(fabric_1_8_9, sizeof(fabric_1_8_9), env, tiEnv, vm);
     LOG_INFO("JNIMapper initialized with Fabric 1.8.9 mapping");
     break;
   default:
@@ -408,7 +408,7 @@ bool Sponge::Java::SetupClassLoader()
     {
       classLoadersTested++;
 
-      jstring className = Java::env->NewStringUTF("net/minecraft/client/Minecraft");
+      jstring className = env->NewStringUTF("net/minecraft/client/Minecraft");
       jobject minecraftClass = env->CallObjectMethod(threadClassLoader, findClassMethod, className);
 
       if (env->ExceptionCheck())

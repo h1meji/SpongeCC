@@ -48,7 +48,7 @@ Each item has the same layout:
 
 ### 1.1 Threads and shutdown
 
-- [ ] 🔴 **JNI used from the wrong thread when the menu toggles a module or loads a config**
+- [x] 🔴 **JNI used from the wrong thread when the menu toggles a module or loads a config**
   - **Where:** `gui/renderMenu.cpp:574` (`module->Toggle()`), `:281` (`Config::LoadConfig`), `:495` (`ResetToDefaults`)
   - **Problem:** These run on the render thread inside `wglSwapBuffers`. There `Java::threadEnv` is null, so
     `Java::Env()` returns the **module thread's** `JNIEnv`. `Sprint::SetEnabled/Toggle` (`modules/movement/sprint.h:28-38`)

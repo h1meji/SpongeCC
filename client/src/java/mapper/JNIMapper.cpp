@@ -4,7 +4,7 @@
 #include "util/strings.h"
 #include "java/java.h"
 
-JNIMapper::JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv) : env(env), tiEnv(tiEnv)
+JNIMapper::JNIMapper(const uint8_t *data, size_t length, JNIEnv *env, jvmtiEnv *tiEnv, JavaVM *vm) : env(env), tiEnv(tiEnv), vm(vm)
 {
   if (!env)
   {

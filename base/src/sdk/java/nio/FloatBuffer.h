@@ -17,19 +17,19 @@ public:
     std::call_once(initFlag, []()
                    {
       jclass localClazz = Sponge::Java::GetClass("java/nio/FloatBuffer");
-      s_class = static_cast<jclass>(Sponge::Java::env->NewGlobalRef(localClazz));
-      Sponge::Java::env->DeleteLocalRef(localClazz);
+      s_class = static_cast<jclass>(Sponge::Java::Env()->NewGlobalRef(localClazz));
+      Sponge::Java::Env()->DeleteLocalRef(localClazz);
 
-      jmethodID getMethodId = Sponge::Java::env->GetMethodID(s_class, "get", "(I)F");
+      jmethodID getMethodId = Sponge::Java::Env()->GetMethodID(s_class, "get", "(I)F");
       s_getId = CMethodID(getMethodId, false, s_class);
 
-      jmethodID hasArrayMethodId = Sponge::Java::env->GetMethodID(s_class, "hasArray", "()Z");
+      jmethodID hasArrayMethodId = Sponge::Java::Env()->GetMethodID(s_class, "hasArray", "()Z");
       s_hasArrayId = CMethodID(hasArrayMethodId, false, s_class);
 
-      jmethodID arrayMethodId = Sponge::Java::env->GetMethodID(s_class, "array", "()[F");
+      jmethodID arrayMethodId = Sponge::Java::Env()->GetMethodID(s_class, "array", "()[F");
       s_arrayId = CMethodID(arrayMethodId, false, s_class);
 
-      jmethodID arrayOffsetMethodId = Sponge::Java::env->GetMethodID(s_class, "arrayOffset", "()I");
+      jmethodID arrayOffsetMethodId = Sponge::Java::Env()->GetMethodID(s_class, "arrayOffset", "()I");
       s_arrayOffsetId = CMethodID(arrayOffsetMethodId, false, s_class); });
   }
 
@@ -41,7 +41,7 @@ public:
     if (!m_instance)
       return m;
 
-    JNIEnv *env = Sponge::Java::env;
+    JNIEnv *env = Sponge::Java::Env();
     void *directAddress = env->GetDirectBufferAddress(m_instance);
     if (directAddress)
     {

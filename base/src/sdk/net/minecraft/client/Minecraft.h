@@ -59,7 +59,7 @@ public:
       return false;
 
     CFieldID currentScreenF = Sponge::Java::mapper->GetFieldID("Minecraft", "currentScreen");
-    return Sponge::Java::env->IsInstanceOf(Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance()), guiInventoryClass);
+    return Sponge::Java::Env()->IsInstanceOf(Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance()), guiInventoryClass);
   }
 
   MovingObjectPosition GetMovingObjectPosition()

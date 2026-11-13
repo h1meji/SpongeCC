@@ -3,6 +3,7 @@
 #include <jni/jni.h>
 #include <jni/jvmti.h>
 
+#include "java/env.h"
 #include "java/mapper/JNIMapper.h"
 
 namespace Sponge::Java
@@ -16,7 +17,6 @@ namespace Sponge::Java
     FABRIC_1_8_9
   };
 
-  inline JNIEnv *env = nullptr;
   inline jvmtiEnv *tiEnv = nullptr;
   inline JavaVM *vm = nullptr;
   inline bool initialized = false;
@@ -38,4 +38,6 @@ namespace Sponge::Java
 
   bool SetupClassLoader();
   void CleanUpClassLoader();
+
+  inline JNIEnv *Env() { return Java::Env(vm); }
 }
