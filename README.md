@@ -30,7 +30,7 @@
   <a href="#-usage">Usage</a> •
   <a href="#-java-hooks">Java Hooks</a> •
   <a href="#-roadmap">Roadmap</a> •
-  <a href="#%EF%B8%8F-known-issues">Known Issues</a>
+  <!-- <a href="#%EF%B8%8F-known-issues">Known Issues</a> -->
 </p>
 
 ---
@@ -260,6 +260,7 @@ The injector for the client, which will also work for other `.dll` files.
 
 <sub>✅ done · 🚧 planned / in progress</sub>
 
+<!--
 ---
 
 ## ⚠️ Known Issues
@@ -267,9 +268,9 @@ The injector for the client, which will also work for other `.dll` files.
 > [!WARNING]
 > These can't be reliably reproduced yet, so there's no solid fix for now.
 
-- Random crashes can occur when detaching the client.
-- Sometimes the `MovingObjectPosition$MovingObjectType` fields can't be found; reinjecting usually fixes it.
-- UPS can be low when injecting in the main menu and then joining a world/server. Reinjecting usually fixes it, and a warning is shown so you won't miss it.
+- 
+
+--->
 
 ---
 

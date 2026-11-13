@@ -90,7 +90,7 @@ Each item has the same layout:
     vector on the render thread.
   - **Fix:** Guard it with a mutex, or have producers push to a locked queue that `Render` drains.
 
-- [ ] 🔴 **Render thread reads `ClientCache::players` while the module thread replaces it**
+- [x] 🔴 **Render thread reads `ClientCache::players` while the module thread replaces it**
   - **Where:** `modules/visual/playerEsp.h:36-42`, `modules/visual/nametags.h:39-45`, `sdk/clientCache.h:250`
   - **Problem:** The fallback path iterates `ClientCache::players` (a vector of `EntityCache`, which holds a
     `std::string`), while `UpdateTick` does `players = std::move(tempPlayers)`. That is a use-after-free.

@@ -36,9 +36,7 @@ public:
     if (!Sponge::FrameData::valid)
     {
       players.clear();
-      partialTicks = Sponge::ClientCache::renderPartialTicks;
-      for (const EntityCache &plyr : Sponge::ClientCache::players)
-        players.push_back({plyr, plyr.GetRenderPos(Sponge::ClientCache::renderPosition, partialTicks)});
+      Sponge::FrameData::ForceGetPlayers();
     }
 
     for (const Sponge::FrameData::Player &framePlayer : players)
