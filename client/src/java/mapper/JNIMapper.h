@@ -95,6 +95,38 @@ private:
   std::recursive_mutex cacheMutex;
 };
 
+inline bool CheckAndLogException(JNIEnv *env)
+{
+  if (env->ExceptionCheck())
+  {
+    // 1. Grab the exception object
+    jthrowable exception = env->ExceptionOccurred();
+
+    // 2. Clear it BEFORE making any further JNI calls
+    env->ExceptionClear();
+
+    // 3. Call Throwable.toString() to get "ExceptionClass: message"
+    jclass throwableClass = env->GetObjectClass(exception);
+    jmethodID toStringMethod = env->GetMethodID(throwableClass, "toString", "()Ljava/lang/String;");
+    auto messageObj = (jstring)env->CallObjectMethod(exception, toStringMethod);
+
+    const char *messageChars = env->GetStringUTFChars(messageObj, nullptr);
+
+    // Log to stderr (or __android_log_print on Android)
+    std::cerr << "JNI Exception: " << messageChars << std::endl;
+
+    // 4. Clean up local references
+    env->ReleaseStringUTFChars(messageObj, messageChars);
+    env->DeleteLocalRef(messageObj);
+    env->DeleteLocalRef(throwableClass);
+    env->DeleteLocalRef(exception);
+
+    return true;
+  }
+
+  return false;
+}
+
 template <typename>
 inline constexpr bool alwaysFalse = false;
 
@@ -263,9 +295,6 @@ inline T JNIMapper::CallMethod(CMethodID methodId, jobject instance, Args... arg
     return T{};
   }
 
-  // Clear exeptions
-  if (env->ExceptionCheck()) { env->ExceptionClear(); }
-
   if (!methodId.methodId)
   {
     return T{};
@@ -278,63 +307,102 @@ inline T JNIMapper::CallMethod(CMethodID methodId, jobject instance, Args... arg
 
   if constexpr (std::is_same_v<T, jobject>)
   {
-    return methodId.isStatic
-               ? Env()->CallStaticObjectMethod(methodId.clazz, methodId.methodId, args...)
-               : Env()->CallObjectMethod(instance, methodId.methodId, args...);
+    jobject rtn = methodId.isStatic
+                      ? Env()->CallStaticObjectMethod(methodId.clazz, methodId.methodId, args...)
+                      : Env()->CallObjectMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, bool>)
   {
-    return methodId.isStatic
+    bool rtn = methodId.isStatic
                ? Env()->CallStaticBooleanMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallBooleanMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, byte>)
   {
-    return methodId.isStatic
+    byte rtn = methodId.isStatic
                ? Env()->CallStaticByteMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallByteMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, char>)
   {
-    return methodId.isStatic
+    char rtn = methodId.isStatic
                ? Env()->CallStaticCharMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallCharMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, short>)
   {
-    return methodId.isStatic
+    short rtn = methodId.isStatic
                ? Env()->CallStaticShortMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallShortMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, int>)
   {
-    return methodId.isStatic
+    int rtn = methodId.isStatic
                ? Env()->CallStaticIntMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallIntMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, long>)
   {
-    return methodId.isStatic
+    long rtn = methodId.isStatic
                ? Env()->CallStaticLongMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallLongMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, float>)
   {
-    return methodId.isStatic
+    float rtn = methodId.isStatic
                ? Env()->CallStaticFloatMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallFloatMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, double>)
   {
-    return methodId.isStatic
+    double rtn = methodId.isStatic
                ? Env()->CallStaticDoubleMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallDoubleMethod(instance, methodId.methodId, args...);
+
+    if (CheckAndLogException(Env()))
+      return T{};
+    return rtn;
   }
   else if constexpr (std::is_same_v<T, void>)
   {
-    return methodId.isStatic
+    methodId.isStatic
                ? Env()->CallStaticVoidMethod(methodId.clazz, methodId.methodId, args...)
                : Env()->CallVoidMethod(instance, methodId.methodId, args...);
+
+    CheckAndLogException(Env());
+    return;
   }
   else
   {
