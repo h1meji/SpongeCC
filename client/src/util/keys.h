@@ -2,6 +2,9 @@
 
 #include <windows.h>
 
+#include <array>
+#include <utility>
+
 namespace Sponge::Keys
 {
   static inline const char *keys[] =
@@ -260,59 +263,52 @@ namespace Sponge::Keys
           "[clear]",
   };
 
-  inline std::array<std::atomic<bool>, 256> keyStates;
-
-  inline bool IsDown(int key)
+  inline bool Query(int key)
   {
-    bool currentState = GetAsyncKeyState(key) & 0x8000;
-    keyStates[key] = currentState;
-
-    return currentState;
+    return key > 0 && key < 256 && (GetAsyncKeyState(key) & 0x8000);
   }
 
-  inline bool IsUp(int key)
+  inline bool IsDown(int key) { return Query(key); }
+  inline bool IsUp(int key) { return !Query(key); }
+
+  class KeyTracker
   {
-    bool currentState = GetAsyncKeyState(key) & 0x8000;
-    keyStates[key] = currentState;
+  public:
+    bool IsPressed(int key)
+    {
+      auto [cur, prev] = Update(key);
+      return cur && !prev;
+    }
+    bool IsReleased(int key)
+    {
+      auto [cur, prev] = Update(key);
+      return !cur && prev;
+    }
+    bool IsHeld(int key)
+    {
+      auto [cur, prev] = Update(key);
+      return cur && prev;
+    }
+    bool IsIdle(int key)
+    {
+      auto [cur, prev] = Update(key);
+      return !cur && !prev;
+    }
 
-    return !currentState;
-  }
+  private:
+    std::pair<bool, bool> Update(int key)
+    {
+      bool cur = Query(key);
+      if (key <= 0 || key >= 256)
+        return {cur, false};
 
-  inline bool IsPressed(int key)
-  {
-    bool currentState = GetAsyncKeyState(key) & 0x8000;
-    bool prevState = keyStates[key];
-    keyStates[key] = currentState;
+      bool prev = m_states[key];
+      m_states[key] = cur;
+      return {cur, prev};
+    }
 
-    return currentState && !prevState;
-  }
-
-  inline bool IsReleased(int key)
-  {
-    bool currentState = GetAsyncKeyState(key) & 0x8000;
-    bool prevState = keyStates[key];
-    keyStates[key] = currentState;
-
-    return !currentState && prevState;
-  }
-
-  inline bool IsHeld(int key)
-  {
-    bool currentState = GetAsyncKeyState(key) & 0x8000;
-    bool prevState = keyStates[key];
-    keyStates[key] = currentState;
-
-    return currentState && prevState;
-  }
-
-  inline bool IsIdle(int key)
-  {
-    bool currentState = GetAsyncKeyState(key) & 0x8000;
-    bool prevState = keyStates[key];
-    keyStates[key] = currentState;
-
-    return !currentState && !prevState;
-  }
+    std::array<bool, 256> m_states{};
+  };
 
   inline bool IsMouseButtonUp(UINT msg)
   {

@@ -443,6 +443,8 @@ namespace Sponge::Gui::Components
 
   inline bool KeybindButton(const char *label, int &keybind, bool allowMouse, bool allowKeyboard)
   {
+    static Keys::KeyTracker keybindKeys;
+
     ImVec2 framePadding = ImGui::GetStyle().FramePadding;
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(framePadding.x, framePadding.y - 1));
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.f, 0.f, 0.f, 0.f));
@@ -460,8 +462,7 @@ namespace Sponge::Gui::Components
 
       for (int i = 0; i < keys_size; i++)
       {
-        int key = i;
-        if (!Keys::IsPressed(i) || (!allowMouse && Keys::IsMouseButton(i)) || (!allowKeyboard && Keys::IsKeyboardKey(i)))
+        if (!keybindKeys.IsPressed(i) || (!allowMouse && Keys::IsMouseButton(i)) || (!allowKeyboard && Keys::IsKeyboardKey(i)))
           continue;
 
         if (i == VK_ESCAPE)

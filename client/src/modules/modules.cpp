@@ -47,9 +47,10 @@ void Sponge::Modules::Shutdown()
 
 void Sponge::Modules::UpdateModules()
 {
+  static Keys::KeyTracker moduleKeys;
   for (const std::unique_ptr<ModuleBase> &module : m_modules)
   {
-    if (module->GetKey() != 0 && Keys::IsPressed(module->GetKey()) && !Gui::menuOpen)
+    if (module->GetKey() != 0 && moduleKeys.IsPressed(module->GetKey()) && !Gui::menuOpen)
     {
       module->Toggle();
     }
