@@ -126,7 +126,7 @@ Each item has the same layout:
   - **Fix:** Delete the copy constructor and copy assignment and implement move, or stop owning refs in wrappers and
     rely on the local frame.
 
-- [ ] 🔴 **JNI calls are made while a Java exception is pending**
+- [x] 🔴 **JNI calls are made while a Java exception is pending**
   - **Where:** `java/mapper/JNIMapper.h:248-324` (`CallMethod`), `sdk/java/util/List.h:38`
   - **Problem:** `CallMethod` never checks `ExceptionCheck`. Any Java exception stays pending, for example a
     `ConcurrentModificationException` from `World.playerEntities.toArray()` called off the game thread, or an NPE in a getter.

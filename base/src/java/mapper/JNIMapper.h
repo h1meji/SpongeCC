@@ -273,6 +273,9 @@ inline T JNIMapper::CallMethod(CMethodID methodId, jobject instance, Args... arg
     return T{};
   }
 
+  // Clear exeptions
+  if (env->ExceptionCheck()) { env->ExceptionClear(); }
+
   if (!methodId.methodId)
   {
     return T{};

@@ -36,6 +36,8 @@ public:
       return v;
 
     jobjectArray objectArray = static_cast<jobjectArray>(Sponge::Java::mapper->CallMethod<jobject>(s_toArrayId, this->GetInstance()));
+    if (objectArray == nullptr) return v;
+    
     int arraySize = Sponge::Java::Env()->GetArrayLength(objectArray);
 
     for (int i = 0; i < arraySize; i++)
