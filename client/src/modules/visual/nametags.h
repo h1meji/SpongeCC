@@ -35,12 +35,6 @@ public:
 
     // fall back to the client thread data if the render thread could not read this frame
     std::vector<Sponge::FrameData::Player> players = Sponge::FrameData::players;
-    float partialTicks = Sponge::FrameData::partialTicks;
-    if (!Sponge::FrameData::valid)
-    {
-      players.clear();
-      Sponge::FrameData::ForceGetPlayers();
-    }
 
     for (const Sponge::FrameData::Player &framePlayer : players)
     {

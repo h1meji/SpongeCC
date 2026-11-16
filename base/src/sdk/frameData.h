@@ -353,18 +353,4 @@ namespace Sponge::FrameData
     projection = nullptr;
     fieldsResolved = false;
   }
-
-  inline std::vector<Sponge::FrameData::Player> ForceGetPlayers()
-  {
-    using namespace Internal;
-
-    std::vector<Sponge::FrameData::Player> players = {};
-
-    std::lock_guard lock(mutex);
-
-    for (const EntityCache &plyr : Sponge::ClientCache::players)
-      players.push_back({plyr, plyr.GetRenderPos(Sponge::ClientCache::renderPosition, Sponge::ClientCache::renderPartialTicks)});
-  
-    return players;
-  }
 }

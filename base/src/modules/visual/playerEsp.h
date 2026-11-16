@@ -4,10 +4,8 @@
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
 #include "sdk/frameData.h"
-#include "util/keys.h"
 #include "config/settings.h"
 #include "util/camera.h"
-#include <gl/GL.h>
 
 class PlayerESP : public ModuleBase
 {
@@ -25,11 +23,6 @@ public:
 
     // per-frame data from the render thread, client thread data if that could not be read this frame
     std::vector<Sponge::FrameData::Player> players = Sponge::FrameData::players;
-    if (!Sponge::FrameData::valid)
-    {
-      players.clear();
-      Sponge::FrameData::ForceGetPlayers();
-    }
 
     for (const Sponge::FrameData::Player &framePlayer : players)
     {
