@@ -9,6 +9,8 @@
 #include "util/camera.h"
 #include "util/math.h"
 
+#define IN_GAME_COUNT 2
+
 struct EntityCache
 {
   Vector3 pos;
@@ -124,7 +126,19 @@ namespace Sponge::ClientCache
 
   inline bool IsInGame()
   {
-    isInGame = isValid && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
+    // The main menu of OneClient render a fake world with a player inside it.
+    // Because of this, this functions sometimes thinks that the player is in game while it is not and will crash/give errors.
+    static int count = 0;
+
+    bool currentState = isValid && SDK::minecraft->GetThePlayer().GetInstance() != nullptr && SDK::minecraft->GetTheWorld().GetInstance() != nullptr && SDK::minecraft->GetSession().GetInstance() != nullptr && SDK::minecraft->HasNetHandler();
+    if (currentState && count < IN_GAME_COUNT) count++;
+    if (!currentState) count = 0;
+
+    isInGame = count == IN_GAME_COUNT;
+
+    if(isInGame)
+      LOG_DEBUG("IS IN GAME");
+
     return isInGame;
   }
 

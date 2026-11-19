@@ -21,7 +21,8 @@
     "methods": {
       "getDebugFPS": "S|()I|m_10005242",
       "clickMouse": "N|()V|m_16966855",
-      "getSession": "N|()Lnet/minecraft/unmapped/C_87604186;|m_69521290"
+      "getSession": "N|()Lnet/minecraft/unmapped/C_87604186;|m_69521290",
+      "getNetHandler": "N|()Lnet/minecraft/unmapped/C_88014908;|m_55181026"
     }
   },
   "GuiInventory": {
