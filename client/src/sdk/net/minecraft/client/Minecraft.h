@@ -124,11 +124,4 @@ public:
     jobject gameSettingsObj = Sponge::Java::mapper->GetField<jobject>(gameSettingsF, this->GetInstance());
     return GameSettings(gameSettingsObj);
   }
-
-  bool HasNetHandler()
-  {
-    CMethodID getNetHandlerM = Sponge::Java::mapper->GetMethodID("Minecraft", "getSession");
-    jobject netHandlerObj = Sponge::Java::mapper->CallMethod<jobject>(getNetHandlerM, this->GetInstance());
-    return netHandlerObj != nullptr;
-  }
 };
