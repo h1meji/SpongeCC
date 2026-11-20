@@ -124,7 +124,7 @@ namespace Sponge::ClientCache
 
   inline bool IsInGame()
   {
-    isInGame = isValid && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
+    isInGame = isValid && SDK::minecraft->GetThePlayer().GetInstance() != nullptr && !SDK::minecraft->IsInPolyPlusLobbyScreen();
     return isInGame;
   }
 

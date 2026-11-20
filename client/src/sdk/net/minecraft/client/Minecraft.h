@@ -61,7 +61,20 @@ public:
       return false;
 
     CFieldID currentScreenF = Sponge::Java::mapper->GetFieldID("Minecraft", "currentScreen");
-    return Sponge::Java::Env()->IsInstanceOf(Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance()), guiInventoryClass);
+    jobject currentScreen = Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance());
+    return currentScreen && Sponge::Java::Env()->IsInstanceOf(currentScreen, guiInventoryClass);
+  }
+
+  bool IsInPolyPlusLobbyScreen()
+  {
+    jclass lobbyScreenClass = Sponge::Java::GetClass("org/polyfrost/polyplus/client/gui/PolyPlusLobbyScreen");
+    LOG_DEBUG("lobbyScreenClass: %p", lobbyScreenClass);
+    if (!lobbyScreenClass)
+      return false;
+
+    CFieldID currentScreenF = Sponge::Java::mapper->GetFieldID("Minecraft", "currentScreen");
+    jobject currentScreen = Sponge::Java::mapper->GetField<jobject>(currentScreenF, this->GetInstance());
+    return currentScreen && Sponge::Java::Env()->IsInstanceOf(currentScreen, lobbyScreenClass);
   }
 
   MovingObjectPosition GetMovingObjectPosition()

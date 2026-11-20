@@ -74,7 +74,7 @@ namespace Sponge::ClientCache
 
   inline bool Validate()
   {
-    isValid = SDK::minecraft->GetInstance() != nullptr && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
+    isValid = SDK::minecraft->GetInstance() != nullptr && SDK::minecraft->GetThePlayer().GetInstance() != nullptr && !SDK::minecraft->IsInPolyPlusLobbyScreen();
     return isValid;
   }
 
