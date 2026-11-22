@@ -5,6 +5,7 @@
 #include <chrono>
 
 #include "sdk/sdk.h"
+#include "sdk/org/polyfrost/polyplus/client/lobby/LobbyScene.h"
 #include "util/geometry.h"
 #include "util/camera.h"
 #include "util/math.h"
@@ -32,6 +33,8 @@ struct EntityCache
   float limbSwingAmount = 0.f;
   float prevLimbSwingAmount = 0.f;
   bool isSneaking = false;
+
+  bool pp_isLocal = false;
 
   EntityCache(Vector3 pos, Vector3 lastTickPos, float eyeHeight, float height, float width, std::string name, float health, float maxHealth, Vector2 angels, int hurtTime, Vector2 prevAngles, float bodyYaw, float prevBodyYaw, float headYaw, float prevHeadYaw, float limbSwing, float limbSwingAmount, float prevLimbSwingAmount, bool isSneaking)
       : pos(pos), lastTickPos(lastTickPos), eyeHeight(eyeHeight), height(height), width(width), name(name), health(health), maxHealth(maxHealth), angles(angels), hurtTime(hurtTime), prevAngles(prevAngles), bodyYaw(bodyYaw), prevBodyYaw(prevBodyYaw), headYaw(headYaw), prevHeadYaw(prevHeadYaw), limbSwing(limbSwing), limbSwingAmount(limbSwingAmount), prevLimbSwingAmount(prevLimbSwingAmount), isSneaking(isSneaking)
@@ -74,6 +77,7 @@ namespace Sponge::ClientCache
 {
   inline bool isValid = false;
   inline bool isInGame = false;
+  inline bool isInLobby = false;
 
   inline float fps = 0.f;
   inline float ping = 0.f;
@@ -119,12 +123,15 @@ namespace Sponge::ClientCache
   {
     isValid = SDK::minecraft->GetInstance() != nullptr;
     isInGame = isValid == false ? false : isInGame; // prob wont call "IsInGame()" if game isnt valid, so prevent "isInGame" from being true.
+    isInLobby = isValid == false ? false : isInLobby;
     return isValid;
   }
 
+  // Also updates isInLobby.
   inline bool IsInGame()
   {
-    isInGame = isValid && SDK::minecraft->GetThePlayer().GetInstance() != nullptr && !SDK::minecraft->IsInPolyPlusLobbyScreen();
+    isInLobby = isValid && SDK::minecraft->IsInPolyPlusLobbyScreen();
+    isInGame = isValid && !isInLobby && SDK::minecraft->GetThePlayer().GetInstance() != nullptr;
     return isInGame;
   }
 
@@ -218,6 +225,83 @@ namespace Sponge::ClientCache
       players.clear();
       lastTickUpdate = {}; // the first update back in game rebuilds everything
     }
+
+    enum class Source
+    {
+      None,
+      World,
+      Lobby,
+    };
+    inline Source lastSource = Source::None;
+
+    inline int lobbyLocalIndex = -1;
+  }
+
+  inline void UpdateCamera()
+  {
+    renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
+
+    if (!matricesFromRenderThread)
+    {
+      Matrix4 newModelView = SDK::activeRenderInfo->GetModelView();
+      Matrix4 newProjection = SDK::activeRenderInfo->GetProjection();
+      if (IsWorldProjection(newProjection))
+      {
+        modelView = newModelView;
+        projection = newProjection;
+      }
+    }
+
+    RenderManager renderManager = SDK::minecraft->GetRenderManager();
+    renderPosition = renderManager.GetRenderPos();
+    viewerPosition = renderManager.GetViewerPos();
+  }
+
+  // Lobby, once per tick: rebuilds "players" from PolyPlus's lobby avatars.
+  inline void UpdateLobbyTick()
+  {
+    Internal::ReleaseTracked();
+    Internal::lobbyLocalIndex = -1;
+    player = EntityCache();
+
+    std::vector<EntityCache> tempPlayers;
+    for (LobbyAvatar avatar : LobbyScene::GetAvatars())
+    {
+      // leaving / faded out, PolyPlus removes it from the list shortly
+      if (avatar.IsDismissed())
+        continue;
+
+      EntityCache entity(avatar);
+      std::string displayName = avatar.GetDisplayName();
+      if (!displayName.empty())
+        entity.name = displayName;
+      entity.pp_isLocal = avatar.IsLocal();
+
+      if (entity.pp_isLocal && Internal::lobbyLocalIndex < 0)
+      {
+        Internal::lobbyLocalIndex = (int)tempPlayers.size();
+        player = entity;
+      }
+
+      tempPlayers.push_back(entity);
+      Internal::trackedRefs.push_back(Java::env->NewGlobalRef(avatar.GetInstance()));
+      playerRefs.push_back(Java::env->NewGlobalRef(avatar.GetInstance()));
+    }
+    players = std::move(tempPlayers);
+    playerListChanged = true;
+  }
+
+  // Lobby, between ticks: only movement.
+  inline void UpdateLobbyMotion()
+  {
+    if (!Internal::ResolveMotionFields())
+      return;
+
+    for (size_t i = 0; i < players.size() && i < Internal::trackedRefs.size(); i++)
+      Internal::ReadMotion(Internal::trackedRefs[i], players[i]);
+
+    if (Internal::lobbyLocalIndex >= 0 && Internal::lobbyLocalIndex < (int)players.size())
+      player = players[Internal::lobbyLocalIndex];
   }
 
   // Once per tick: the player list and everything that doesn't change between ticks.
@@ -305,9 +389,36 @@ namespace Sponge::ClientCache
       username = SDK::minecraft->GetSession().GetUsername();
     }
 
-    if (!IsInGame())
+    IsInGame();
+    Internal::Source source = isInGame ? Internal::Source::World : isInLobby ? Internal::Source::Lobby : Internal::Source::None;
+    if (source != Internal::lastSource)
     {
       Internal::ClearPlayers();
+      Internal::lastSource = source;
+      Internal::lastTickUpdate = now;
+      tick = true;
+    }
+
+    if (source == Internal::Source::None)
+    {
+      Internal::ClearPlayers();
+      return;
+    }
+
+    if (source == Internal::Source::Lobby)
+    {
+      isInGui = true;
+      isInInventory = false;
+      isLookingAtBlock = false;
+      lookedAtEntity = Entity();
+      isLookingAtEntity = false;
+
+      UpdateCamera();
+
+      if (tick)
+        UpdateLobbyTick();
+      else
+        UpdateLobbyMotion();
       return;
     }
 
@@ -321,24 +432,7 @@ namespace Sponge::ClientCache
     lookedAtEntity = movingObjectPos.GetEntityHit();
     isLookingAtEntity = lookedAtEntity.GetInstance() != nullptr;
 
-    renderPartialTicks = SDK::minecraft->GetTimer().GetRenderPartialTicks();
-
-    if (!matricesFromRenderThread)
-    {
-      Matrix4 newModelView = SDK::activeRenderInfo->GetModelView();
-      Matrix4 newProjection = SDK::activeRenderInfo->GetProjection();
-      if (IsWorldProjection(newProjection))
-      {
-        modelView = newModelView;
-        projection = newProjection;
-      }
-    }
-
-    // The modelview matrix from ActiveRenderInfo is relative to the interpolated viewer position (RenderManager.renderPos).
-    // Eye height, view bobbing and the third person camera offset are already part of that matrix.
-    RenderManager renderManager = SDK::minecraft->GetRenderManager();
-    renderPosition = renderManager.GetRenderPos();
-    viewerPosition = renderManager.GetViewerPos();
+    UpdateCamera();
 
     // Inventory
     handItem = thePlayer.GetInventoryPlayer().GetCurrentItem();

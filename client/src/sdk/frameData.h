@@ -198,14 +198,16 @@ namespace Sponge::FrameData
   {
     using namespace Internal;
 
-    bool republish = !ClientCache::isInGame || ClientCache::playerListChanged;
+    // in the PolyPlus lobby "players" holds the lobby avatars, handled the same way as world players
+    bool active = ClientCache::isInGame || ClientCache::isInLobby;
+    bool republish = !active || ClientCache::playerListChanged;
     ClientCache::playerListChanged = false;
 
     std::vector<std::pair<jobject, EntityCache>> newPlayers;
     std::vector<jobject> refs;
     refs.swap(ClientCache::playerRefs);
 
-    if (ClientCache::isInGame && refs.size() == ClientCache::players.size())
+    if (active && refs.size() == ClientCache::players.size())
     {
       for (size_t i = 0; i < refs.size(); i++)
         newPlayers.push_back({refs[i], ClientCache::players[i]});

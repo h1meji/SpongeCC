@@ -10,6 +10,7 @@
 #include "sdk/net/minecraft/util/Timer.h"
 #include "sdk/net/minecraft/util/Session.h"
 #include "sdk/net/minecraft/client/settings/GameSettings.h"
+#include "sdk/org/polyfrost/polyplus/PolyPlus.h"
 
 class Minecraft
 {
@@ -67,8 +68,9 @@ public:
 
   bool IsInPolyPlusLobbyScreen()
   {
-    jclass lobbyScreenClass = Sponge::Java::GetClass("org/polyfrost/polyplus/client/gui/PolyPlusLobbyScreen");
-    LOG_DEBUG("lobbyScreenClass: %p", lobbyScreenClass);
+    // cached global ref, a miss (PolyPlus not installed / screen not loaded yet) is only retried every 2 seconds
+    static PolyPlus::LazyClass s_lobbyScreenClass{"org/polyfrost/polyplus/client/gui/PolyPlusLobbyScreen"};
+    jclass lobbyScreenClass = s_lobbyScreenClass.Get();
     if (!lobbyScreenClass)
       return false;
 

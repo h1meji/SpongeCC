@@ -70,7 +70,7 @@ public:
 
   void RenderOverlay()
   {
-    if (!Sponge::ClientCache::isInGame)
+    if (!Sponge::ClientCache::isInGame && !Sponge::ClientCache::isInLobby)
       return;
 
     auto drawList = ImGui::GetBackgroundDrawList();

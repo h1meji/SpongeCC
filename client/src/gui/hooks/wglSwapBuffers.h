@@ -121,7 +121,7 @@ namespace Sponge::Gui
                      ImGuiWindowFlags_NoBackground);
 
     // read per-frame game state here, on the game thread, so the overlay matches the frame on screen
-    if (ClientCache::isInGame)
+    if (ClientCache::isInGame || ClientCache::isInLobby)
       FrameData::Update();
 
     RenderOverlay();
