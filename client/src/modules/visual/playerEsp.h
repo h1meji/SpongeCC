@@ -303,17 +303,48 @@ private:
     float leftArmX = cosf(swing * 0.6662f) * swingAmount + (sneak ? 0.4f : 0.f);
     float rightLegX = cosf(swing * 0.6662f) * 1.4f * swingAmount;
     float leftLegX = cosf(swing * 0.6662f + (float)PI) * 1.4f * swingAmount;
+    float rightArmY = 0.f, rightArmZ = 0.f, leftArmY = 0.f;
+
+    // arm swing (attacking / using an item), same interpolation as EntityLivingBase.getSwingProgress
+    float swingDelta = plyr.swingProgress - plyr.prevSwingProgress;
+    if (swingDelta < 0.f)
+      swingDelta += 1.f;
+    float swingProgress = plyr.prevSwingProgress + swingDelta * partialTicks;
+
+    // the torso twists with the swing, the shoulders move with it
+    float bodyY = sinf(sqrtf(swingProgress) * (float)PI * 2.f) * 0.2f;
+    Vector3 rightArmPivot(-cosf(bodyY) * 5.f, 2.f, sinf(bodyY) * 5.f);
+    Vector3 leftArmPivot(cosf(bodyY) * 5.f, 2.f, -sinf(bodyY) * 5.f);
+    if (swingProgress > 0.f)
+    {
+      float eased = 1.f - swingProgress;
+      eased = 1.f - eased * eased * eased * eased;
+      float lift = sinf(eased * (float)PI);
+      float headFollow = sinf(swingProgress * (float)PI) * -(headX - 0.7f) * 0.75f;
+
+      rightArmX -= lift * 1.2f + headFollow;
+      rightArmY += bodyY * 3.f;
+      rightArmZ += sinf(swingProgress * (float)PI) * -0.4f;
+      leftArmX += bodyY;
+      leftArmY += bodyY;
+    }
 
     auto rotX = [](Vector3 v, float a)
     { return Vector3(v.x, v.y * cosf(a) - v.z * sinf(a), v.y * sinf(a) + v.z * cosf(a)); };
     auto rotY = [](Vector3 v, float a)
     { return Vector3(v.x * cosf(a) + v.z * sinf(a), v.y, -v.x * sinf(a) + v.z * cosf(a)); };
+    auto rotZ = [](Vector3 v, float a)
+    { return Vector3(v.x * cosf(a) - v.y * sinf(a), v.x * sinf(a) + v.y * cosf(a), v.z); };
+    auto rotPart = [&](Vector3 v, float x, float y, float z)
+    { return rotZ(rotY(rotX(v, x), y), z); };
 
     // model space (pixels, y down) -> world space relative to the render position
+    // modelScale: extra scale PolyPlus applies in preRenderCallback (lobby avatars), around the feet like 0.9375
     float yawRad = Math::DegToRadiants(180.f - bodyYaw);
+    float scale = 0.9375f * plyr.modelScale;
     auto toWorld = [&](Vector3 m)
     {
-      Vector3 v = (m / 16.f + Vector3(0.f, -1.5078125f + (sneak ? 0.2f : 0.f), 0.f)) * 0.9375f;
+      Vector3 v = (m / 16.f + Vector3(0.f, -1.5078125f + (sneak ? 0.2f : 0.f), 0.f)) * scale;
       v = rotY(Vector3(-v.x, -v.y, v.z), yawRad);
       return feet + v + Vector3(0.f, sneak ? -0.125f : 0.f, 0.f);
     };
@@ -321,11 +352,10 @@ private:
     Vector3 headPivot(0.f, sneak ? 1.f : 0.f, 0.f);
     Vector3 headTop = headPivot + rotY(rotX(Vector3(0.f, -8.f, 0.f), headX), headY);
 
-    // arms rotate around an axis through these points, so they stay put
-    Vector3 rightShoulder(-6.f, 2.f, 0.f);
-    Vector3 leftShoulder(6.f, 2.f, 0.f);
-    Vector3 rightHand = rightShoulder + rotX(Vector3(0.f, 10.f, 0.f), rightArmX);
-    Vector3 leftHand = leftShoulder + rotX(Vector3(0.f, 10.f, 0.f), leftArmX);
+    Vector3 rightShoulder = rightArmPivot + rotPart(Vector3(-1.f, 0.f, 0.f), rightArmX, rightArmY, rightArmZ);
+    Vector3 leftShoulder = leftArmPivot + rotPart(Vector3(1.f, 0.f, 0.f), leftArmX, leftArmY, 0.f);
+    Vector3 rightHand = rightArmPivot + rotPart(Vector3(-1.f, 10.f, 0.f), rightArmX, rightArmY, rightArmZ);
+    Vector3 leftHand = leftArmPivot + rotPart(Vector3(1.f, 10.f, 0.f), leftArmX, leftArmY, 0.f);
 
     float legY = sneak ? 9.f : 12.f;
     float legZ = sneak ? 4.f : 0.f;

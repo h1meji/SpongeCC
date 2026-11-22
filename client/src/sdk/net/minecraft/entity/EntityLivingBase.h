@@ -132,8 +132,26 @@ public:
   {
     if (this->GetInstance() == nullptr)
       return 0;
-    
+
     CFieldID hurtTimeF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "hurtTime");
     return Sponge::Java::mapper->GetField<int>(hurtTimeF, this->GetInstance());
+  }
+
+  float GetSwingProgress()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0.f;
+
+    CFieldID swingProgressF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "swingProgress");
+    return Sponge::Java::mapper->GetField<float>(swingProgressF, this->GetInstance());
+  }
+
+  float GetPrevSwingProgress()
+  {
+    if (this->GetInstance() == nullptr)
+      return 0.f;
+
+    CFieldID prevSwingProgressF = Sponge::Java::mapper->GetFieldID("EntityLivingBase", "prevSwingProgress");
+    return Sponge::Java::mapper->GetField<float>(prevSwingProgressF, this->GetInstance());
   }
 };

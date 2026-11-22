@@ -45,6 +45,14 @@ public:
     return Sponge::Java::mapper->CallMethod<bool>(s_getDismissed, this->GetInstance());
   }
 
+  // Render scale PolyPlus applies to the model (fade in / out, while dragged), 1 when it can't be read.
+  float GetScale()
+  {
+    if (!this->GetInstance() || !Init())
+      return 1.f;
+    return Sponge::Java::mapper->CallMethod<float>(s_getScale, this->GetInstance());
+  }
+
   static jclass GetClass()
   {
     return Init() ? s_class.clazz : nullptr;
@@ -70,6 +78,8 @@ private:
       s_lobbyDisplayName = CMethodID(env->GetMethodID(s_class.clazz, "lobbyDisplayName", "()Ljava/lang/String;"), false, s_class.clazz);
       s_getDismissed = CMethodID(env->GetMethodID(s_class.clazz, "getDismissed", "()Z"), false, s_class.clazz);
       CheckAndLogException(env);
+      s_getScale = CMethodID(env->GetMethodID(s_class.clazz, "getScale", "()F"), false, s_class.clazz);
+      CheckAndLogException(env);
     }
     return true;
   }
@@ -78,4 +88,5 @@ private:
   inline static CMethodID s_lobbyLocal;
   inline static CMethodID s_lobbyDisplayName;
   inline static CMethodID s_getDismissed;
+  inline static CMethodID s_getScale;
 };

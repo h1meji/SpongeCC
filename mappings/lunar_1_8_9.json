@@ -125,7 +125,9 @@
       "limbSwing": "N|F|limbSwing",
       "limbSwingAmount": "N|F|limbSwingAmount",
       "prevLimbSwingAmount": "N|F|prevLimbSwingAmount",
-      "hurtTime": "N|I|hurtTime"
+      "hurtTime": "N|I|hurtTime",
+      "swingProgress": "N|F|swingProgress",
+      "prevSwingProgress": "N|F|prevSwingProgress"
     },
     "methods": {
       "getHealth": "N|()F|getHealth",

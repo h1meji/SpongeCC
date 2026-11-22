@@ -125,7 +125,9 @@
       "limbSwing": "N|F|f_00715684",
       "limbSwingAmount": "N|F|f_18020014",
       "prevLimbSwingAmount": "N|F|f_47083104",
-      "hurtTime": "N|I|f_51635995"
+      "hurtTime": "N|I|f_51635995",
+      "swingProgress": "N|F|f_19026405",
+      "prevSwingProgress": "N|F|f_67244135"
     },
     "methods": {
       "getHealth": "N|()F|m_09697920",

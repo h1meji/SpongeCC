@@ -125,7 +125,9 @@
       "limbSwing": "N|F|field_70754_ba",
       "limbSwingAmount": "N|F|field_70721_aZ",
       "prevLimbSwingAmount": "N|F|field_70722_aY",
-      "hurtTime": "N|I|field_70737_aN"
+      "hurtTime": "N|I|field_70737_aN",
+      "swingProgress": "N|F|field_70733_aJ",
+      "prevSwingProgress": "N|F|field_70732_aI"
     },
     "methods": {
       "getHealth": "N|()F|func_110143_aJ",

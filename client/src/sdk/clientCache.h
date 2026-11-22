@@ -33,6 +33,9 @@ struct EntityCache
   float limbSwingAmount = 0.f;
   float prevLimbSwingAmount = 0.f;
   bool isSneaking = false;
+  float swingProgress = 0.f;
+  float prevSwingProgress = 0.f;
+  float modelScale = 1.f; // render scale of the model, PolyPlus lobby avatars shrink / grow (fade in and out, dragging)
 
   bool pp_isLocal = false;
 
@@ -62,6 +65,8 @@ struct EntityCache
     this->limbSwingAmount = plyr.GetLimbSwingAmount();
     this->prevLimbSwingAmount = plyr.GetPrevLimbSwingAmount();
     this->isSneaking = plyr.IsSneaking();
+    this->swingProgress = plyr.GetSwingProgress();
+    this->prevSwingProgress = plyr.GetPrevSwingProgress();
   }
 
   EntityCache() {}
@@ -152,6 +157,7 @@ namespace Sponge::ClientCache
       jfieldID yaw, pitch, prevYaw, prevPitch;
       jfieldID bodyYaw, prevBodyYaw, headYaw, prevHeadYaw;
       jfieldID limbSwing, limbSwingAmount, prevLimbSwingAmount;
+      jfieldID swingProgress, prevSwingProgress;
     };
     inline MotionFields motionFields{};
     inline bool motionResolved = false;
@@ -174,6 +180,7 @@ namespace Sponge::ClientCache
           id("EntityLivingBase", "renderYawOffset"), id("EntityLivingBase", "prevRenderYawOffset"),
           id("EntityLivingBase", "rotationYawHead"), id("EntityLivingBase", "prevRotationYawHead"),
           id("EntityLivingBase", "limbSwing"), id("EntityLivingBase", "limbSwingAmount"), id("EntityLivingBase", "prevLimbSwingAmount"),
+          id("EntityLivingBase", "swingProgress"), id("EntityLivingBase", "prevSwingProgress"),
       };
 
       const MotionFields &f = motionFields;
@@ -210,6 +217,8 @@ namespace Sponge::ClientCache
       readFloat(f.limbSwing, e.limbSwing);
       readFloat(f.limbSwingAmount, e.limbSwingAmount);
       readFloat(f.prevLimbSwingAmount, e.prevLimbSwingAmount);
+      readFloat(f.swingProgress, e.swingProgress);
+      readFloat(f.prevSwingProgress, e.prevSwingProgress);
     }
 
     inline void ReleaseTracked()
@@ -276,6 +285,7 @@ namespace Sponge::ClientCache
       if (!displayName.empty())
         entity.name = displayName;
       entity.pp_isLocal = avatar.IsLocal();
+      entity.modelScale = avatar.GetScale();
 
       if (entity.pp_isLocal && Internal::lobbyLocalIndex < 0)
       {

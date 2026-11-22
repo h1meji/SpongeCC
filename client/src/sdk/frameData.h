@@ -42,6 +42,7 @@ namespace Sponge::FrameData
       jfieldID renderYawOffset, prevRenderYawOffset;
       jfieldID rotationYawHead, prevRotationYawHead;
       jfieldID limbSwing, limbSwingAmount, prevLimbSwingAmount;
+      jfieldID swingProgress, prevSwingProgress;
       jfieldID renderPartialTicks;
       jfieldID renderPosX, renderPosY, renderPosZ;
     };
@@ -82,6 +83,7 @@ namespace Sponge::FrameData
           id("EntityLivingBase", "renderYawOffset", false), id("EntityLivingBase", "prevRenderYawOffset", false),
           id("EntityLivingBase", "rotationYawHead", false), id("EntityLivingBase", "prevRotationYawHead", false),
           id("EntityLivingBase", "limbSwing", false), id("EntityLivingBase", "limbSwingAmount", false), id("EntityLivingBase", "prevLimbSwingAmount", false),
+          id("EntityLivingBase", "swingProgress", false), id("EntityLivingBase", "prevSwingProgress", false),
           id("Timer", "renderPartialTicks", true),
           id("RenderManager", "renderPosX", true), id("RenderManager", "renderPosY", true), id("RenderManager", "renderPosZ", true),
       };
@@ -341,6 +343,8 @@ namespace Sponge::FrameData
       readPose(f.limbSwing, e.limbSwing);
       readPose(f.limbSwingAmount, e.limbSwingAmount);
       readPose(f.prevLimbSwingAmount, e.prevLimbSwingAmount);
+      readPose(f.swingProgress, e.swingProgress);
+      readPose(f.prevSwingProgress, e.prevSwingProgress);
 
       players.push_back(p);
     }
