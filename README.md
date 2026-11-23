@@ -26,11 +26,11 @@
 <p align="center">
   <a href="#-features">Features</a> •
   <a href="#-projects">Projects</a> •
-  <a href="#-building">Building</a> •
+  <a href="%EF%B8%8F-building">Building</a> •
   <a href="#-usage">Usage</a> •
   <a href="#-java-hooks">Java Hooks</a> •
-  <a href="#-roadmap">Roadmap</a> •
-  <!-- <a href="#%EF%B8%8F-known-issues">Known Issues</a> -->
+  <a href="%EF%B8%8F-roadmap">Roadmap</a> <!-- •
+  <a href="#%EF%B8%8F-known-issues">Known Issues</a> -->
 </p>
 
 ---
