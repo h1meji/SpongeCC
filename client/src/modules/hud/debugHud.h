@@ -16,6 +16,11 @@ class DebugHUD : public ModuleBase
 public:
   void Update()
   {
+  }
+
+  void RenderOverlay() {};
+  void RenderHud()
+  {
     // update vars
     uint64_t now = GetTickCount64();
     if (now - lastSampleTime >= 250)
@@ -43,11 +48,8 @@ public:
       pingV.push_back(Sponge::ClientCache::ping);
       tpsV.push_back(Sponge::ClientCache::tps);
     }
-  }
 
-  void RenderOverlay() {};
-  void RenderHud()
-  {
+    // DRAWING
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
     
     ImGui::SetNextWindowSize(ImVec2(0.f, 0.f));

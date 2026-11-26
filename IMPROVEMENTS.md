@@ -96,7 +96,7 @@ Each item has the same layout:
     `std::string`), while `UpdateTick` does `players = std::move(tempPlayers)`. That is a use-after-free.
   - **Fix:** Publish the fallback data through `FrameData` under its mutex, or drop the fallback.
 
-- [ ] 🔴 **Data race in the DebugHUD graphs**
+- [x] 🔴 **Data race in the DebugHUD graphs**
   - **Where:** `modules/hud/debugHud.h:34-44`, `gui/components.h:34-35`
   - **Problem:** `DebugHUD::Update` (module thread) calls `push_back` on `cpuV`, `upsV`, ... while `RenderHud` →
     `DrawMiniGraph` (render thread) reads and `erase`s the same vectors. A reallocation during `PlotLines` reads
