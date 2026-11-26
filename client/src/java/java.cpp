@@ -253,7 +253,9 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
     if (minecraftClass)
     {
       jfieldID theMinecraftField = env->GetStaticFieldID(minecraftClass, theMinecraftDec.name.c_str(), theMinecraftDec.sig.c_str());
+      if (env->ExceptionCheck()) env->ExceptionClear();
       jfieldID launchedVersionField = env->GetFieldID(minecraftClass, launchedVersionDec.name.c_str(), launchedVersionDec.sig.c_str());
+      if (env->ExceptionCheck()) env->ExceptionClear();
       if (theMinecraftField && launchedVersionField)
       {
         jobject theMinecraftObj = env->GetStaticObjectField(minecraftClass, theMinecraftField);
@@ -265,13 +267,22 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
             const char *chars = env->GetStringUTFChars(launchedVersionStrObj, nullptr);
             std::string launchedVersionStr(chars);
             env->ReleaseStringUTFChars(launchedVersionStrObj, chars);
+
+            env->DeleteLocalRef(minecraftClass);
+            env->DeleteLocalRef(theMinecraftObj);
+            env->DeleteLocalRef(launchedVersionStrObj);
             return launchedVersionStr;
           }
+
+          env->DeleteLocalRef(launchedVersionStrObj);
         }
+
+        env->DeleteLocalRef(theMinecraftObj);
       }
     }
-  }
 
+    env->DeleteLocalRef(minecraftClass);
+  }
   return "";
 }
 

@@ -134,7 +134,7 @@ Each item has the same layout:
   - **Fix:** After the call in `CallMethod`: `if (env->ExceptionCheck()) { env->ExceptionClear(); return T{}; }`
     (optionally log once per method). Null-check `objectArray` in `List::ToVector`.
 
-- [ ] 🔴 **`Java::CheckVersion` leaves `NoSuchFieldError` pending**
+- [x] 🔴 **`Java::CheckVersion` leaves `NoSuchFieldError` pending**
   - **Where:** `java/java.cpp:250-251`
   - **Problem:** On a non-Lunar game, `GetStaticFieldID` for the Lunar names fails and the exception is never cleared.
     The vanilla and Forge checks that follow then run with an exception pending.
