@@ -74,7 +74,6 @@ bool Sponge::Java::Initialize()
   if (env == nullptr)
   {
     LOG_ERROR("Java environment is null after successful attachment");
-    vm->DestroyJavaVM();
     return false;
   }
 

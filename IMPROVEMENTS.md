@@ -141,7 +141,7 @@ Each item has the same layout:
   - **Fix:** Call `ExceptionClear()` after each failed lookup, and delete `minecraftClass`, `theMinecraftObj` and the
     string local refs.
 
-- [ ] 🔴 **`vm->DestroyJavaVM()` on an error path**
+- [x] 🔴 **`vm->DestroyJavaVM()` on an error path**
   - **Where:** `java/java.cpp:77`
   - **Problem:** This tries to shut down the game's own JVM.
   - **Fix:** Remove it and just `return false`.
