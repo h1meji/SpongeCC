@@ -1,5 +1,7 @@
 #include "JNIMapper.h"
 
+#include <string_view>
+
 #include "util/logger.h"
 #include "util/strings.h"
 #include "java/java.h"
@@ -366,10 +368,23 @@ std::string JNIMapper::GetMethodDescriptor(const std::string &className, const s
   return DecodedSig(mappings[className]["methods"][methodName].get<std::string>()).sig;
 }
 
+// Encoded format: "S|<signature>|<name>" for static members, anything else in the first field for instance members
 DecodedSig::DecodedSig(std::string encoded)
 {
-  std::string isStatic = Strings::Split(encoded.c_str(), "|", 0);
-  this->isStatic = isStatic == "S";
-  this->sig = Strings::Split(encoded.c_str(), "|", 1);
-  this->name = Strings::Split(encoded.c_str(), "|", 2);
+  std::string_view rest(encoded);
+  std::string_view parts[3];
+
+  for (std::string_view &part : parts)
+  {
+    size_t bar = rest.find('|');
+    part = rest.substr(0, bar);
+    rest = bar == std::string_view::npos ? std::string_view{} : rest.substr(bar + 1);
+  }
+
+  this->isStatic = parts[0] == "S";
+  this->sig = std::string(parts[1]);
+  this->name = std::string(parts[2]);
+
+  if (this->sig.empty() || this->name.empty())
+    LOG_WARNING("Malformed mapping signature: \"%s\"", encoded.c_str());
 }

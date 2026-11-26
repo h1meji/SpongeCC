@@ -152,7 +152,7 @@ Each item has the same layout:
     next lookup crashes.
   - **Fix:** Also check `tiEnv` before calling `GetLoadedClasses`.
 
-- [ ] 🔴 **`Strings::Split` can return `nullptr`, and `DecodedSig` builds a `std::string` from it**
+- [x] 🔴 **`Strings::Split` can return `nullptr`, and `DecodedSig` builds a `std::string` from it**
   - **Where:** `util/strings.h:44-66`, `java/mapper/JNIMapper.cpp:350-356`
   - **Problem:** A malformed mapping entry means `std::string(nullptr)`, which is UB. The `malloc`'d result is also never
     freed (see [section 4](#4-memory-and-resource-leaks)).
