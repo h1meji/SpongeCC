@@ -146,7 +146,7 @@ Each item has the same layout:
   - **Problem:** This tries to shut down the game's own JVM.
   - **Fix:** Remove it and just `return false`.
 
-- [ ] 🔴 **`Java::GetClass` dereferences `tiEnv` without a null check**
+- [x] 🔴 **`Java::GetClass` dereferences `tiEnv` without a null check**
   - **Where:** `java/java.cpp:185-190`
   - **Problem:** The check only looks at `classLoader`. When JVMTI is unavailable (logged as a warning at `:89`), the
     next lookup crashes.
