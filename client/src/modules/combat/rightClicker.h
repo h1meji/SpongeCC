@@ -26,6 +26,8 @@ public:
     if (Sponge::Settings::RightClicker::BlockOnly && !Strings::ContainsIgnoreCase(Sponge::ClientCache::handItem.GetItem().GetUnlocalizedName().c_str(), "tile"))
       return;
 
+    if (m_nextCps < 1) m_nextCps = 1;
+
     long milli = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
     if (m_lastClickTime == 0)
       m_lastClickTime = milli;
@@ -72,11 +74,13 @@ public:
       float multiplier = Sponge::ClientCache::isInInventory ? Sponge::Settings::RightClicker::InventoryMultiplier : 1.0f;
       float minCps = Sponge::Settings::RightClicker::MinCps * multiplier;
       float maxCps = Sponge::Settings::RightClicker::MaxCps * multiplier;
+      if (maxCps < minCps) maxCps = minCps;
 
       if (Sponge::Settings::RightClicker::AdvancedMode)
       {
         if (m_shouldSpike)
           maxCps = (std::min)(maxCps * Sponge::Settings::RightClicker::SpikeMultiplier, 25.0f);
+        if (maxCps < minCps) maxCps = minCps;
 
         if (Sponge::Settings::RightClicker::Kurtosis > 0.f)
         {

@@ -160,7 +160,7 @@ Each item has the same layout:
 
 ### 1.4 Modules, GUI and config
 
-- [ ] 🔴 **Integer divide-by-zero in RightClicker**
+- [x] 🔴 **Integer divide-by-zero in RightClicker**
   - **Where:** `modules/combat/rightClicker.h:32`, slider at `:145`
   - **Problem:** It divides `1000 / m_nextCps`. With Advanced Mode + Spike Multiplier < 1 (the slider allows 0),
     `maxCps` can drop below `minCps`. `std::uniform_int_distribution(min, max)` with `min > max` is UB and can yield 0,
