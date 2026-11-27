@@ -10,6 +10,7 @@
 #include "sdk/clientCache.h"
 #include "util/keys.h"
 #include "config/settings.h"
+#include "util/sdlInput.h"
 
 class LeftClicker : public ModuleBase
 {
@@ -23,9 +24,7 @@ public:
     {
       if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) && !m_fix)
       {
-        POINT cursorPos;
-        GetCursorPos(&cursorPos);
-        SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(cursorPos.x, cursorPos.y));
+        SendButton(true);
         m_fix = true;
       }
       return;
@@ -40,10 +39,8 @@ public:
 
     if (GetAsyncKeyState(VK_LBUTTON) & 0x8000)
     {
-      POINT cursorPos;
-      GetCursorPos(&cursorPos);
-      SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(cursorPos.x, cursorPos.y));
-      SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONUP, 0, MAKELPARAM(cursorPos.x, cursorPos.y));
+      SendButton(true);
+      SendButton(false);
 
       m_lastClickTime = milli;
 
@@ -88,4 +85,18 @@ private:
   float m_lastKurtosisValue = 0.0f;
 
   bool m_fix = false;
+
+  // SDL3 clients (OneClient) ignore window message clicks, they get the click through SDL's event queue instead
+  void SendButton(bool down)
+  {
+    if (Sponge::SdlInput::SendMouseButton(Sponge::SdlInput::Button::Left, down))
+      return;
+
+    POINT cursorPos;
+    GetCursorPos(&cursorPos);
+    if (down)
+      SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(cursorPos.x, cursorPos.y));
+    else
+      SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONUP, 0, MAKELPARAM(cursorPos.x, cursorPos.y));
+  }
 };

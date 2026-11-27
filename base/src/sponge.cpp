@@ -9,6 +9,7 @@
 #include "modules/modules.h"
 #include "sdk/clientCache.h"
 #include "sdk/frameData.h"
+#include "util/sdlInput.h"
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
@@ -27,6 +28,8 @@ void Sponge::Initialize()
     return;
   }
 
+  SdlInput::Initialize(); // only does something on SDL3 clients (OneClient)
+
   // Optional: the client still works without Java hooks
   if (!JavaHook::Initialize(Java::vm))
     LOG_WARNING("Java hooks are unavailable");
@@ -37,6 +40,7 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
+  SdlInput::Shutdown(); // first, the filter lives in this DLL
   Gui::Shutdown();
 
   auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
@@ -114,6 +118,8 @@ void Sponge::MainLoop()
       Java::env->ExceptionClear();
       continue;
     }
+
+    SdlInput::Update();
 
     ClientCache::Update();
     FrameData::Capture();

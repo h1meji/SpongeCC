@@ -13,6 +13,7 @@
 #include "util/performance.h"
 #include "notification/notification.h"
 #include "commands/commands.h"
+#include "util/sdlInput.h"
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
@@ -33,6 +34,8 @@ void Sponge::Initialize()
 
   Config::CaptureDefaults();
 
+  SdlInput::Initialize(); // only does something on SDL3 clients (OneClient)
+
   if (!JavaHook::Initialize(Java::vm))
     LOG_WARNING("Java hooks are unavailable, some features may not work properly!");
 
@@ -42,6 +45,7 @@ void Sponge::Initialize()
 
 void Sponge::Shutdown()
 {
+  SdlInput::Shutdown(); // first, the filter lives in this DLL
   Gui::Shutdown();
 
   auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
@@ -111,6 +115,8 @@ void Sponge::MainLoop()
       Java::env->ExceptionClear();
       continue;
     }
+
+    SdlInput::Update();
 
     if (ClientCache::Validate())
     {

@@ -13,6 +13,7 @@
 #include "config/settings.h"
 #include "gui/components.h"
 #include "modules/settings/weapons.h"
+#include "util/sdlInput.h"
 
 class LeftClicker : public ModuleBase
 {
@@ -42,9 +43,7 @@ public:
     {
       if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) && !m_fix)
       {
-        POINT cursorPos;
-        GetCursorPos(&cursorPos);
-        SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(cursorPos.x, cursorPos.y));
+        Press();
         m_fix = true;
       }
       return;
@@ -64,9 +63,7 @@ public:
     if (Sponge::Settings::LeftClicker::AdvancedMode && Chance(Sponge::Settings::LeftClicker::DropChance))
       return;
 
-    POINT pos_cursor;
-    GetCursorPos(&pos_cursor);
-    SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(pos_cursor.x, pos_cursor.y));
+    Press();
 
     // Hold the button for part of the interval instead of releasing instantly
     std::uniform_real_distribution<float> holdDist(.2f, .45f);
@@ -155,12 +152,26 @@ private:
     return dist(m_gen) < percent;
   }
 
+  // SDL3 clients (OneClient) ignore window message clicks, they get the click through SDL's event queue instead
+  void Press()
+  {
+    if (Sponge::SdlInput::SendMouseButton(Sponge::SdlInput::Button::Left, true))
+      return;
+
+    POINT pos_cursor;
+    GetCursorPos(&pos_cursor);
+    SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(pos_cursor.x, pos_cursor.y));
+  }
+
   void Release()
   {
+    m_holding = false;
+    if (Sponge::SdlInput::SendMouseButton(Sponge::SdlInput::Button::Left, false))
+      return;
+
     POINT pos_cursor;
     GetCursorPos(&pos_cursor);
     SendMessage(Sponge::Gui::windowHandle, WM_LBUTTONUP, 0, MAKELPARAM(pos_cursor.x, pos_cursor.y));
-    m_holding = false;
   }
 
   // Time until the next click, as a continuous value (not 1000 / int cps)

@@ -12,6 +12,7 @@
 #include "util/strings.h"
 #include "config/settings.h"
 #include "gui/components.h"
+#include "util/sdlInput.h"
 
 class RightClicker : public ModuleBase
 {
@@ -64,10 +65,19 @@ public:
         return;
       }
 
-      POINT pos_cursor;
-      GetCursorPos(&pos_cursor);
-      SendMessage(Sponge::Gui::windowHandle, WM_RBUTTONDOWN, MK_RBUTTON, MAKELPARAM(pos_cursor.x, pos_cursor.y));
-      SendMessage(Sponge::Gui::windowHandle, WM_RBUTTONUP, 0, MAKELPARAM(pos_cursor.x, pos_cursor.y));
+      // SDL3 clients (OneClient) ignore window message clicks, they get the click through SDL's event queue instead
+      if (Sponge::SdlInput::IsActive())
+      {
+        Sponge::SdlInput::SendMouseButton(Sponge::SdlInput::Button::Right, true);
+        Sponge::SdlInput::SendMouseButton(Sponge::SdlInput::Button::Right, false);
+      }
+      else
+      {
+        POINT pos_cursor;
+        GetCursorPos(&pos_cursor);
+        SendMessage(Sponge::Gui::windowHandle, WM_RBUTTONDOWN, MK_RBUTTON, MAKELPARAM(pos_cursor.x, pos_cursor.y));
+        SendMessage(Sponge::Gui::windowHandle, WM_RBUTTONUP, 0, MAKELPARAM(pos_cursor.x, pos_cursor.y));
+      }
 
       m_lastClickTime = milli;
 
