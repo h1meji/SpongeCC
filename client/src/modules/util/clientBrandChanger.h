@@ -89,7 +89,7 @@ private:
   int handle;
 };
 
-std::string GetClientBrand()
+inline std::string GetClientBrand()
 {
   if (Sponge::Settings::ClientBrandChanger::Enabled)
   {

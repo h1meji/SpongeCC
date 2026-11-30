@@ -208,7 +208,7 @@ Each item has the same layout:
     virtual. The derived `std::string`, `std::vector` and `std::mt19937` members are never destroyed.
   - **Fix:** Add `virtual ~ModuleBase() = default;`.
 
-- [ ] 🔴 **`GetClientBrand()` is a non-inline function defined in a header**
+- [x] 🔴 **`GetClientBrand()` is a non-inline function defined in a header**
   - **Where:** `modules/util/clientBrandChanger.h:92`
   - **Problem:** Including the header in a second `.cpp` breaks the link (ODR violation).
   - **Fix:** Mark it `inline`, or move it into the class as a `static` member.
