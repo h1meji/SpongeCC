@@ -167,7 +167,7 @@ Each item has the same layout:
     and integer `/0` raises an SEH exception that kills the game.
   - **Fix:** Clamp `maxCps >= minCps` and `m_nextCps >= 1`, and work in float milliseconds like LeftClicker.
 
-- [ ] 🔴 **`.bind weapons <key>` dereferences a null pointer**
+- [x] 🔴 **`.bind weapons <key>` dereferences a null pointer**
   - **Where:** `modules/settings/weapons.h:119`, `commands/builtins.cpp:132`
   - **Problem:** `Weapons::GetKeyPtr()` returns `nullptr`, and the bind command writes through it.
   - **Fix:** Check for null and print "this module has no keybind".

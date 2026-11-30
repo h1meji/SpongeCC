@@ -129,8 +129,16 @@ namespace
     if (key < 0)
       return Commands::PrintError("Unknown key '" + args.back() + "'");
 
-    *module->GetKeyPtr() = key;
-    Commands::Print("&f" + module->GetName() + "&7 bound to &f" + KeyName(key));
+    int* keyPtr = module->GetKeyPtr();
+    if (keyPtr != nullptr)
+    {
+      *keyPtr = key;
+      Commands::Print("&f" + module->GetName() + "&7 bound to &f" + KeyName(key));
+    }
+    else
+    {
+      Commands::Print("&f" + module->GetName() + "&7 has no keybind.");
+    }
   }
 
   void ListModules(const Commands::Args &)
