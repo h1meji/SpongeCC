@@ -427,7 +427,7 @@ private:
 
     if (!obj)
     {
-      LOG_ERROR("Failed to get item: %s", name);
+      LOG_WARNING("Failed to get item: %s", name);
       return T();
     }
 

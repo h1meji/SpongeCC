@@ -100,17 +100,15 @@ bool Sponge::Java::Initialize()
 
   if (!SetupClassLoader())
   {
-    LOG_ERROR("Failed to set up ClassLoader");
+    LOG_WARNING("Failed to set up ClassLoader");
   }
   else
   {
     LOG_INFO("ClassLoader set up successfully");
   }
 
-  // LOG_INFO("JNIMapper initialized with Lunar Client 1.8.9 mapping");
   minecraftVersion = GetMinecraftVersion();
 
-  // mapper = std::make_unique<JNIMapper>(vanilla_1_8_9, env, tiEnv);
   switch (minecraftVersion)
   {
   case LUNAR_1_8_9:
