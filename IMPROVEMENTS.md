@@ -202,7 +202,7 @@ Each item has the same layout:
   - **Fix:** Wrap the body of `ThreadEntry` in `try/catch(...)` that logs and still runs `Shutdown`, and pass
     `std::error_code` to the filesystem calls.
 
-- [ ] 🔴 **Missing virtual destructor on `ModuleBase`**
+- [x] 🔴 **Missing virtual destructor on `ModuleBase`**
   - **Where:** `modules/moduleBase.h`
   - **Problem:** Modules are deleted through `std::unique_ptr<ModuleBase>`, which is UB when the base destructor isn't
     virtual. The derived `std::string`, `std::vector` and `std::mt19937` members are never destroyed.
