@@ -172,7 +172,7 @@ Each item has the same layout:
   - **Problem:** `Weapons::GetKeyPtr()` returns `nullptr`, and the bind command writes through it.
   - **Fix:** Check for null and print "this module has no keybind".
 
-- [ ] 🔴 **AutoWeapon indexes `inventoryItems[i]` without a size check**
+- [x] 🔴 **AutoWeapon indexes `inventoryItems[i]` without a size check**
   - **Where:** `modules/combat/autoWeapon.h:35`
   - **Problem:** If the `mainInventory` mapping fails, the vector is empty.
   - **Fix:** `for (int i = 0; i < 9 && i < (int)inventoryItems.size(); i++)`.

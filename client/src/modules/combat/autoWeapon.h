@@ -30,7 +30,7 @@ public:
 
     // Find the best weapon in the hotbar
     int bestSlot = -1;
-    for (int i = 0; i < 9; i++)
+    for (int i = 0; i < 9 && i < (int)Sponge::ClientCache::inventoryItems.size(); i++)
     {
       ItemStack stack = Sponge::ClientCache::inventoryItems[i];
       if (stack.GetInstance() == nullptr)
