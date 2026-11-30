@@ -551,7 +551,8 @@ void Sponge::Gui::RenderMenu()
       Components::ColoredText(module->GetName().c_str(), Settings::Style::TextColor);
 
       // show the bound key on the card, the keybind itself is edited in the settings panel
-      int key = module->GetKey();
+      int key = std::clamp(module->GetKey(), 0, IM_ARRAYSIZE(Keys::keys) - 1);
+      
       if (key != 0)
       {
         float keyCol[4] = {0.655f, 0.655f, 0.655f, 1.f};

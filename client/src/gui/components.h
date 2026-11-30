@@ -452,8 +452,6 @@ namespace Sponge::Gui::Components
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.f, 0.f, 0.f, 0.f));
 
     int keys_size = IM_ARRAYSIZE(Keys::keys);
-    char name[18];
-    strncpy_s(name, Keys::keys[std::clamp(keybind, 0, keys_size)], 18);
     static std::map<std::string, bool> bindings;
     std::string bindingKey = label;
     if (bindings[bindingKey])
@@ -470,7 +468,6 @@ namespace Sponge::Gui::Components
         else
           keybind = i;
 
-        strncpy_s(name, Keys::keys[std::clamp(keybind, 0, keys_size)], 18);
         bindings[bindingKey] = false;
         Gui::IsBindingKey = false;
         break;
@@ -478,7 +475,7 @@ namespace Sponge::Gui::Components
     }
     else
     {
-      if (ImGui::Button((std::string(Keys::keys[keybind]) + "##" + bindingKey).c_str(), ImVec2(120, 0)))
+      if (ImGui::Button((std::string(Keys::keys[std::clamp(keybind, 0, keys_size - 1)]) + "##" + bindingKey).c_str(), ImVec2(120, 0)))
       {
         bindings[bindingKey] = true;
         Gui::IsBindingKey = true;

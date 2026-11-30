@@ -177,7 +177,7 @@ Each item has the same layout:
   - **Problem:** If the `mainInventory` mapping fails, the vector is empty.
   - **Fix:** `for (int i = 0; i < 9 && i < (int)inventoryItems.size(); i++)`.
 
-- [ ] 🔴 **`KeybindButton` reads past the end of `Keys::keys`**
+- [x] 🔴 **`KeybindButton` reads past the end of `Keys::keys`**
   - **Where:** `gui/components.h:454, 472, 480`, `gui/renderMenu.cpp:558-561`
   - **Problem:**
     - `std::clamp(keybind, 0, keys_size)` should be `keys_size - 1`.
