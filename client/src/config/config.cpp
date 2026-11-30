@@ -11,6 +11,22 @@
 
 #include <imgui/imgui.h>
 
+std::string EnsureDirectory(const std::filesystem::path &dir)
+{
+  std::error_code ec;
+  if (!std::filesystem::exists(dir, ec))
+  {
+    std::filesystem::create_directories(dir, ec);
+    if (ec)
+    {
+      LOG_ERROR("Failed to create folder '%s': %s", dir.string().c_str(), ec.message().c_str());
+      return "";
+    }
+  }
+
+  return dir.string();
+}
+
 std::string Sponge::Config::GetDocumentsPath()
 {
   char path[MAX_PATH];
@@ -29,12 +45,7 @@ std::string Sponge::Config::GetClientParentPath()
   if (documentsPath == "")
     return "";
 
-  std::string path = (std::filesystem::path(documentsPath) / std::filesystem::path(PARENT_FOLDER_NAME)).string();
-
-  if (!std::filesystem::exists(path))
-    std::filesystem::create_directories(path);
-
-  return path;
+  return EnsureDirectory(std::filesystem::path(documentsPath) / std::filesystem::path(PARENT_FOLDER_NAME));
 }
 
 std::string Sponge::Config::GetConfigPath()
@@ -43,12 +54,7 @@ std::string Sponge::Config::GetConfigPath()
   if (clientParentPath == "")
     return "";
 
-  std::string path = (std::filesystem::path(clientParentPath) / std::filesystem::path("config")).string();
-
-  if (!std::filesystem::exists(path))
-    std::filesystem::create_directories(path);
-
-  return path;
+  return EnsureDirectory(std::filesystem::path(clientParentPath) / std::filesystem::path("config"));
 }
 
 std::string Sponge::Config::GetLogPath()
@@ -57,12 +63,7 @@ std::string Sponge::Config::GetLogPath()
   if (clientParentPath == "")
     return "";
 
-  std::string path = (std::filesystem::path(clientParentPath) / std::filesystem::path("logs")).string();
-
-  if (!std::filesystem::exists(path))
-    std::filesystem::create_directories(path);
-
-  return path;
+  return EnsureDirectory(std::filesystem::path(clientParentPath) / std::filesystem::path("logs"));
 }
 
 namespace
@@ -90,12 +91,21 @@ std::vector<Sponge::Config::ConfigInfo> Sponge::Config::GetConfigs()
     return configs;
 
   std::error_code ec;
-  for (const std::filesystem::directory_entry &entry : std::filesystem::directory_iterator(path, ec))
+  std::filesystem::directory_iterator it(path, ec), end;
+  for (; !ec && it != end; it.increment(ec))
   {
-    if (!entry.is_regular_file(ec) || entry.path().extension() != FILE_SUFFIX)
+    const std::filesystem::directory_entry &entry = *it;
+    std::error_code entryEc;
+    if (!entry.is_regular_file(entryEc) || entry.path().extension() != FILE_SUFFIX)
       continue;
 
-    configs.push_back(ConfigInfo{entry.path().stem().string(), entry.last_write_time(ec)});
+    try
+    {
+      configs.push_back(ConfigInfo{entry.path().stem().string(), entry.last_write_time(entryEc)});
+    }
+    catch (const std::exception &)
+    {
+    }
   }
 
   std::sort(configs.begin(), configs.end(), [](const ConfigInfo &a, const ConfigInfo &b)
@@ -202,7 +212,8 @@ bool Sponge::Config::SaveConfig(const std::string &name)
     return false;
   }
 
-  file << j.dump(2);
+  // replace: a name cut off mid UTF-8 character by snprintf would otherwise make dump() throw
+  file << j.dump(2, ' ', false, json::error_handler_t::replace);
   file.close();
 
   activeConfig = name;

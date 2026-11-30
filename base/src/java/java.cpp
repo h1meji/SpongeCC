@@ -286,7 +286,12 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
 Sponge::Java::MinecraftVersion Sponge::Java::GetMinecraftVersion()
 {
   std::string versionsStr(reinterpret_cast<const char *>(versions), sizeof(versions));
-  nlohmann::json mappings = nlohmann::json::parse(versionsStr);
+  nlohmann::json mappings = nlohmann::json::parse(versionsStr, nullptr, false); // no exceptions
+  if (mappings.is_discarded() || !mappings.is_object())
+  {
+    LOG_ERROR("Failed to parse the embedded version mappings");
+    return UNKOWN;
+  }
 
   // Lunar Client
   std::string lunarVersion = CheckVersion(mappings, "lunar_1_8_9");

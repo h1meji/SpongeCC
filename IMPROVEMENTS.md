@@ -185,7 +185,7 @@ Each item has the same layout:
     - `strncpy_s(name, src, 18)` into `char name[18]` triggers the invalid-parameter handler (abort) for long names.
   - **Fix:** Clamp correctly everywhere. `name` is never used, so remove it.
 
-- [ ] 🔴 **Config values are not validated**
+- [x] 🔴 **Config values are not validated**
   - **Where:** `config/config.cpp:270-492` (`LoadSettingsFromJson`)
   - **Problem:** Any value is accepted:
     - `BoxType` or `TargetPriority` out of range: `ImGui::Combo` indexes `BoxTypeList[3]` / `TargetPriorityList[3]` past the end.
@@ -194,7 +194,7 @@ Each item has the same layout:
     - `MinCps > MaxCps`: see RightClicker above.
   - **Fix:** Clamp every value to the range its slider uses (one helper per setting type).
 
-- [ ] 🔴 **Exceptions can escape the module thread**
+- [x] 🔴 **Exceptions can escape the module thread**
   - **Where:** `java/java.cpp:276`, `config/config.cpp:31, 45, 59`
   - **Problem:** `nlohmann::json::parse` in `Java::GetMinecraftVersion` and `std::filesystem::create_directories`
     without an `error_code` throw (for example on a read-only or OneDrive-redirected Documents folder). An exception

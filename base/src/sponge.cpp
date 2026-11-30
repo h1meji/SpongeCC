@@ -13,9 +13,31 @@
 
 DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
 {
-  Initialize();
-  MainLoop();
-  Shutdown();
+  // an exception leaving this thread calls std::terminate, which takes the game down with it.
+  try
+  {
+    Initialize();
+    MainLoop();
+  }
+  catch (const std::exception &e)
+  {
+    LOG_ERROR("Unhandled exception, shutting down: %s", e.what());
+  }
+  catch (...)
+  {
+    LOG_ERROR("Unhandled unknown exception, shutting down");
+  }
+  isRunning = false;
+
+  try
+  {
+    Shutdown(); // unloads the DLL, does not return
+  }
+  catch (...)
+  {
+    // cleanup didn't finish, hooks may still point into this DLL, so stay loaded instead of unloading
+    LOG_ERROR("Exception during shutdown, staying loaded to keep the game alive");
+  }
 
   return 0;
 }

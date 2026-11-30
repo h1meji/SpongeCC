@@ -10,6 +10,22 @@
 
 #include <imgui/imgui.h>
 
+std::string EnsureDirectory(const std::filesystem::path &dir)
+{
+  std::error_code ec;
+  if (!std::filesystem::exists(dir, ec))
+  {
+    std::filesystem::create_directories(dir, ec);
+    if (ec)
+    {
+      LOG_ERROR("Failed to create folder '%s': %s", dir.string().c_str(), ec.message().c_str());
+      return "";
+    }
+  }
+
+  return dir.string();
+}
+
 std::string Sponge::Config::GetDocumentsPath()
 {
   char path[MAX_PATH];
@@ -28,12 +44,7 @@ std::string Sponge::Config::GetClientParentPath()
   if (documentsPath == "")
     return "";
 
-  std::string path = (std::filesystem::path(documentsPath) / std::filesystem::path(PARENT_FOLDER_NAME)).string();
-
-  if (!std::filesystem::exists(path))
-    std::filesystem::create_directories(path);
-
-  return path;
+  return EnsureDirectory(std::filesystem::path(documentsPath) / std::filesystem::path(PARENT_FOLDER_NAME));
 }
 
 std::string Sponge::Config::GetConfigPath()
@@ -42,12 +53,7 @@ std::string Sponge::Config::GetConfigPath()
   if (clientParentPath == "")
     return "";
 
-  std::string path = (std::filesystem::path(clientParentPath) / std::filesystem::path("config")).string();
-
-  if (!std::filesystem::exists(path))
-    std::filesystem::create_directories(path);
-
-  return path;
+  return EnsureDirectory(std::filesystem::path(clientParentPath) / std::filesystem::path("config"));
 }
 
 std::string Sponge::Config::GetLogPath()
@@ -56,12 +62,7 @@ std::string Sponge::Config::GetLogPath()
   if (clientParentPath == "")
     return "";
 
-  std::string path = (std::filesystem::path(clientParentPath) / std::filesystem::path("logs")).string();
-
-  if (!std::filesystem::exists(path))
-    std::filesystem::create_directories(path);
-
-  return path;
+  return EnsureDirectory(std::filesystem::path(clientParentPath) / std::filesystem::path("logs"));
 }
 
 std::vector<std::string> Sponge::Config::GetConfigList()
@@ -72,10 +73,21 @@ std::vector<std::string> Sponge::Config::GetConfigList()
   if (path == "")
     return configs;
 
-  for (const std::filesystem::path &file : std::filesystem::directory_iterator(path))
+  std::error_code ec;
+  std::filesystem::directory_iterator it(path, ec), end;
+  for (; !ec && it != end; it.increment(ec))
   {
-    if (file.extension() == FILE_SUFFIX)
-      configs.push_back(file.filename().replace_extension("").string());
+    const std::filesystem::path &file = it->path();
+    if (file.extension() != FILE_SUFFIX)
+      continue;
+
+    try
+    {
+      configs.push_back(file.stem().string());
+    }
+    catch (const std::exception &)
+    {
+    }
   }
 
   return configs;
@@ -147,7 +159,13 @@ bool Sponge::Config::RemoveConfig(int index)
   std::string name = configs[index];
   std::string file = (std::filesystem::path(GetConfigPath()) / (name + FILE_SUFFIX)).string();
 
-  return std::filesystem::remove(file);
+  std::error_code ec;
+  if (!std::filesystem::remove(file, ec))
+  {
+    LOG_ERROR("Failed to remove config '%s': %s", name.c_str(), ec.message().c_str());
+    return false;
+  }
+  return true;
 }
 
 bool Sponge::Config::IsValidObject(const json &j, std::string key)
