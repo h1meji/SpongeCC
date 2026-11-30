@@ -7,6 +7,9 @@
 #include "util/logger.h"
 #include "modules/modules.h"
 #include "settings.h"
+#include "util/keys.h"
+
+#include <imgui/imgui.h>
 
 std::string Sponge::Config::GetDocumentsPath()
 {
@@ -267,6 +270,49 @@ bool Sponge::Config::IsValidObject(const json &j, std::string key)
   return j.contains(key) && j[key].is_object();
 }
 
+namespace
+{
+  bool ReadBool(const json &j, const char *key, bool def)
+  {
+    auto it = j.find(key);
+    return it != j.end() && it->is_boolean() ? it->get<bool>() : def;
+  }
+
+  int ReadInt(const json &j, const char *key, int def, int min, int max)
+  {
+    auto it = j.find(key);
+    if (it == j.end() || !it->is_number())
+      return def;
+
+    double v = it->get<double>(); // also accepts 15.0, and can't overflow before the clamp
+    return (int)std::clamp(v, (double)min, (double)max);
+  }
+
+  float ReadFloat(const json &j, const char *key, float def, float min, float max)
+  {
+    auto it = j.find(key);
+    if (it == j.end() || !it->is_number())
+      return def;
+
+    double v = it->get<double>();
+    return (float)std::clamp(v, (double)min, (double)max);
+  }
+
+  // 0 means unbound, anything else must be a valid index into Keys::keys
+  int ReadKey(const json &j)
+  {
+    return ReadInt(j, "Key", 0x0, 0, IM_ARRAYSIZE(Sponge::Keys::keys) - 1);
+  }
+
+  // min/max pairs from a range slider, min can't end up above max
+  template <typename T>
+  void FixRange(T &min, T &max)
+  {
+    if (min > max)
+      std::swap(min, max);
+  }
+}
+
 bool Sponge::Config::LoadSettingsFromJson(const json &j)
 {
   // some modules do more than flip a flag when toggled (java hooks, held keys), so remember the
@@ -278,9 +324,9 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
   if (IsValidObject(j, "Style"))
   {
     const auto &style = j["Style"];
-    Settings::Style::Lowercase = style.value("Lowercase", true);
-    Settings::Style::WindowRounding = style.value("WindowRounding", 5);
-    Settings::Style::HudRounding = style.value("HudRounding", 3);
+    Settings::Style::Lowercase = ReadBool(style, "Lowercase", true);
+    Settings::Style::WindowRounding = ReadInt(style, "WindowRounding", 5, 0, 100);
+    Settings::Style::HudRounding = ReadInt(style, "HudRounding", 3, 0, 36);
     LoadColor(style, "AccentColor", Settings::Style::AccentColor);
     LoadColor(style, "AccentColor2", Settings::Style::AccentColor2);
     LoadColor(style, "BackgroundColor", Settings::Style::BackgroundColor);
@@ -310,45 +356,46 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
   if (IsValidObject(j, "LeftClicker"))
   {
     const auto &leftClicker = j["LeftClicker"];
-    Settings::LeftClicker::Enabled = leftClicker.value("Enabled", false);
-    Settings::LeftClicker::Key = leftClicker.value("Key", 0x0);
-    Settings::LeftClicker::MinCps = leftClicker.value("MinCps", 15);
-    Settings::LeftClicker::MaxCps = leftClicker.value("MaxCps", 20);
-    Settings::LeftClicker::BlockCheck = leftClicker.value("BlockCheck", true);
-    Settings::LeftClicker::AutoBlock = leftClicker.value("AutoBlock", false);
-    Settings::LeftClicker::WeaponOnly = leftClicker.value("WeaponOnly", false);
-    Settings::LeftClicker::AllowInInventory = leftClicker.value("AllowInventory", false);
-    Settings::LeftClicker::InventoryMultiplier = leftClicker.value("InventoryMultiplier", 1.f);
+    Settings::LeftClicker::Enabled = ReadBool(leftClicker, "Enabled", false);
+    Settings::LeftClicker::Key = ReadKey(leftClicker);
+    Settings::LeftClicker::MinCps = ReadInt(leftClicker, "MinCps", 15, 1, 30);
+    Settings::LeftClicker::MaxCps = ReadInt(leftClicker, "MaxCps", 20, 1, 30);
+    FixRange(Settings::LeftClicker::MinCps, Settings::LeftClicker::MaxCps);
+    Settings::LeftClicker::BlockCheck = ReadBool(leftClicker, "BlockCheck", true);
+    Settings::LeftClicker::AutoBlock = ReadBool(leftClicker, "AutoBlock", false);
+    Settings::LeftClicker::WeaponOnly = ReadBool(leftClicker, "WeaponOnly", false);
+    Settings::LeftClicker::AllowInInventory = ReadBool(leftClicker, "AllowInventory", false);
+    Settings::LeftClicker::InventoryMultiplier = ReadFloat(leftClicker, "InventoryMultiplier", 1.f, 1.f, 10.f);
 
-    Settings::LeftClicker::AdvancedMode = leftClicker.value("AdvancedMode", false);
-    Settings::LeftClicker::DropChance = leftClicker.value("DropChance", 5.f);
-    Settings::LeftClicker::SpikeChance = leftClicker.value("SpikeChance", 8.f);
-    Settings::LeftClicker::SpikeMultiplier = leftClicker.value("SpikeMultiplier", 1.3f);
-    Settings::LeftClicker::Kurtosis = leftClicker.value("Kurtosis", 1.f);
-    Settings::LeftClicker::BurstEnabled = leftClicker.value("BurstEnabled", true);
-    Settings::LeftClicker::BurstChance = leftClicker.value("BurstChance", 15.f);
+    Settings::LeftClicker::AdvancedMode = ReadBool(leftClicker, "AdvancedMode", false);
+    Settings::LeftClicker::DropChance = ReadFloat(leftClicker, "DropChance", 5.f, 0.f, 20.f);
+    Settings::LeftClicker::SpikeChance = ReadFloat(leftClicker, "SpikeChance", 8.f, 0.f, 30.f);
+    Settings::LeftClicker::SpikeMultiplier = ReadFloat(leftClicker, "SpikeMultiplier", 1.3f, 0.f, 3.f);
+    Settings::LeftClicker::Kurtosis = ReadFloat(leftClicker, "Kurtosis", 1.f, 0.f, 5.f);
+    Settings::LeftClicker::BurstEnabled = ReadBool(leftClicker, "BurstEnabled", true);
+    Settings::LeftClicker::BurstChance = ReadFloat(leftClicker, "BurstChance", 15.f, 5.f, 40.f);
   }
 
   if (IsValidObject(j, "NoRightClickDelay"))
   {
     const auto &noRightClickDelay = j["NoRightClickDelay"];
-    Settings::NoRightClickDelay::Enabled = noRightClickDelay.value("Enabled", false);
-    Settings::NoRightClickDelay::Key = noRightClickDelay.value("Key", 0x0);
+    Settings::NoRightClickDelay::Enabled = ReadBool(noRightClickDelay, "Enabled", false);
+    Settings::NoRightClickDelay::Key = ReadKey(noRightClickDelay);
   }
 
   if (IsValidObject(j, "PlayerESP"))
   {
     const auto &playerESP = j["PlayerESP"];
-    Settings::PlayerESP::Enabled = playerESP.value("Enabled", false);
-    Settings::PlayerESP::Key = playerESP.value("Key", 0x0);
-    Settings::PlayerESP::ShowHealth = playerESP.value("ShowHealth", true);
-    Settings::PlayerESP::BoxType = playerESP.value("BoxType", 0);
+    Settings::PlayerESP::Enabled = ReadBool(playerESP, "Enabled", false);
+    Settings::PlayerESP::Key = ReadKey(playerESP);
+    Settings::PlayerESP::ShowHealth = ReadBool(playerESP, "ShowHealth", true);
+    Settings::PlayerESP::BoxType = ReadInt(playerESP, "BoxType", 0, 0, IM_ARRAYSIZE(Settings::PlayerESP::BoxTypeList) - 1);
     LoadColor(playerESP, "LineColor", Settings::PlayerESP::LineColor);
-    Settings::PlayerESP::LineThickness = playerESP.value("LineThickness", 2.f);
-    Settings::PlayerESP::HighlightHitPlayers = playerESP.value("HighlightHitPlayers", true);
+    Settings::PlayerESP::LineThickness = ReadFloat(playerESP, "LineThickness", 2.f, .1f, 10.f);
+    Settings::PlayerESP::HighlightHitPlayers = ReadBool(playerESP, "HighlightHitPlayers", true);
     LoadColor(playerESP, "LineColorHit", Settings::PlayerESP::LineColorHit);
 
-    Settings::PlayerESP::FilledBox = playerESP.value("FilledBox", true);
+    Settings::PlayerESP::FilledBox = ReadBool(playerESP, "FilledBox", true);
     LoadColor(playerESP, "FilledBoxTopColor", Settings::PlayerESP::FilledBoxTopColor);
     LoadColor(playerESP, "FilledBoxBottomColor", Settings::PlayerESP::FilledBoxBottomColor);
   }
@@ -356,129 +403,139 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
   if (IsValidObject(j, "DebugHUD"))
   {
     const auto &debugHUD = j["DebugHUD"];
-    Settings::DebugHUD::Enabled = debugHUD.value("Enabled", false);
-    Settings::DebugHUD::Key = debugHUD.value("Key", 0x0);
-    Settings::DebugHUD::MaxGraphSize = debugHUD.value("MaxGraphSize", 25);
+    Settings::DebugHUD::Enabled = ReadBool(debugHUD, "Enabled", false);
+    Settings::DebugHUD::Key = ReadKey(debugHUD);
+    Settings::DebugHUD::MaxGraphSize = ReadInt(debugHUD, "MaxGraphSize", 25, 1, 1000);
   }
 
   if (IsValidObject(j, "InfoDock"))
   {
     const auto &infoDock = j["InfoDock"];
-    Settings::InfoDock::Enabled = infoDock.value("Enabled", false);
-    Settings::InfoDock::Key = infoDock.value("Key", 0x0);
-    Settings::InfoDock::ShowFPS = infoDock.value("ShowFPS", true);
-    Settings::InfoDock::ShowPing = infoDock.value("ShowPing", true);
-    Settings::InfoDock::ShowTPS = infoDock.value("ShowTPS", true);
-    Settings::InfoDock::ShowSpeed = infoDock.value("ShowSpeed", true);
-    Settings::InfoDock::ShowCoords = infoDock.value("ShowCoords", true);
-    Settings::InfoDock::ShowUsername = infoDock.value("ShowUsername", true);
-    Settings::InfoDock::ShowIRLTime = infoDock.value("ShowIRLTime", true);
+    Settings::InfoDock::Enabled = ReadBool(infoDock, "Enabled", false);
+    Settings::InfoDock::Key = ReadKey(infoDock);
+    Settings::InfoDock::ShowFPS = ReadBool(infoDock, "ShowFPS", true);
+    Settings::InfoDock::ShowPing = ReadBool(infoDock, "ShowPing", true);
+    Settings::InfoDock::ShowTPS = ReadBool(infoDock, "ShowTPS", true);
+    Settings::InfoDock::ShowSpeed = ReadBool(infoDock, "ShowSpeed", true);
+    Settings::InfoDock::ShowCoords = ReadBool(infoDock, "ShowCoords", true);
+    Settings::InfoDock::ShowUsername = ReadBool(infoDock, "ShowUsername", true);
+    Settings::InfoDock::ShowIRLTime = ReadBool(infoDock, "ShowIRLTime", true);
   }
 
   if (IsValidObject(j, "RightClicker"))
   {
     const auto &rightClicker = j["RightClicker"];
-    Settings::RightClicker::Enabled = rightClicker.value("Enabled", false);
-    Settings::RightClicker::Key = rightClicker.value("Key", 0x0);
-    Settings::RightClicker::MinCps = rightClicker.value("MinCps", 15);
-    Settings::RightClicker::MaxCps = rightClicker.value("MaxCps", 20);
-    Settings::RightClicker::BlockOnly = rightClicker.value("BlockOnly", false);
-    Settings::RightClicker::AllowInInventory = rightClicker.value("AllowInventory", false);
-    Settings::RightClicker::InventoryMultiplier = rightClicker.value("InventoryMultiplier", 1.f);
+    Settings::RightClicker::Enabled = ReadBool(rightClicker, "Enabled", false);
+    Settings::RightClicker::Key = ReadKey(rightClicker);
+    Settings::RightClicker::MinCps = ReadInt(rightClicker, "MinCps", 15, 1, 30);
+    Settings::RightClicker::MaxCps = ReadInt(rightClicker, "MaxCps", 20, 1, 30);
+    FixRange(Settings::RightClicker::MinCps, Settings::RightClicker::MaxCps);
+    Settings::RightClicker::BlockOnly = ReadBool(rightClicker, "BlockOnly", false);
+    Settings::RightClicker::AllowInInventory = ReadBool(rightClicker, "AllowInventory", false);
+    Settings::RightClicker::InventoryMultiplier = ReadFloat(rightClicker, "InventoryMultiplier", 1.f, 1.f, 10.f);
 
-    Settings::RightClicker::AdvancedMode = rightClicker.value("AdvancedMode", false);
-    Settings::RightClicker::DropChance = rightClicker.value("DropChance", 5.f);
-    Settings::RightClicker::SpikeChance = rightClicker.value("SpikeChance", 8.f);
-    Settings::RightClicker::SpikeMultiplier = rightClicker.value("SpikeMultiplier", 1.3f);
-    Settings::RightClicker::Kurtosis = rightClicker.value("Kurtosis", 1.f);
-    Settings::RightClicker::BurstEnabled = rightClicker.value("BurstEnabled", true);
-    Settings::RightClicker::BurstChance = rightClicker.value("BurstChance", 15.f);
+    Settings::RightClicker::AdvancedMode = ReadBool(rightClicker, "AdvancedMode", false);
+    Settings::RightClicker::DropChance = ReadFloat(rightClicker, "DropChance", 5.f, 0.f, 20.f);
+    Settings::RightClicker::SpikeChance = ReadFloat(rightClicker, "SpikeChance", 8.f, 0.f, 30.f);
+    Settings::RightClicker::SpikeMultiplier = ReadFloat(rightClicker, "SpikeMultiplier", 1.3f, 0.f, 3.f);
+    Settings::RightClicker::Kurtosis = ReadFloat(rightClicker, "Kurtosis", 1.f, 0.f, 5.f);
+    Settings::RightClicker::BurstEnabled = ReadBool(rightClicker, "BurstEnabled", true);
+    Settings::RightClicker::BurstChance = ReadFloat(rightClicker, "BurstChance", 15.f, 5.f, 40.f);
   }
 
   if (IsValidObject(j, "AimAssist"))
   {
     const auto &aimAssist = j["AimAssist"];
-    Settings::AimAssist::Enabled = aimAssist.value("Enabled", false);
-    Settings::AimAssist::Key = aimAssist.value("Key", 0x0);
-    Settings::AimAssist::Smoothness = aimAssist.value("Smoothness", 15.f);
-    Settings::AimAssist::FOV = aimAssist.value("FOV", 35.f);
-    Settings::AimAssist::LockDistance = aimAssist.value("LockDistance", 4.f);
-    Settings::AimAssist::RandomYaw = aimAssist.value("RandomYaw", 2.f);
-    Settings::AimAssist::RandomPitch = aimAssist.value("RandomPitch", 0.075f);
-    Settings::AimAssist::StrafeAdaptive = aimAssist.value("StrafeAdaptive", true);
-    Settings::AimAssist::StrafeAdaptiveOffset = aimAssist.value("StrafeAdaptiveOffset", 3.f);
-    Settings::AimAssist::Multipoint = aimAssist.value("Multipoint", 80.f);
-    Settings::AimAssist::TargetPriority = aimAssist.value("TargetPriority", 0);
-    Settings::AimAssist::WeaponOnly = aimAssist.value("WeaponOnly", true);
-    Settings::AimAssist::RequireVisibility = aimAssist.value("RequireVisibility", true);
-    Settings::AimAssist::RequireSprint = aimAssist.value("RequireSprint", false);
-    Settings::AimAssist::BlockCheck = aimAssist.value("BlockCheck", false);
-    Settings::AimAssist::IgnoreInvisible = aimAssist.value("IgnoreInvisible", true);
-    Settings::AimAssist::RequireMousePress = aimAssist.value("RequireMousePress", true);
-    Settings::AimAssist::RequireMouseMovement = aimAssist.value("RequireMouseMovement", false);
-    Settings::AimAssist::IgnoreFriends = aimAssist.value("IgnoreFriends", true);
-    Settings::AimAssist::Feedback = aimAssist.value("Feedback", true);
+    Settings::AimAssist::Enabled = ReadBool(aimAssist, "Enabled", false);
+    Settings::AimAssist::Key = ReadKey(aimAssist);
+    Settings::AimAssist::Smoothness = ReadFloat(aimAssist, "Smoothness", 15.f, 1.f, 90.f);
+    Settings::AimAssist::FOV = ReadFloat(aimAssist, "FOV", 35.f, 5.f, 180.f);
+    Settings::AimAssist::LockDistance = ReadFloat(aimAssist, "LockDistance", 4.f, 1.f, 10.f);
+    Settings::AimAssist::RandomYaw = ReadFloat(aimAssist, "RandomYaw", 2.f, 0.f, 10.f);
+    Settings::AimAssist::RandomPitch = ReadFloat(aimAssist, "RandomPitch", 0.075f, 0.f, 1.f);
+    Settings::AimAssist::StrafeAdaptive = ReadBool(aimAssist, "StrafeAdaptive", true);
+    Settings::AimAssist::StrafeAdaptiveOffset = ReadFloat(aimAssist, "StrafeAdaptiveOffset", 3.f, 0.f, 15.f);
+    Settings::AimAssist::Multipoint = ReadFloat(aimAssist, "Multipoint", 80.f, 0.f, 100.f);
+    Settings::AimAssist::TargetPriority = ReadInt(aimAssist, "TargetPriority", 0, 0, IM_ARRAYSIZE(Settings::AimAssist::TargetPriorityList) - 1);
+    Settings::AimAssist::WeaponOnly = ReadBool(aimAssist, "WeaponOnly", true);
+    Settings::AimAssist::RequireVisibility = ReadBool(aimAssist, "RequireVisibility", true);
+    Settings::AimAssist::RequireSprint = ReadBool(aimAssist, "RequireSprint", false);
+    Settings::AimAssist::BlockCheck = ReadBool(aimAssist, "BlockCheck", false);
+    Settings::AimAssist::IgnoreInvisible = ReadBool(aimAssist, "IgnoreInvisible", true);
+    Settings::AimAssist::RequireMousePress = ReadBool(aimAssist, "RequireMousePress", true);
+    Settings::AimAssist::RequireMouseMovement = ReadBool(aimAssist, "RequireMouseMovement", false);
+    Settings::AimAssist::IgnoreFriends = ReadBool(aimAssist, "IgnoreFriends", true);
+    Settings::AimAssist::Feedback = ReadBool(aimAssist, "Feedback", true);
     LoadColor(aimAssist, "FeedbackColor", Settings::AimAssist::FeedbackColor);
-    Settings::AimAssist::FOVCircle = aimAssist.value("FOVCircle", false);
+    Settings::AimAssist::FOVCircle = ReadBool(aimAssist, "FOVCircle", false);
     LoadColor(aimAssist, "FOVCircleColor", Settings::AimAssist::FOVCircleColor);
   }
 
   if (IsValidObject(j, "Reach"))
   {
     const auto &reach = j["Reach"];
-    Settings::Reach::Enabled = reach.value("Enabled", false);
-    Settings::Reach::Key = reach.value("Key", 0x0);
-    Settings::Reach::MinReach = reach.value("MinReach", 3.f);
-    Settings::Reach::MaxReach = reach.value("MaxReach", 3.3f);
-    Settings::Reach::Chance = reach.value("Chance", 100.f);
-    Settings::Reach::WeaponOnly = reach.value("WeaponOnly", false);
-    Settings::Reach::HitThroughBlocks = reach.value("HitThroughBlocks", false);
-    Settings::Reach::RequireMousePress = reach.value("RequireMousePress", false);
+    Settings::Reach::Enabled = ReadBool(reach, "Enabled", false);
+    Settings::Reach::Key = ReadKey(reach);
+    Settings::Reach::MinReach = ReadFloat(reach, "MinReach", 3.f, 3.f, 6.f);
+    Settings::Reach::MaxReach = ReadFloat(reach, "MaxReach", 3.3f, 3.f, 6.f);
+    FixRange(Settings::Reach::MinReach, Settings::Reach::MaxReach);
+    Settings::Reach::Chance = ReadFloat(reach, "Chance", 100.f, 0.f, 100.f);
+    Settings::Reach::WeaponOnly = ReadBool(reach, "WeaponOnly", false);
+    Settings::Reach::HitThroughBlocks = ReadBool(reach, "HitThroughBlocks", false);
+    Settings::Reach::RequireMousePress = ReadBool(reach, "RequireMousePress", false);
   }
 
   if (IsValidObject(j, "ClientBrandChanger"))
   {
     const auto &clientBrandChanger = j["ClientBrandChanger"];
-    Settings::ClientBrandChanger::Enabled = clientBrandChanger.value("Enabled", false);
-    Settings::ClientBrandChanger::Key = clientBrandChanger.value("Key", 0x0);
-    Settings::ClientBrandChanger::PresetListIndex = std::clamp(clientBrandChanger.value("PresetListIndex", 0), 0, 3);
+    Settings::ClientBrandChanger::Enabled = ReadBool(clientBrandChanger, "Enabled", false);
+    Settings::ClientBrandChanger::Key = ReadKey(clientBrandChanger);
+    Settings::ClientBrandChanger::PresetListIndex = ReadInt(clientBrandChanger, "PresetListIndex", 0, 0, 3);
 
-    std::string brandName = clientBrandChanger.value("BrandName", std::string("vanilla"));
+    auto brandIt = clientBrandChanger.find("BrandName");
+    std::string brandName = brandIt != clientBrandChanger.end() && brandIt->is_string() ? brandIt->get<std::string>() : "vanilla";
     snprintf(Settings::ClientBrandChanger::BrandName, sizeof(Settings::ClientBrandChanger::BrandName), "%s", brandName.c_str());
   }
 
   if (IsValidObject(j, "Sprint"))
   {
     const auto &sprint = j["Sprint"];
-    Settings::Sprint::Enabled = sprint.value("Enabled", false);
-    Settings::Sprint::Key = sprint.value("Key", 0x0);
+    Settings::Sprint::Enabled = ReadBool(sprint, "Enabled", false);
+    Settings::Sprint::Key = ReadKey(sprint);
   }
 
   if (IsValidObject(j, "Nametags"))
   {
     const auto &nametags = j["Nametags"];
-    Settings::Nametags::Enabled = nametags.value("Enabled", false);
-    Settings::Nametags::Key = nametags.value("Key", 0x0);
-    Settings::Nametags::Offset = nametags.value("Offset", 4.f);
-    Settings::Nametags::ShowHealth = nametags.value("ShowHealth", true);
-    Settings::Nametags::ShowDistance = nametags.value("ShowDistance", true);
+    Settings::Nametags::Enabled = ReadBool(nametags, "Enabled", false);
+    Settings::Nametags::Key = ReadKey(nametags);
+    Settings::Nametags::Offset = ReadFloat(nametags, "Offset", 4.f, -20.f, 50.f);
+    Settings::Nametags::ShowHealth = ReadBool(nametags, "ShowHealth", true);
+    Settings::Nametags::ShowDistance = ReadBool(nametags, "ShowDistance", true);
     LoadColor(nametags, "BackgroundColor", Settings::Nametags::BackgroundColor);
     LoadColor(nametags, "TextColor", Settings::Nametags::TextColor);
     LoadColor(nametags, "LineColor", Settings::Nametags::LineColor);
     LoadColor(nametags, "LineColorFriends", Settings::Nametags::LineColorFriends);
-    Settings::Nametags::HighlightHitPlayers = nametags.value("HighlightHitPlayers", true);
+    Settings::Nametags::HighlightHitPlayers = ReadBool(nametags, "HighlightHitPlayers", true);
     LoadColor(nametags, "LineColorHit", Settings::Nametags::LineColorHit);
+  }
+
+  if (IsValidObject(j, "AutoWeapon"))
+  {
+    const auto &autoWeapon = j["AutoWeapon"];
+    Settings::AutoWeapon::Enabled = ReadBool(autoWeapon, "Enabled", false);
+    Settings::AutoWeapon::Key = ReadKey(autoWeapon);
   }
 
   if (IsValidObject(j, "Spinner"))
   {
     const auto &spinner = j["Spinner"];
-    Settings::Spinner::Enabled = spinner.value("Enabled", false);
-    Settings::Spinner::Key = spinner.value("Key", 0x0);
-    Settings::Spinner::Speed = spinner.value("Speed", 720.f);
-    Settings::Spinner::Reverse = spinner.value("Reverse", false);
-    Settings::Spinner::SpinHead = spinner.value("SpinHead", true);
-    Settings::Spinner::ServerSide = spinner.value("ServerSide", false);
+    Settings::Spinner::Enabled = ReadBool(spinner, "Enabled", false);
+    Settings::Spinner::Key = ReadKey(spinner);
+    Settings::Spinner::Speed = ReadFloat(spinner, "Speed", 720.f, 30.f, 2000.f);
+    Settings::Spinner::Reverse = ReadBool(spinner, "Reverse", false);
+    Settings::Spinner::SpinHead = ReadBool(spinner, "SpinHead", true);
+    Settings::Spinner::ServerSide = ReadBool(spinner, "ServerSide", false);
   }
 
   for (size_t i = 0; i < Modules::m_modules.size() && i < wasEnabled.size(); i++)
@@ -638,6 +695,10 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
   SaveColor(j["Nametags"], "LineColorFriends", Settings::Nametags::LineColorFriends);
   SaveColor(j["Nametags"], "LineColorHit", Settings::Nametags::LineColorHit);
 
+  j["AutoWeapon"] = {
+      {"Enabled", Settings::AutoWeapon::Enabled},
+      {"Key", Settings::AutoWeapon::Key}};
+
   j["Spinner"] = {
       {"Enabled", Settings::Spinner::Enabled},
       {"Key", Settings::Spinner::Key},
@@ -666,10 +727,10 @@ bool Sponge::Config::LoadColor(const json &j, std::string key, float *ptr)
   if (IsValidObject(j, key))
   {
     const auto &colorObj = j[key];
-    ptr[0] = colorObj.value("R", 1.f);
-    ptr[1] = colorObj.value("G", 1.f);
-    ptr[2] = colorObj.value("B", 1.f);
-    ptr[3] = colorObj.value("A", 1.f);
+    ptr[0] = ReadFloat(colorObj, "R", 1.f, 0.f, 1.f);
+    ptr[1] = ReadFloat(colorObj, "G", 1.f, 0.f, 1.f);
+    ptr[2] = ReadFloat(colorObj, "B", 1.f, 0.f, 1.f);
+    ptr[3] = ReadFloat(colorObj, "A", 1.f, 0.f, 1.f);
   }
 
   return true;

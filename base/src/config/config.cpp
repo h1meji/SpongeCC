@@ -6,6 +6,9 @@
 
 #include "util/logger.h"
 #include "settings.h"
+#include "util/keys.h"
+
+#include <imgui/imgui.h>
 
 std::string Sponge::Config::GetDocumentsPath()
 {
@@ -152,31 +155,65 @@ bool Sponge::Config::IsValidObject(const json &j, std::string key)
   return j.contains(key) && j[key].is_object();
 }
 
+namespace
+{
+  bool ReadBool(const json &j, const char *key, bool def)
+  {
+    auto it = j.find(key);
+    return it != j.end() && it->is_boolean() ? it->get<bool>() : def;
+  }
+
+  int ReadInt(const json &j, const char *key, int def, int min, int max)
+  {
+    auto it = j.find(key);
+    if (it == j.end() || !it->is_number())
+      return def;
+
+    double v = it->get<double>(); // also accepts 15.0, and can't overflow before the clamp
+    return (int)std::clamp(v, (double)min, (double)max);
+  }
+
+  // 0 means unbound, anything else must be a valid index into Keys::keys
+  int ReadKey(const json &j)
+  {
+    return ReadInt(j, "Key", 0x0, 0, IM_ARRAYSIZE(Sponge::Keys::keys) - 1);
+  }
+
+  // min/max pairs from a range slider, min can't end up above max
+  template <typename T>
+  void FixRange(T &min, T &max)
+  {
+    if (min > max)
+      std::swap(min, max);
+  }
+}
+
 bool Sponge::Config::LoadSettingsFromJson(const json &j)
 {
   if (IsValidObject(j, "LeftClicker"))
   {
     const auto &leftClicker = j["LeftClicker"];
-    Settings::LeftClicker::Enabled = leftClicker.value("Enabled", false);
-    Settings::LeftClicker::Key = leftClicker.value("Key", 0x0);
-    Settings::LeftClicker::MinCps = leftClicker.value("MinCps", 15);
-    Settings::LeftClicker::MaxCps = leftClicker.value("MaxCps", 20);
+    Settings::LeftClicker::Enabled = ReadBool(leftClicker, "Enabled", false);
+    Settings::LeftClicker::Key = ReadKey(leftClicker);
+    Settings::LeftClicker::MinCps = ReadInt(leftClicker, "MinCps", 15, 1, 30);
+    Settings::LeftClicker::MaxCps = ReadInt(leftClicker, "MaxCps", 20, 1, 30);
+    FixRange(Settings::LeftClicker::MinCps, Settings::LeftClicker::MaxCps);
   }
 
   if (IsValidObject(j, "NoRightClickDelay"))
   {
     const auto &noRightClickDelay = j["NoRightClickDelay"];
-    Settings::NoRightClickDelay::Enabled = noRightClickDelay.value("Enabled", false);
-    Settings::NoRightClickDelay::Key = noRightClickDelay.value("Key", 0x0);
+    Settings::NoRightClickDelay::Enabled = ReadBool(noRightClickDelay, "Enabled", false);
+    Settings::NoRightClickDelay::Key = ReadKey(noRightClickDelay);
   }
 
   if (IsValidObject(j, "PlayerESP"))
   {
     const auto &playerESP = j["PlayerESP"];
-    Settings::PlayerESP::Enabled = playerESP.value("Enabled", false);
-    Settings::PlayerESP::Key = playerESP.value("Key", 0x0);
-    Settings::PlayerESP::ShowName = playerESP.value("ShowName", true);
-    Settings::PlayerESP::ShowHealth = playerESP.value("ShowHealth", true);
+    Settings::PlayerESP::Enabled = ReadBool(playerESP, "Enabled", false);
+    Settings::PlayerESP::Key = ReadKey(playerESP);
+    Settings::PlayerESP::ShowName = ReadBool(playerESP, "ShowName", true);
+    Settings::PlayerESP::ShowHealth = ReadBool(playerESP, "ShowHealth", true);
   }
 
   return true;
