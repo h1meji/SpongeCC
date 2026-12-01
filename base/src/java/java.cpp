@@ -449,7 +449,7 @@ bool Sponge::Java::SetupClassLoader()
 
   if (!foundClassLoader)
   {
-    LOG_ERROR("Target class 'net/minecraft/client/Minecraft' could not be loaded by any available ClassLoader");
+    LOG_WARNING("Target class 'net/minecraft/client/Minecraft' could not be loaded by any available ClassLoader");
   }
 
   return foundClassLoader;
