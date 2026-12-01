@@ -3,6 +3,8 @@
 #include <vector>
 #include <atomic>
 #include <chrono>
+#include <mutex>
+#include <string>
 
 #include "sdk/sdk.h"
 #include "sdk/org/polyfrost/polyplus/client/lobby/LobbyScene.h"
@@ -88,7 +90,18 @@ namespace Sponge::ClientCache
   inline float ping = 0.f;
   inline float tps = 0.f;
 
-  inline std::string username = "";
+  namespace Internal
+  {
+    // Written by the module thread, read by the render thread (InfoDock). Always go through GetUsername().
+    inline std::mutex usernameMutex;
+    inline std::string username;
+  }
+
+  inline std::string GetUsername()
+  {
+    std::lock_guard lock(Internal::usernameMutex);
+    return Internal::username;
+  }
 
   inline bool isInGui = false;
   inline bool isInInventory = false;
@@ -396,7 +409,9 @@ namespace Sponge::ClientCache
 
       // Put here things that can be done in the main menu. example: FPS
       fps = SDK::minecraft->GetFPS();
-      username = SDK::minecraft->GetSession().GetUsername();
+      std::string name = SDK::minecraft->GetSession().GetUsername();
+      std::lock_guard lock(Internal::usernameMutex);
+      Internal::username = std::move(name);
     }
 
     IsInGame();

@@ -236,7 +236,7 @@ Each item has the same layout:
 > Most shared globals are plain `bool` / `float` / `std::string`. The items below don't crash as easily as the ones
 > in section 1, but they are still races.
 
-- [ ] 🟠 **`ClientCache::username` is rewritten while it's being drawn**
+- [x] 🟠 **`ClientCache::username` is rewritten while it's being drawn**
   - **Where:** `modules/hud/infoDock.h:146`
   - **Problem:** The `std::string` is rewritten every tick on the module thread and read by InfoDock on the render thread.
   - **Fix:** Publish a copy under a mutex (or in `FrameData`).

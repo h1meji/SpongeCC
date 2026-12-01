@@ -143,7 +143,7 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%s", Sponge::ClientCache::username.c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%s", Sponge::ClientCache::GetUsername().c_str());
 
       ImGui::SameLine();
       first = false;
