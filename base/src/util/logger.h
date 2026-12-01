@@ -6,6 +6,7 @@
 #include <string>
 #include <fstream>
 #include <filesystem>
+#include <mutex>
 
 #include <windows.h>
 #include <shlobj.h>
@@ -29,6 +30,8 @@ namespace Logger
   inline FILE *m_out = nullptr;
   inline FILE *m_err = nullptr;
   inline std::ofstream m_logFile;
+
+  inline std::mutex log_mtx;
 #endif
 
   inline std::string GetTimestamp()
@@ -114,6 +117,8 @@ namespace Logger
   inline void Log(Level level, const char *format, ...)
   {
 #ifndef NDEBUG
+    std::lock_guard<std::mutex> lock(log_mtx);
+
     va_list args;
     va_start(args, format);
     char buffer[1024];

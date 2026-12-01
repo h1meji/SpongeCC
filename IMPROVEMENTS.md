@@ -258,7 +258,7 @@ Each item has the same layout:
   - **Problem:** Written on the module thread, read in `RenderHud`.
   - **Fix:** Publish under a lock or as one atomic snapshot.
 
-- [ ] 🟠 **The logger is not thread-safe**
+- [x] 🟠 **The logger is not thread-safe**
   - **Where:** `util/logger.h:114-132`
   - **Problem:** `Logger::Log` is called from all threads and writes to `std::cout` and an `ofstream` without a lock.
     Lines interleave and the stream state can be corrupted.
