@@ -88,6 +88,7 @@ endif()
 target_link_libraries(SpongeCC_Base PRIVATE
     opengl32
     dwmapi
+    atomic
     ${MINHOOK_LIB}
     ${CMAKE_SOURCE_DIR}/vendor/jni/jvm.lib
 )

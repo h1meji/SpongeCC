@@ -253,7 +253,7 @@ Each item has the same layout:
     them in a register (`while (isRunning)`).
   - **Fix:** At minimum make `isRunning`, `menuOpen` and `Gui::initialized` atomic.
 
-- [ ] 🟠 **AimAssist feedback state is shared**
+- [x] 🟠 **AimAssist feedback state is shared**
   - **Where:** `AimAssist::m_target`, `m_pitchInfluenced`
   - **Problem:** Written on the module thread, read in `RenderHud`.
   - **Fix:** Publish under a lock or as one atomic snapshot.

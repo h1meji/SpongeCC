@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include "modules/moduleBase.h"
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
@@ -254,17 +256,21 @@ public:
     if (Sponge::Settings::AimAssist::Feedback)
     {
       // Vector3() means there is nothing to point at
-      if (m_target == Vector3())
+      // Load each atomic once so the whole frame uses the same snapshot
+      const Vector3 target = m_target.load();
+      const bool pitchInfluenced = m_pitchInfluenced.load();
+
+      if (target == Vector3())
         return;
       ImVec2 screenSize = ImGui::GetWindowSize();
 
       Vector2 w2s;
-      if (CameraUtils::WorldToScreen(m_target, w2s))
+      if (CameraUtils::WorldToScreen(target, w2s))
       {
         if (w2s.x == NAN)
           return;
 
-        if (m_pitchInfluenced)
+        if (pitchInfluenced)
         {
           ImGui::GetWindowDrawList()->AddLine(ImVec2(screenSize.x / 2, screenSize.y / 2), ImVec2(w2s.x, w2s.y), ImColor(Sponge::Gui::FloatToImVec4(Sponge::Settings::AimAssist::FeedbackColor)), 1.5);
         }
@@ -338,6 +344,6 @@ private:
   std::string m_description = "Subtly adjusts your aim toward targets to improve accuracy.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::COMBAT;
 
-  Vector3 m_target = Vector3();
-  bool m_pitchInfluenced = false;
+  std::atomic<Vector3> m_target{Vector3()};
+  std::atomic<bool> m_pitchInfluenced{false};
 };
