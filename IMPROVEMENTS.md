@@ -247,7 +247,7 @@ Each item has the same layout:
     `WorldToScreen`. Torn reads cause one-frame ESP glitches.
   - **Fix:** Make the render thread the only writer.
 
-- [ ] 🟠 **Shared flags aren't atomic**
+- [x] 🟠 **Shared flags aren't atomic**
   - **Where:** `Gui::menuOpen`, `Sponge::isRunning`, `ClientCache::isInGame/isInGui`, all `Settings::*`
   - **Problem:** Read across threads without `std::atomic`. Mostly harmless on x86, but the compiler may legally cache
     them in a register (`while (isRunning)`).

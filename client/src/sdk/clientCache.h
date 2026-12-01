@@ -5,6 +5,7 @@
 #include <chrono>
 #include <mutex>
 #include <string>
+#include <atomic>
 
 #include "sdk/sdk.h"
 #include "sdk/org/polyfrost/polyplus/client/lobby/LobbyScene.h"
@@ -82,9 +83,9 @@ struct EntityCache
 
 namespace Sponge::ClientCache
 {
-  inline bool isValid = false;
-  inline bool isInGame = false;
-  inline bool isInLobby = false;
+  inline std::atomic<bool> isValid(false);
+  inline std::atomic<bool> isInGame(false);
+  inline std::atomic<bool> isInLobby(false);
 
   inline float fps = 0.f;
   inline float ping = 0.f;
@@ -140,8 +141,8 @@ namespace Sponge::ClientCache
   inline bool Validate()
   {
     isValid = SDK::minecraft->GetInstance() != nullptr;
-    isInGame = isValid == false ? false : isInGame; // prob wont call "IsInGame()" if game isnt valid, so prevent "isInGame" from being true.
-    isInLobby = isValid == false ? false : isInLobby;
+    isInGame = isValid == false ? false : isInGame.load(); // prob wont call "IsInGame()" if game isnt valid, so prevent "isInGame" from being true.
+    isInLobby = isValid == false ? false : isInLobby.load();
     return isValid;
   }
 

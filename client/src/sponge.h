@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+#include <atomic>
 
 namespace Sponge
 {
@@ -13,7 +14,7 @@ namespace Sponge
 
   // Window Settings
   inline HMODULE hModule = nullptr;
-  inline bool isRunning = false;
+  inline std::atomic<bool> isRunning(false);
 
   // Client Settings
   inline const char *ClientVersion = "0.1.0-dev.006";

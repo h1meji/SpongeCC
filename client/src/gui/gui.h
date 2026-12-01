@@ -9,8 +9,8 @@
 
 namespace Sponge::Gui
 {
-  inline bool initialized = false;
-  inline std::atomic<bool> menuOpen{false}; // also read by SDL's input thread (util/sdlInput.cpp)
+  inline std::atomic<bool> initialized(false);
+  inline std::atomic<bool> menuOpen(false); // also read by SDL's input thread (util/sdlInput.cpp)
 
   inline int menuKey = VK_INSERT; // Default key to open the menu
 
