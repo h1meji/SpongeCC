@@ -213,7 +213,7 @@ Each item has the same layout:
   - **Problem:** Including the header in a second `.cpp` breaks the link (ODR violation).
   - **Fix:** Mark it `inline`, or move it into the class as a `static` member.
 
-- [ ] 🔴 **Strings passed as `printf` format strings**
+- [x] 🔴 **Strings passed as `printf` format strings**
   - **Where:** `modules/hud/infoDock.h:146, 166`, `gui/components.h:70`, plus `ImGui::Text(StyleFormat(...).c_str())` calls
   - **Problem:** Runtime text is used as the format string. Any `%` in a name, config name or translated item name is
     read as a format specifier.

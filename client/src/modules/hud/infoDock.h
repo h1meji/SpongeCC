@@ -143,7 +143,7 @@ public:
         ImGui::SameLine();
       }
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), Sponge::ClientCache::username.c_str());
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%s", Sponge::ClientCache::username.c_str());
 
       ImGui::SameLine();
       first = false;
@@ -163,7 +163,7 @@ public:
       char buffer[80];
       std::strftime(buffer, sizeof(buffer), "%H:%M:%S", &timeInfo);
 
-      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), buffer);
+      ImGui::TextColored(Sponge::Gui::FloatToImVec4(Sponge::Settings::Style::TextColor), "%s", buffer);
 
       ImGui::SameLine();
       first = false;

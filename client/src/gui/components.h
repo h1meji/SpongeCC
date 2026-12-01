@@ -67,7 +67,7 @@ namespace Sponge::Gui::Components
   inline void ColoredText(const char *text, float *col, ImFont *font = Fonts::JetBrains14)
   {
     ImGui::PushFont(font);
-    ImGui::TextColored(FloatToImVec4(col), Components::StyleFormat(text).c_str());
+    ImGui::TextColored(FloatToImVec4(col), "%s", Components::StyleFormat(text).c_str());
     ImGui::PopFont();
   }
 
