@@ -118,7 +118,7 @@ SpongeCC/
 | Requirement | Notes |
 |---|---|
 | **Windows 10/11 x64** | The only platform supported so far |
-| **CMake 3.12+** | |
+| **CMake 3.21+** | |
 | **A C++20 compiler** | MinGW-w64 GCC 13+ (e.g. from [Strawberry Perl](https://strawberryperl.com/) or [MSYS2](https://www.msys2.org/)), **or** MSVC (Visual Studio 2022+) |
 | **Ninja** | Only needed for the GCC build |
 
@@ -134,7 +134,7 @@ cmake --build .
 > [!TIP]
 > Set the environment variable `CMAKE_GENERATOR=Ninja` once and a plain `cmake ..` will use Ninja from then on.
 
-The GCC build downloads and compiles [MinHook](https://github.com/TsudaKageyu/minhook) automatically and links the C++ runtime statically, so the DLL has no extra runtime dependencies.
+Both builds download and compile [MinHook](https://github.com/TsudaKageyu/minhook) automatically and link the C++ runtime statically, so the DLL has no extra runtime dependencies.
 
 ### With MSVC
 

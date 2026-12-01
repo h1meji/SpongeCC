@@ -47,8 +47,9 @@ def main():
 
     cpp_blocks = []
 
-    for root, _, files in os.walk(folder):
-        for file in files:
+    for root, dirs, files in os.walk(folder):
+        dirs.sort()  # stable output order on every machine
+        for file in sorted(files):
             if not file.endswith(".json"):
                 continue  # only JSON files
 
