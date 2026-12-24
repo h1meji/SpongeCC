@@ -20,6 +20,8 @@ void Sponge::Gui::RenderMenu()
   static int selectedModule = -1;
 
   ImGui::SetNextWindowSize(ImVec2(820.f, 450.f));
+  ImGuiViewport *viewport = ImGui::GetMainViewport();
+  ImGui::SetNextWindowPos(viewport->GetCenter(), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
   ImGui::Begin("sponge_menu", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 
   Components::ColoredText(Sponge::ClientName, Settings::Style::TextColor);
@@ -552,7 +554,7 @@ void Sponge::Gui::RenderMenu()
 
       // show the bound key on the card, the keybind itself is edited in the settings panel
       int key = std::clamp(module->GetKey(), 0, IM_ARRAYSIZE(Keys::keys) - 1);
-      
+
       if (key != 0)
       {
         float keyCol[4] = {0.655f, 0.655f, 0.655f, 1.f};
@@ -718,6 +720,5 @@ void Sponge::Gui::RenderMenu()
 
   // ImGui::End();
 
-               
   // LOG_DEBUG("IMG END");
 }
