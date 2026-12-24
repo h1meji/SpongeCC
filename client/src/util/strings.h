@@ -30,7 +30,6 @@ namespace Strings
 
     size_t total_padding = len_ref - len_center;
     size_t left_padding = total_padding / 2;
-    size_t right_padding = total_padding - left_padding;
 
     char *result = (char *)malloc(len_ref + 1);
 

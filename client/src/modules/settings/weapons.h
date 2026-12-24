@@ -109,7 +109,7 @@ public:
   }
 
   bool IsEnabled() { return false; }
-  void SetEnabled(bool v) {}
+  void SetEnabled(bool) {}
   bool Toggle() { return false; }
 
   std::string GetName() { return m_name; }

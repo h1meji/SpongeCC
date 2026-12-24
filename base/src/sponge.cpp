@@ -11,7 +11,7 @@
 #include "sdk/frameData.h"
 #include "util/sdlInput.h"
 
-DWORD WINAPI Sponge::ThreadEntry(LPVOID lpParam)
+DWORD WINAPI Sponge::ThreadEntry(LPVOID)
 {
   // an exception leaving this thread calls std::terminate, which takes the game down with it.
   try

@@ -334,7 +334,7 @@ namespace Sponge::Keys
 
   inline void SendKey(WORD vkKey, bool sendDown = true)
   {
-    static INPUT ip{INPUT_KEYBOARD};
+    static INPUT ip{INPUT_KEYBOARD, {}};
 
     ip.ki.wScan = 0;
     ip.ki.time = 0;

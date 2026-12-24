@@ -121,10 +121,10 @@ namespace
     if (!sdl)
       return false;
 
-    pSDL_PushEvent = (PFN_SDL_PushEvent)GetProcAddress(sdl, "SDL_PushEvent");
-    pSDL_SetEventFilter = (PFN_SDL_SetEventFilter)GetProcAddress(sdl, "SDL_SetEventFilter");
-    pSDL_GetEventFilter = (PFN_SDL_GetEventFilter)GetProcAddress(sdl, "SDL_GetEventFilter");
-    pSDL_GetTicksNS = (PFN_SDL_GetTicksNS)GetProcAddress(sdl, "SDL_GetTicksNS");
+    pSDL_PushEvent = reinterpret_cast<PFN_SDL_PushEvent>(reinterpret_cast<void *>(GetProcAddress(sdl, "SDL_PushEvent")));
+    pSDL_SetEventFilter = reinterpret_cast<PFN_SDL_SetEventFilter>(reinterpret_cast<void *>(GetProcAddress(sdl, "SDL_SetEventFilter")));
+    pSDL_GetEventFilter = reinterpret_cast<PFN_SDL_GetEventFilter>(reinterpret_cast<void *>(GetProcAddress(sdl, "SDL_GetEventFilter")));
+    pSDL_GetTicksNS = reinterpret_cast<PFN_SDL_GetTicksNS>(reinterpret_cast<void *>(GetProcAddress(sdl, "SDL_GetTicksNS")));
 
     return pSDL_PushEvent && pSDL_SetEventFilter && pSDL_GetEventFilter;
   }

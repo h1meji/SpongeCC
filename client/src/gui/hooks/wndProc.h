@@ -20,7 +20,7 @@ namespace Sponge::Gui
 
     if (msg == WM_KEYDOWN)
     {
-      if (wParam == menuKey)
+      if (wParam == (WPARAM)menuKey)
       {
         if (menuOpen) MoveCursorToCenter(true);
         menuOpen = !menuOpen;

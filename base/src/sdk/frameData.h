@@ -25,7 +25,7 @@ namespace Sponge::FrameData
   struct Player
   {
     EntityCache entity; // positions are refreshed every frame
-    Vector3 renderPos;  // interpolated position relative to the camera origin, ready for WorldToScreen
+    Vector3 renderPos{0,0,0};  // interpolated position relative to the camera origin, ready for WorldToScreen
   };
 
   // render thread only

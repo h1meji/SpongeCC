@@ -114,9 +114,9 @@ namespace Logger
     }
   }
 
+#ifndef NDEBUG
   inline void Log(Level level, const char *format, ...)
   {
-#ifndef NDEBUG
     std::lock_guard<std::mutex> lock(log_mtx);
 
     va_list args;
@@ -132,9 +132,10 @@ namespace Logger
     {
       m_logFile << "[" << GetTimestamp() << "] [" << LevelToString(level) << "] " << buffer << "\n";
     }
-
-#endif
   }
+#else
+  inline void Log(Level, const char*, ...) {}
+#endif
 
 }
 

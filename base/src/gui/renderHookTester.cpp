@@ -264,7 +264,11 @@ namespace
     hook->value = value;
     snprintf(hook->valueBuffer, sizeof(hook->valueBuffer), "%s", value.c_str());
     for (const std::string &p : params)
-      hook->args.push_back(ArgSlot{p});
+    {
+      ArgSlot slot; // other members keep their defaults
+      slot.type = p;
+      hook->args.push_back(std::move(slot));
+    }
 
     std::weak_ptr<TestHook> weak = hook;
     hook->handle = JavaHook::Hook(className, methodName, desc, [weak](JavaHook::CallContext &ctx)

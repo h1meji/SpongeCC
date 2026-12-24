@@ -422,7 +422,6 @@ bool Sponge::Java::SetupClassLoader()
 
   bool foundClassLoader = false;
 
-  int threadsSearched = 0;
   int classLoadersTested = 0;
 
   for (jint i = 0; i < threadsCount && !foundClassLoader; i++)

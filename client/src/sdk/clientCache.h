@@ -15,19 +15,19 @@
 
 struct EntityCache
 {
-  Vector3 pos;
-  Vector3 lastTickPos;
-  float eyeHeight;
-  float width;
-  float height;
-  std::string name;
-  float health;
-  float maxHealth;
-  Vector2 angles;
+  Vector3 pos{0,0,0};
+  Vector3 lastTickPos{0,0,0};
+  float eyeHeight = 0.f;
+  float height = 0.f;
+  float width = 0.f;
+  std::string name = "himeji";
+  float health = 0.f;
+  float maxHealth = 0.f;
+  Vector2 angles{0,0};
   int hurtTime = 0;
 
   // model pose, used by the skeleton esp
-  Vector2 prevAngles;
+  Vector2 prevAngles{0,0};
   float bodyYaw = 0.f;
   float prevBodyYaw = 0.f;
   float headYaw = 0.f;

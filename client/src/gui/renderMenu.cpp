@@ -127,7 +127,7 @@ void Sponge::Gui::RenderMenu()
 
   ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 8.f);
 
-  for (int i = 0; i < categories.size(); i++)
+  for (int i = 0; i < (int)categories.size(); i++)
   {
     if (Components::CategoryButton(Components::StyleFormat(Modules::CategoryToString(categories[i]).c_str()).c_str(), Settings::Style::TextColor, i == selectedCategory))
     {
@@ -508,7 +508,7 @@ void Sponge::Gui::RenderMenu()
   if (selectedCategory >= 0 || selectedCategory == -100)
   {
     std::vector<int> visibleModules;
-    for (int i = 0; i < Modules::m_modules.size(); i++)
+    for (int i = 0; i < (int)Modules::m_modules.size(); i++)
     {
       ModuleBase *module = Modules::m_modules[i].get();
       if (selectedCategory == -100 && !Strings::ContainsIgnoreCase(module->GetName().c_str(), search_buffer))
@@ -672,9 +672,6 @@ void Sponge::Gui::RenderMenu()
       2.0f);
 
   ImGui::Dummy(ImVec2(0, 2)); // advance cursor
-
-  ImVec2 windowPos = ImGui::GetWindowPos();
-  ImVec2 windowSize = ImGui::GetWindowSize();
 
   ImVec2 cursorPos = ImGui::GetCursorScreenPos();
   ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(cursorPos.x, cursorPos.y + 9.f), 3.f, ImColor(Gui::FloatToImVec4(Settings::Style::GreenColor)));

@@ -77,7 +77,7 @@ void Sponge::Gui::RenderMenu()
     }
   }
   // Selection box of configs
-  for (int i = 0; i < configs.size(); i++)
+  for (int i = 0; i < (int)configs.size(); i++)
   {
     std::string name = configs[i];
     bool isSelected = i == selectedIndex;

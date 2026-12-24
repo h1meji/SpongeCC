@@ -12,8 +12,8 @@ struct EntityCache
   Vector3 pos;
   Vector3 lastTickPos;
   float eyeHeight;
-  float width;
   float height;
+  float width;
   std::string name;
   float health;
   float maxHealth;

@@ -31,7 +31,7 @@ namespace Sponge::Gui::Components
   inline void DrawMiniGraph(const char *label, std::vector<float> &history, int maxSamples = 100)
   {
     // limit history size
-    if (history.size() >= maxSamples)
+    if (history.size() >= (size_t)maxSamples)
       history.erase(history.begin());
 
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
@@ -92,9 +92,6 @@ namespace Sponge::Gui::Components
     if (selected)
     {
       ImGui::SameLine(98);
-
-      ImVec2 windowPos = ImGui::GetWindowPos();
-      ImVec2 windowSize = ImGui::GetWindowSize();
 
       ImVec2 cursorPos = ImGui::GetCursorScreenPos();
       ImGui::GetWindowDrawList()->AddLine(
@@ -376,14 +373,14 @@ namespace Sponge::Gui::Components
   inline constexpr float RangeIntInputsWidth = 152.f;
   inline constexpr float RangeFloatInputsWidth = 192.f;
 
-  inline bool RangeFloat(const char *label, float *v1, float *v2, float v_min, float v_max, const char *format = "%.1f - %.1f")
+  inline bool RangeFloat(const char *label, float *v1, float *v2, float v_min, float v_max)
   {
     ImGui::SetNextItemWidth(RowLabelFill(label) - RangeFloatInputsWidth);
 
     return ImGui::RangeSliderFloat(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
   }
 
-  inline bool RangeInt(const char *label, int *v1, int *v2, int v_min, int v_max, const char *format = "%d - %d")
+  inline bool RangeInt(const char *label, int *v1, int *v2, int v_min, int v_max)
   {
     ImGui::SetNextItemWidth(RowLabelFill(label) - RangeIntInputsWidth);
 

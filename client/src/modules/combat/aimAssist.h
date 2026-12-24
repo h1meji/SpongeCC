@@ -103,8 +103,6 @@ public:
       if (differenceFoot.y < 0)
         differenceFoot.y = -differenceFoot.y;
 
-      float angleYaw = angles.x - differenceHead.x;
-
       Vector3 diff = pos - player.pos;
       float dist = sqrt(pow(diff.x, 2.f) + pow(diff.y, 2.f) + pow(diff.z, 2.f));
 
@@ -164,7 +162,6 @@ public:
     Vector3 tCenter = tPos + Vector3(0.f, target.height * 0.5f, 0.f);
 
     Vector2 anglesLeft = Math::GetAngles(eyePos, tCenter - perp * (target.width * 0.5f * (Sponge::Settings::AimAssist::Multipoint / 100.f)));
-    Vector2 anglesRight = Math::GetAngles(eyePos, tCenter + perp * (target.width * 0.5f * (Sponge::Settings::AimAssist::Multipoint / 100.f)));
 
     Vector2 anglesCenter = Math::GetAngles(eyePos, tCenter);
     Vector2 diffToCenter = Math::WrapAngleTo180(angles.Invert() - anglesCenter.Invert());

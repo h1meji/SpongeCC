@@ -71,12 +71,12 @@ public:
 
 private:
   JNIEnv *env; // the module thread's env
+  jvmtiEnv *tiEnv;
   JavaVM *vm;
 
   // The current thread's env (a hook thread's env inside JavaHook callbacks), see java/env.h
   JNIEnv *Env() const { return Sponge::Java::Env(vm); }
 
-  jvmtiEnv *tiEnv;
   nlohmann::json mappings;
 
   // Classes are global refs, so they stay valid outside the local frame they were found in.
