@@ -549,6 +549,14 @@ bool Sponge::Config::LoadSettingsFromJson(const json &j)
     Settings::Spinner::ServerSide = ReadBool(spinner, "ServerSide", false);
   }
 
+  if (IsValidObject(j, "Watermark"))
+  {
+    const auto &watermark = j["Watermark"];
+    Settings::Watermark::Enabled = ReadBool(watermark, "Enabled", true);
+    Settings::Watermark::Key = ReadKey(watermark);
+    Settings::Watermark::ShowVersion = ReadBool(watermark, "ShowVersion", true);
+  }
+
   for (size_t i = 0; i < Modules::m_modules.size() && i < wasEnabled.size(); i++)
   {
     const std::unique_ptr<ModuleBase> &module = Modules::m_modules[i];
@@ -717,6 +725,11 @@ bool Sponge::Config::SaveSettingsToJson(json &j)
       {"Reverse", Settings::Spinner::Reverse},
       {"SpinHead", Settings::Spinner::SpinHead},
       {"ServerSide", Settings::Spinner::ServerSide}};
+
+  j["Watermark"] = {
+      {"Enabled", Settings::Watermark::Enabled},
+      {"Key", Settings::Watermark::Key},
+      {"ShowVersion", Settings::Watermark::ShowVersion}};
 
   return true;
 }

@@ -21,28 +21,6 @@ void Sponge::Gui::RenderHud()
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
   ImGui::PushStyleColor(ImGuiCol_WindowBg, FloatToImVec4(Settings::Style::HudBackgroundColor));
 
-  ImGui::SetNextWindowSize(ImVec2(0, 35));
-  ImGui::SetNextWindowPos(ImVec2(10, 10));
-  ImGui::Begin("title_bar", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus);
-
-  ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 2);
-
-  ImGui::PushFont(Fonts::JetBrains14);
-
-  ImGui::TextColored(FloatToImVec4(Settings::Style::AccentColor), Components::StyleFormat(Sponge::ClientName).c_str());
-
-  ImGui::SameLine();
-
-  Components::VerticalSeperator();
-
-  ImGui::SameLine();
-
-  ImGui::TextColored(FloatToImVec4(Settings::Style::TextColor), Components::StyleFormat(Sponge::ClientVersion).c_str());
-
-  ImGui::PopFont();
-
-  ImGui::End();
-
   Notification::Render();
 
   ImGui::PopStyleColor(1);

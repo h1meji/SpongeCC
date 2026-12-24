@@ -254,5 +254,15 @@ namespace Sponge
       inline bool SpinHead = true;
       inline bool ServerSide = false; // also send the spin to the server so other players see it
     }
+
+    //
+    // Watermark
+    //
+    namespace Watermark
+    {
+      inline bool Enabled = true;
+      inline int Key = 0x0;
+      inline bool ShowVersion = true;
+    }
   }
 }
