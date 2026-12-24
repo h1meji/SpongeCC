@@ -15,8 +15,24 @@ bool Sponge::Java::Initialize()
   tiEnv = nullptr;
   vm = nullptr;
 
+  // resolved from the game's own jvm.dll at runtime, so we don't link against a JDK's jvm.lib
+  using GetCreatedJavaVMs_t = jint(JNICALL *)(JavaVM **, jsize, jsize *);
+  HMODULE jvmModule = GetModuleHandleA("jvm.dll");
+  if (!jvmModule)
+  {
+    LOG_ERROR("jvm.dll is not loaded in this process");
+    return false;
+  }
+
+  auto getCreatedJavaVMs = reinterpret_cast<GetCreatedJavaVMs_t>(reinterpret_cast<void *>(GetProcAddress(jvmModule, "JNI_GetCreatedJavaVMs")));
+  if (!getCreatedJavaVMs)
+  {
+    LOG_ERROR("Failed to find JNI_GetCreatedJavaVMs in jvm.dll");
+    return false;
+  }
+
   jsize count = 0;
-  jint result = JNI_GetCreatedJavaVMs(&vm, 1, &count);
+  jint result = getCreatedJavaVMs(&vm, 1, &count);
 
   if (result != JNI_OK)
   {

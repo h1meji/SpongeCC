@@ -121,6 +121,7 @@ SpongeCC/
 | **CMake 3.21+** | |
 | **A C++20 compiler** | MinGW-w64 GCC 13+ (e.g. from [Strawberry Perl](https://strawberryperl.com/) or [MSYS2](https://www.msys2.org/)), **or** MSVC (Visual Studio 2022+) |
 | **Ninja** | Only needed for the GCC build |
+| **Internet access** | For the first configure, which downloads the dependencies |
 
 ### With GCC (MinGW) + Ninja
 
@@ -134,7 +135,7 @@ cmake --build .
 > [!TIP]
 > Set the environment variable `CMAKE_GENERATOR=Ninja` once and a plain `cmake ..` will use Ninja from then on.
 
-Both builds download and compile [MinHook](https://github.com/TsudaKageyu/minhook) automatically and link the C++ runtime statically, so the DLL has no extra runtime dependencies.
+The first configure downloads every third-party dependency into the build directory: [MinHook](https://github.com/TsudaKageyu/minhook), [Dear ImGui](https://github.com/ocornut/imgui), [nlohmann/json](https://github.com/nlohmann/json), [stb_image](https://github.com/nothings/stb) and the JNI headers from an [Eclipse Temurin 8](https://adoptium.net/) JDK (~100 MB, once per build directory; pass `-DSPONGE_JDK_DIR=<path to a JDK>` to use a local one instead). Every download is pinned to a version and SHA256 at the top of `CMakeLists.txt`; to update one, change its version and hash there. Both builds link the C++ runtime statically, so the DLL has no extra runtime dependencies.
 
 ### With MSVC
 
