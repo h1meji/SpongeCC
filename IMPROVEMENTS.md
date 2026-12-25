@@ -274,7 +274,7 @@ Each item has the same layout:
 
 ## 3. Detach and lifecycle
 
-- [ ] 🟠 **The module thread is attached as non-daemon**
+- [x] 🟠 **The module thread is attached as non-daemon**
   - **Where:** `java/java.cpp:50`
   - **Problem:** `AttachCurrentThread` attaches a non-daemon thread. If the game exits by returning from `main`
     (instead of `System.exit`), `DestroyJavaVM` waits for non-daemon threads and the game hangs on close.

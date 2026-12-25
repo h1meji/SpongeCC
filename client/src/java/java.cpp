@@ -63,7 +63,7 @@ bool Sponge::Java::Initialize()
   else if (envResult == JNI_EDETACHED)
   {
     LOG_INFO("Current thread not attached to VM, attempting to attach...");
-    envResult = vm->AttachCurrentThread((void **)&Java::env, nullptr);
+    envResult = vm->AttachCurrentThreadAsDaemon((void **)&Java::env, nullptr);
 
     if (envResult == JNI_OK)
     {
