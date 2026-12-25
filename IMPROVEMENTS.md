@@ -304,7 +304,7 @@ Each item has the same layout:
     `Shutdown` sees 0 active calls and unloads, and then the call runs freed code.
   - **Fix:** Increment first, then check, and decrement on early return.
 
-- [ ] 🟠 **`JavaHook::Shutdown` unloads even if callbacks are still running**
+- [x] 🟠 **`JavaHook::Shutdown` unloads even if callbacks are still running**
   - **Where:** `java/hook/javaHook.cpp:744-746`
   - **Problem:** It waits at most 2 s for active callbacks and then unloads anyway.
   - **Fix:** If a callback is still running, refuse to free the library (log an error and leak the DLL) rather than crash.

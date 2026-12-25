@@ -75,10 +75,21 @@ void Sponge::Shutdown()
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
   std::this_thread::sleep_for(std::chrono::milliseconds(5));
 
+  bool renderIdle = Gui::inside_hook == 0;
+
+  Commands::Shutdown();
+
+  bool hooksIdle = JavaHook::Shutdown();
+  if (!renderIdle || !hooksIdle)
+  {
+    LOG_ERROR("Our code is still running on a game thread, staying loaded");
+    if (Java::vm)
+      Java::vm->DetachCurrentThread();
+    return;
+  }
+
   FrameData::Shutdown();
   ClientCache::Shutdown();
-  Commands::Shutdown();
-  JavaHook::Shutdown();
   Modules::Shutdown();
   SDK::Shutdown();
   Java::Shutdown();

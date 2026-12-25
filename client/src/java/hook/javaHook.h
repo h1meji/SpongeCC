@@ -93,7 +93,7 @@ namespace Sponge::JavaHook
   using Callback = std::function<void(CallContext &ctx)>;
 
   bool Initialize(JavaVM *vm);
-  void Shutdown();
+  bool Shutdown();
   bool IsInitialized();
 
   // className is the internal name as the JVM sees it ("net/minecraft/client/Minecraft", or obfuscated "ave").

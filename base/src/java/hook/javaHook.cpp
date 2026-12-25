@@ -688,7 +688,7 @@ bool Sponge::JavaHook::Initialize(JavaVM *vm)
   return true;
 }
 
-void Sponge::JavaHook::Shutdown()
+bool Sponge::JavaHook::Shutdown()
 {
   JNIEnv *env = CurrentEnv();
 
@@ -711,6 +711,14 @@ void Sponge::JavaHook::Shutdown()
     g_retiredClasses.clear();
   }
 
+  if (g_activeCalls > 0)
+  {
+    LOG_ERROR("JavaHook: %d callback(s) still running", g_activeCalls.load());
+    return false;
+  }
+
+  std::this_thread::sleep_for(std::chrono::milliseconds(5));
+
   if (env && g_bridge)
   {
     env->UnregisterNatives(g_bridge);
@@ -732,6 +740,8 @@ void Sponge::JavaHook::Shutdown()
 
   g_initialized = false;
   g_vm = nullptr;
+
+  return true;
 }
 
 bool Sponge::JavaHook::IsInitialized()
