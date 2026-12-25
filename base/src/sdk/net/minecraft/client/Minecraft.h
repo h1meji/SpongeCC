@@ -66,7 +66,6 @@ public:
     bool IsInPolyPlusLobbyScreen()
   {
     jclass lobbyScreenClass = Sponge::Java::GetClass("org/polyfrost/polyplus/client/gui/PolyPlusLobbyScreen");
-    LOG_DEBUG("lobbyScreenClass: %p", lobbyScreenClass);
     if (!lobbyScreenClass)
       return false;
 
