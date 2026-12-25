@@ -286,7 +286,7 @@ Each item has the same layout:
     `GetClass`.
   - **Fix:** Use `NewGlobalRef` / `DeleteGlobalRef`. Either use it (see [section 5](#5-performance)) or remove it.
 
-- [ ] 🟠 **Shutdown order is wrong**
+- [x] 🟠 **Shutdown order is wrong**
   - **Where:** `sponge.cpp:50-52`
   - **Problem:** `Java::Shutdown` runs before `Gui::Shutdown`, so for a few frames the render thread still runs
     `FrameData::Update` and module renders while the mapper is already torn down.
@@ -298,7 +298,7 @@ Each item has the same layout:
     never initialized.
   - **Fix:** Track which subsystems are up and shut down only those, in reverse order.
 
-- [ ] 🟠 **`g_activeCalls` is incremented too late**
+- [x] 🟠 **`g_activeCalls` is incremented too late**
   - **Where:** `java/hook/javaHook.cpp:216-219`
   - **Problem:** `Native_enter` increments `g_activeCalls` **after** checking `g_enabled`. A call can pass the check,
     `Shutdown` sees 0 active calls and unloads, and then the call runs freed code.

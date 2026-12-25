@@ -82,15 +82,24 @@ namespace
   {
     switch (type)
     {
-    case 'Z': return 0;
-    case 'B': return 1;
-    case 'C': return 2;
-    case 'S': return 3;
-    case 'I': return 4;
-    case 'J': return 5;
-    case 'F': return 6;
-    case 'D': return 7;
-    default: return -1;
+    case 'Z':
+      return 0;
+    case 'B':
+      return 1;
+    case 'C':
+      return 2;
+    case 'S':
+      return 3;
+    case 'I':
+      return 4;
+    case 'J':
+      return 5;
+    case 'F':
+      return 6;
+    case 'D':
+      return 7;
+    default:
+      return -1;
     }
   }
 
@@ -211,10 +220,9 @@ namespace
       return JNI_FALSE;
     }
 
+    ActiveCall active;
     if (!g_enabled)
       return JNI_FALSE;
-
-    ActiveCall active;
 
     std::shared_ptr<HookedMethod> method = GetMethod(id);
     if (!method)
@@ -270,11 +278,21 @@ namespace
     case '[':
       t_returnObject = value.l ? env->NewGlobalRef(value.l) : nullptr;
       break;
-    case 'Z': t_return.i = value.z ? 1 : 0; break;
-    case 'B': t_return.i = value.b; break;
-    case 'C': t_return.i = value.c; break;
-    case 'S': t_return.i = value.s; break;
-    default: t_return = value; break;
+    case 'Z':
+      t_return.i = value.z ? 1 : 0;
+      break;
+    case 'B':
+      t_return.i = value.b;
+      break;
+    case 'C':
+      t_return.i = value.c;
+      break;
+    case 'S':
+      t_return.i = value.s;
+      break;
+    default:
+      t_return = value;
+      break;
     }
 
     return JNI_TRUE;
@@ -511,14 +529,30 @@ Sponge::JavaHook::CallContext::CallContext(JNIEnv *env, const HookedMethod *meth
     {
       switch (type)
       {
-      case 'Z': args[i].z = env->CallBooleanMethod(element, u.method); break;
-      case 'B': args[i].b = env->CallByteMethod(element, u.method); break;
-      case 'C': args[i].c = env->CallCharMethod(element, u.method); break;
-      case 'S': args[i].s = env->CallShortMethod(element, u.method); break;
-      case 'I': args[i].i = env->CallIntMethod(element, u.method); break;
-      case 'J': args[i].j = env->CallLongMethod(element, u.method); break;
-      case 'F': args[i].f = env->CallFloatMethod(element, u.method); break;
-      case 'D': args[i].d = env->CallDoubleMethod(element, u.method); break;
+      case 'Z':
+        args[i].z = env->CallBooleanMethod(element, u.method);
+        break;
+      case 'B':
+        args[i].b = env->CallByteMethod(element, u.method);
+        break;
+      case 'C':
+        args[i].c = env->CallCharMethod(element, u.method);
+        break;
+      case 'S':
+        args[i].s = env->CallShortMethod(element, u.method);
+        break;
+      case 'I':
+        args[i].i = env->CallIntMethod(element, u.method);
+        break;
+      case 'J':
+        args[i].j = env->CallLongMethod(element, u.method);
+        break;
+      case 'F':
+        args[i].f = env->CallFloatMethod(element, u.method);
+        break;
+      case 'D':
+        args[i].d = env->CallDoubleMethod(element, u.method);
+        break;
       }
       env->DeleteLocalRef(element);
     }
@@ -561,16 +595,36 @@ jvalue Sponge::JavaHook::CallContext::CallOriginal()
 
   switch (method->retType)
   {
-  case 'V': s ? env->CallStaticVoidMethodA(c, m, a) : env->CallNonvirtualVoidMethodA(self, c, m, a); break;
-  case 'Z': r.z = s ? env->CallStaticBooleanMethodA(c, m, a) : env->CallNonvirtualBooleanMethodA(self, c, m, a); break;
-  case 'B': r.b = s ? env->CallStaticByteMethodA(c, m, a) : env->CallNonvirtualByteMethodA(self, c, m, a); break;
-  case 'C': r.c = s ? env->CallStaticCharMethodA(c, m, a) : env->CallNonvirtualCharMethodA(self, c, m, a); break;
-  case 'S': r.s = s ? env->CallStaticShortMethodA(c, m, a) : env->CallNonvirtualShortMethodA(self, c, m, a); break;
-  case 'I': r.i = s ? env->CallStaticIntMethodA(c, m, a) : env->CallNonvirtualIntMethodA(self, c, m, a); break;
-  case 'J': r.j = s ? env->CallStaticLongMethodA(c, m, a) : env->CallNonvirtualLongMethodA(self, c, m, a); break;
-  case 'F': r.f = s ? env->CallStaticFloatMethodA(c, m, a) : env->CallNonvirtualFloatMethodA(self, c, m, a); break;
-  case 'D': r.d = s ? env->CallStaticDoubleMethodA(c, m, a) : env->CallNonvirtualDoubleMethodA(self, c, m, a); break;
-  default: r.l = s ? env->CallStaticObjectMethodA(c, m, a) : env->CallNonvirtualObjectMethodA(self, c, m, a); break;
+  case 'V':
+    s ? env->CallStaticVoidMethodA(c, m, a) : env->CallNonvirtualVoidMethodA(self, c, m, a);
+    break;
+  case 'Z':
+    r.z = s ? env->CallStaticBooleanMethodA(c, m, a) : env->CallNonvirtualBooleanMethodA(self, c, m, a);
+    break;
+  case 'B':
+    r.b = s ? env->CallStaticByteMethodA(c, m, a) : env->CallNonvirtualByteMethodA(self, c, m, a);
+    break;
+  case 'C':
+    r.c = s ? env->CallStaticCharMethodA(c, m, a) : env->CallNonvirtualCharMethodA(self, c, m, a);
+    break;
+  case 'S':
+    r.s = s ? env->CallStaticShortMethodA(c, m, a) : env->CallNonvirtualShortMethodA(self, c, m, a);
+    break;
+  case 'I':
+    r.i = s ? env->CallStaticIntMethodA(c, m, a) : env->CallNonvirtualIntMethodA(self, c, m, a);
+    break;
+  case 'J':
+    r.j = s ? env->CallStaticLongMethodA(c, m, a) : env->CallNonvirtualLongMethodA(self, c, m, a);
+    break;
+  case 'F':
+    r.f = s ? env->CallStaticFloatMethodA(c, m, a) : env->CallNonvirtualFloatMethodA(self, c, m, a);
+    break;
+  case 'D':
+    r.d = s ? env->CallStaticDoubleMethodA(c, m, a) : env->CallNonvirtualDoubleMethodA(self, c, m, a);
+    break;
+  default:
+    r.l = s ? env->CallStaticObjectMethodA(c, m, a) : env->CallNonvirtualObjectMethodA(self, c, m, a);
+    break;
   }
 
   t_bypassId = -1;
