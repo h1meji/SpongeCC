@@ -35,19 +35,18 @@
 
 ## 📸 Showcase
 
-<!-- Screenshots: replace with .github/assets/screenshot-*.png (1920×1080 each, 16:9) -->
 <table>
   <tr>
-    <td width="50%"><img src="https://placehold.co/1920x1080/1e1e2e/cdd6f4?text=Menu+Screenshot%5Cn1920x1080&font=montserrat" alt="Menu"></td>
-    <td width="50%"><img src="https://placehold.co/1920x1080/1e1e2e/cdd6f4?text=ESP+%2F+HUD+Screenshot%5Cn1920x1080&font=montserrat" alt="ESP and HUD"></td>
+    <td width="50%"><img src=".github/assets/screenshot-menu.png" alt="Menu"></td>
+    <td width="50%"><img src=".github/assets/screenshot-esp.png" alt="ESP and HUD"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Click GUI</b> — modules, settings and configs</sub></td>
     <td align="center"><sub><b>Visuals</b> — player &amp; skeleton ESP, info dock</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="https://placehold.co/1920x1080/1e1e2e/cdd6f4?text=Java+Hook+Tester%5Cn1920x1080&font=montserrat" alt="Java Hook Tester"></td>
-    <td width="50%"><img src="https://placehold.co/1920x1080/1e1e2e/cdd6f4?text=Notifications+Screenshot%5Cn1920x1080&font=montserrat" alt="Notifications"></td>
+    <td width="50%"><img src=".github/assets/screenshot-java-hook.png" alt="Java Hook Tester"></td>
+    <td width="50%"><img src=".github/assets/screenshot-notifications.png" alt="Notifications"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Java Hook Tester</b> — hook any method live</sub></td>
