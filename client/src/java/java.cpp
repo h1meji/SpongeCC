@@ -266,9 +266,11 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
     if (minecraftClass)
     {
       jfieldID theMinecraftField = env->GetStaticFieldID(minecraftClass, theMinecraftDec.name.c_str(), theMinecraftDec.sig.c_str());
-      if (env->ExceptionCheck()) env->ExceptionClear();
+      if (env->ExceptionCheck())
+        env->ExceptionClear();
       jfieldID launchedVersionField = env->GetFieldID(minecraftClass, launchedVersionDec.name.c_str(), launchedVersionDec.sig.c_str());
-      if (env->ExceptionCheck()) env->ExceptionClear();
+      if (env->ExceptionCheck())
+        env->ExceptionClear();
       if (theMinecraftField && launchedVersionField)
       {
         jobject theMinecraftObj = env->GetStaticObjectField(minecraftClass, theMinecraftField);
@@ -444,7 +446,7 @@ bool Sponge::Java::SetupClassLoader()
 
       if (minecraftClass)
       {
-        classLoader = threadClassLoader;
+        classLoader = env->NewGlobalRef(threadClassLoader);
         foundClassLoader = true;
 
         LOG_INFO("ClassLoader found! Successfully located suitable ClassLoader in thread %d/%d", i + 1, threadsCount);
@@ -453,6 +455,9 @@ bool Sponge::Java::SetupClassLoader()
         env->DeleteLocalRef(thread);
         break;
       }
+
+      env->DeleteLocalRef(threadClassLoader);
+      env->DeleteLocalRef(className);
     }
 
     env->DeleteLocalRef(thread);
@@ -487,7 +492,7 @@ void Sponge::Java::CleanUpClassLoader()
     return;
   }
 
-  env->DeleteLocalRef(classLoader);
+  env->DeleteGlobalRef(classLoader);
   classLoader = nullptr;
 
   LOG_INFO("ClassLoader cleanup completed successfully");

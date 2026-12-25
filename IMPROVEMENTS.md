@@ -280,7 +280,7 @@ Each item has the same layout:
     (instead of `System.exit`), `DestroyJavaVM` waits for non-daemon threads and the game hangs on close.
   - **Fix:** Use `AttachCurrentThreadAsDaemon`, as `JavaHook::CurrentEnv` already does.
 
-- [ ] 🟠 **`Java::classLoader` is a local ref used across threads**
+- [x] 🟠 **`Java::classLoader` is a local ref used across threads**
   - **Where:** `java/java.cpp:411, 454`
   - **Problem:** It's stored as a **local** ref and deleted with `DeleteLocalRef`. Right now it's only used as a gate in
     `GetClass`.
