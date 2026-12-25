@@ -1,11 +1,9 @@
-<!-- Banner: replace with .github/assets/banner.png (1280×320) -->
 <p align="center">
-  <img src="https://placehold.co/1280x320/1e1e2e/f9e2af?text=SpongeCC+Banner+1280x320&font=montserrat" alt="SpongeCC banner" width="100%">
+  <img src=".github/assets/banner.png" alt="SpongeCC banner" width="100%">
 </p>
 
 <p align="center">
-  <!-- Logo: replace with .github/assets/logo.png (256×256, transparent background) -->
-  <img src="https://placehold.co/256x256/1e1e2e/f9e2af?text=Logo%5Cn256x256&font=montserrat" alt="SpongeCC logo" width="112">
+  <img src=".github/assets/logo.png" alt="SpongeCC logo" width="112">
 </p>
 
 <h1 align="center">SpongeCC</h1>
@@ -81,20 +79,17 @@ This repository contains several projects, each with its own purpose:
 <table>
   <tr>
     <td align="center" width="33%">
-      <!-- Icon: replace with .github/assets/icon-base.png (128×128, transparent) -->
-      <img src="https://placehold.co/128x128/1e1e2e/a6e3a1?text=base&font=montserrat" width="64" alt="base icon"><br>
+      <img src=".github/assets/icon-base.png" width="64" alt="base icon"><br>
       <b><a href="base/">base/</a></b><br>
       <sub>A minimal client template to build other clients on</sub>
     </td>
     <td align="center" width="33%">
-      <!-- Icon: replace with .github/assets/icon-client.png (128×128, transparent) -->
-      <img src="https://placehold.co/128x128/1e1e2e/f9e2af?text=client&font=montserrat" width="64" alt="client icon"><br>
+      <img src=".github/assets/icon-client.png" width="64" alt="client icon"><br>
       <b><a href="client/">client/</a></b><br>
       <sub>The full-featured client for use in Minecraft</sub>
     </td>
     <td align="center" width="33%">
-      <!-- Icon: replace with .github/assets/icon-injector.png (128×128, transparent) -->
-      <img src="https://placehold.co/128x128/1e1e2e/89b4fa?text=injector&font=montserrat" width="64" alt="injector icon"><br>
+      <img src=".github/assets/icon-injector.png" width="64" alt="injector icon"><br>
       <b>injector/</b><br>
       <sub>Injector for the client or any other DLL <i>(planned)</i></sub>
     </td>
@@ -282,7 +277,6 @@ SpongeCC is licensed under the **GNU General Public License v3.0**. See [LICENSE
 > [!CAUTION]
 > This project is for educational purposes. Using modified clients on multiplayer servers may break their rules and get you banned. Use it at your own risk.
 
-<!-- Footer: replace with .github/assets/footer.png (1280×80) -->
 <p align="center">
-  <img src="https://placehold.co/1280x80/1e1e2e/6c7086?text=Footer+1280x80&font=montserrat" alt="" width="100%">
+  <img src=".github/assets/footer.png" alt="" width="100%">
 </p>
