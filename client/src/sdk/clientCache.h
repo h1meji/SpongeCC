@@ -20,7 +20,7 @@ struct EntityCache
   float eyeHeight = 0.f;
   float height = 0.f;
   float width = 0.f;
-  std::string name = "himeji";
+  std::string name = "";
   float health = 0.f;
   float maxHealth = 0.f;
   Vector2 angles{0,0};
