@@ -4,7 +4,6 @@
 #include <map>
 #include <set>
 #include <mutex>
-#include <chrono>
 
 #include <jni/jni.h>
 #include <jni/jvmti.h>
@@ -52,6 +51,13 @@ struct MappedMethod
   std::string desc;      // "()I"
 };
 
+struct MappedClass
+{
+  std::string path; // JVM name
+  std::map<std::string, DecodedSig> fields;
+  std::map<std::string, DecodedSig> methods;
+};
+
 class JNIMapper
 {
 public:
@@ -61,9 +67,13 @@ public:
 public:
   std::vector<MappedMethod> GetMappedMethods() const;
 
-  jclass GetClass(const std::string &className, bool useMappings = true);
+  jclass GetClass(const std::string &className);
   CFieldID GetFieldID(const std::string &className, const std::string &fieldName);
   CMethodID GetMethodID(const std::string &className, const std::string &methodName);
+
+  // Same, but null on a miss. The ids stay at the same address until Shutdown (see LazyField / LazyMethod).
+  const CFieldID *FindField(const std::string &className, const std::string &fieldName);
+  const CMethodID *FindMethod(const std::string &className, const std::string &methodName);
 
   // Raw mapped names as the JVM sees them (for JavaHook::Hook). Empty if not in the mappings.
   std::string GetClassPath(const std::string &className);
@@ -87,17 +97,20 @@ private:
   // The current thread's env (a hook thread's env inside JavaHook callbacks), see java/env.h
   JNIEnv *Env() { return Sponge::Java::Env(vm); }
 
-  nlohmann::json mappings;
+  void LoadMappings(const nlohmann::json &json);
+  void ResolveClasses();
+  const DecodedSig *GetMappedMethod(const std::string &className, const std::string &methodName) const;
+
+  std::map<std::string, MappedClass> mappings;
 
   // Classes are global refs, so they stay valid outside the local frame they were found in.
   std::map<std::string, jclass> classes;
   std::map<std::string, CFieldID> fields;
   std::map<std::string, CMethodID> methods;
 
-  // A class that isn't loaded yet (GuiInventory before the inventory was opened, ...) gets looked up again
-  // at most once per ClassRetryInterval, finding it means scanning every loaded class.
-  static constexpr std::chrono::seconds ClassRetryInterval{2};
-  std::map<std::string, std::chrono::steady_clock::time_point> classMisses;
+  // Classes that aren't loaded yet (GuiInventory before the inventory was opened, ...) get looked up again together.
+  Sponge::Java::ClassRetry classRetry;
+  std::set<std::string> unknownClasses; // not in the mappings, already logged
   // Fields / methods missing from the mappings or the loaded class, they won't show up later.
   std::set<std::string> fieldMisses;
   std::set<std::string> methodMisses;

@@ -25,14 +25,15 @@ public:
       return;
     if (!(GetAsyncKeyState(VK_LBUTTON) & 0x8000))
       return;
-    if (Weapons::IsWeapon(Sponge::ClientCache::handItem.GetItem()))
+    if (Weapons::IsHoldingWeapon())
       return;
 
     // Find the best weapon in the hotbar
+    const std::vector<ItemStack> &inventory = Sponge::ClientCache::GetInventoryItems();
     int bestSlot = -1;
-    for (int i = 0; i < 9 && i < (int)Sponge::ClientCache::inventoryItems.size(); i++)
+    for (int i = 0; i < 9 && i < (int)inventory.size(); i++)
     {
-      ItemStack stack = Sponge::ClientCache::inventoryItems[i];
+      ItemStack stack = inventory[i];
       if (stack.GetInstance() == nullptr)
         continue;
 

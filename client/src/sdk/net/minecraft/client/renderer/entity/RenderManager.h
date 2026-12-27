@@ -20,7 +20,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.0;
 
-    CFieldID renderPosXF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosX");
+    static Sponge::Java::LazyField renderPosXF{"RenderManager", "renderPosX"};
     return Sponge::Java::mapper->GetField<double>(renderPosXF, this->GetInstance());
   }
 
@@ -29,7 +29,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.0;
 
-    CFieldID renderPosYF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosY");
+    static Sponge::Java::LazyField renderPosYF{"RenderManager", "renderPosY"};
     return Sponge::Java::mapper->GetField<double>(renderPosYF, this->GetInstance());
   }
 
@@ -38,7 +38,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.0;
 
-    CFieldID renderPosZF = Sponge::Java::mapper->GetFieldID("RenderManager", "renderPosZ");
+    static Sponge::Java::LazyField renderPosZF{"RenderManager", "renderPosZ"};
     return Sponge::Java::mapper->GetField<double>(renderPosZF, this->GetInstance());
   }
 
@@ -52,7 +52,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.0;
 
-    CFieldID viewerPosXF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosX");
+    static Sponge::Java::LazyField viewerPosXF{"RenderManager", "viewerPosX"};
     return Sponge::Java::mapper->GetField<double>(viewerPosXF, this->GetInstance());
   }
 
@@ -61,7 +61,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.0;
 
-    CFieldID viewerPosYF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosY");
+    static Sponge::Java::LazyField viewerPosYF{"RenderManager", "viewerPosY"};
     return Sponge::Java::mapper->GetField<double>(viewerPosYF, this->GetInstance());
   }
 
@@ -70,7 +70,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.0;
 
-    CFieldID viewerPosZF = Sponge::Java::mapper->GetFieldID("RenderManager", "viewerPosZ");
+    static Sponge::Java::LazyField viewerPosZF{"RenderManager", "viewerPosZ"};
     return Sponge::Java::mapper->GetField<double>(viewerPosZF, this->GetInstance());
   }
 

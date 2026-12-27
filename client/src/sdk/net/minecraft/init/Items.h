@@ -418,7 +418,7 @@ private:
   template <typename T>
   static T GetItem(const char *name)
   {
-    static CMethodID getRegisteredItemM = Sponge::Java::mapper->GetMethodID("Items", "getRegisteredItem");
+    static Sponge::Java::LazyMethod getRegisteredItemM{"Items", "getRegisteredItem"};
 
     JNIEnv *env = Sponge::Java::Env();
     jstring jname = env->NewStringUTF(name);
@@ -432,8 +432,7 @@ private:
     }
 
     // Promote to a global ref so the cached item stays valid outside the current local frame/thread
-    T item(env->NewGlobalRef(obj));
-    env->DeleteLocalRef(obj);
+    T item(Sponge::Java::KeepRef(obj));
 
     allItems.push_back(item);
     return item;

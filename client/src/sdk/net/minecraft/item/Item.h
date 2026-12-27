@@ -25,7 +25,7 @@ public:
     if (this->GetInstance() == nullptr)
       return "";
 
-    CMethodID getUnlocalizedNameM = Sponge::Java::mapper->GetMethodID("Item", "getUnlocalizedName");
+    static Sponge::Java::LazyMethod getUnlocalizedNameM{"Item", "getUnlocalizedName"};
     return String(Sponge::Java::mapper->CallMethod<jobject>(getUnlocalizedNameM, this->GetInstance())).ToString();
   }
 

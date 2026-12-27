@@ -44,10 +44,8 @@ public:
 
       m_lastClickTime = milli;
 
-      std::random_device rd;
-      std::mt19937 gen(rd());
       std::uniform_int_distribution<> distrib(Sponge::Settings::LeftClicker::MinCps, Sponge::Settings::LeftClicker::MaxCps);
-      m_nextCps = distrib(gen);
+      m_nextCps = distrib(m_gen);
     }
   }
 
@@ -75,6 +73,8 @@ public:
 private:
   std::string m_name = "Left Clicker";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::COMBAT;
+
+  std::mt19937 m_gen{std::random_device{}()};
 
   long m_lastClickTime = 0;
   int m_nextCps = 10;

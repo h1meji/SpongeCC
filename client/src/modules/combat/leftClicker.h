@@ -36,7 +36,7 @@ public:
 
     if (Sponge::ClientCache::isInGui && !(Sponge::Settings::LeftClicker::AllowInInventory && Sponge::ClientCache::isInInventory))
       return;
-    if (Sponge::Settings::LeftClicker::WeaponOnly && !Weapons::IsWeapon(Sponge::ClientCache::handItem.GetItem()))
+    if (Sponge::Settings::LeftClicker::WeaponOnly && !Weapons::IsHoldingWeapon())
       return;
 
     if (Sponge::Settings::LeftClicker::BlockCheck && Sponge::ClientCache::isLookingAtBlock)

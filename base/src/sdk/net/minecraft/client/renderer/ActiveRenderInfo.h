@@ -11,7 +11,7 @@ class ActiveRenderInfo
 public:
   static Matrix4 GetModelView()
   {
-    CFieldID modelviewId = Sponge::Java::mapper->GetFieldID("ActiveRenderInfo", "MODELVIEW");
+    static Sponge::Java::LazyField modelviewId{"ActiveRenderInfo", "MODELVIEW"};
     jobject modelview = Sponge::Java::mapper->GetField<jobject>(modelviewId, nullptr);
     FloatBuffer floatBuffer = FloatBuffer(modelview);
     Matrix4 matrix = floatBuffer.GetMatrix();
@@ -21,7 +21,7 @@ public:
 
   static Matrix4 GetProjection()
   {
-    CFieldID projectionId = Sponge::Java::mapper->GetFieldID("ActiveRenderInfo", "PROJECTION");
+    static Sponge::Java::LazyField projectionId{"ActiveRenderInfo", "PROJECTION"};
     jobject projection = Sponge::Java::mapper->GetField<jobject>(projectionId, nullptr);
     FloatBuffer floatBuffer = FloatBuffer(projection);
     Matrix4 matrix = floatBuffer.GetMatrix();

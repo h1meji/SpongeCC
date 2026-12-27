@@ -12,7 +12,7 @@ public:
 
   static std::string TranslateToLocal(std::string key)
   {
-    CMethodID translateToLocalM = Sponge::Java::mapper->GetMethodID("StatCollector", "translateToLocal");
+    static Sponge::Java::LazyMethod translateToLocalM{"StatCollector", "translateToLocal"};
     return String(Sponge::Java::mapper->CallMethod<jobject>(translateToLocalM, nullptr, String(key).GetInstance())).ToString();
   }
 };

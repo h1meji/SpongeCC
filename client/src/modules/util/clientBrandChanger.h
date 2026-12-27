@@ -32,46 +32,29 @@ public:
   {
     Sponge::Settings::ClientBrandChanger::Enabled = v;
 
-    if (v)
+    // Can be called twice with the same value (menu + config load)
+    if (v && !handle)
     {
-        handle = Sponge::JavaHook::Hook("net/minecraft/client/ClientBrandRetriever", "getClientModName", "()Ljava/lang/String;", [](Sponge::JavaHook::CallContext &ctx) {
-            std::string brand = GetClientBrand();
-            jobject brandString = String(brand).GetInstance();
+      handle = Sponge::JavaHook::Hook("net/minecraft/client/ClientBrandRetriever", "getClientModName", "()Ljava/lang/String;", [](Sponge::JavaHook::CallContext &ctx) {
+        std::string brand = GetClientBrand();
+        jobject brandString = String(brand).GetInstance();
 
-            jvalue val;
-            val.l = brandString;
+        jvalue val;
+        val.l = brandString;
 
-            ctx.SetReturnValue(val);
-        });
+        ctx.SetReturnValue(val);
+      });
     }
-    else
+    else if (!v && handle)
     {
-        Sponge::JavaHook::Unhook(handle);
+      Sponge::JavaHook::Unhook(handle);
+      handle = 0;
     }
   }
 
   bool Toggle()
   {
-    Sponge::Settings::ClientBrandChanger::Enabled = !Sponge::Settings::ClientBrandChanger::Enabled;
-
-    if (Sponge::Settings::ClientBrandChanger::Enabled)
-    {
-        handle = Sponge::JavaHook::Hook("net/minecraft/client/ClientBrandRetriever", "getClientModName", "()Ljava/lang/String;", [](Sponge::JavaHook::CallContext &ctx) {
-            std::string brand = GetClientBrand();
-            
-            jobject brandString = String(brand).GetInstance();
-
-            jvalue val;
-            val.l = brandString;
-
-            ctx.SetReturnValue(val);
-        });
-    }
-    else
-    {
-        Sponge::JavaHook::Unhook(handle);
-    }
-
+    SetEnabled(!Sponge::Settings::ClientBrandChanger::Enabled);
     return Sponge::Settings::ClientBrandChanger::Enabled;
   }
 
@@ -86,7 +69,7 @@ private:
   std::string m_description = "Changes the client brand displayed in the game and on servers.";
   Sponge::Modules::Category m_category = Sponge::Modules::Category::UTIL;
 
-  int handle;
+  int handle = 0;
 };
 
 inline std::string GetClientBrand()

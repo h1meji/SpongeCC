@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include <jni/jni.h>
 
 #include "java/java.h"
@@ -22,13 +24,18 @@ public:
     if (this->GetInstance() == nullptr)
       return false;
 
-    CFieldID typeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "typeOfHit");
-    int type = Sponge::Java::mapper->GetField<int>(typeF, m_instance);
+    // typeOfHit and BLOCK are enum constants (objects), compare them by identity
+    static Sponge::Java::LazyField typeF{"MovingObjectPosition", "typeOfHit"};
+    jobject type = Sponge::Java::mapper->GetField<jobject>(typeF, this->GetInstance());
 
-    CFieldID blockTypeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition$MovingObjectType", "BLOCK");
-    int blockType = Sponge::Java::mapper->GetField<int>(blockTypeF);
+    static std::atomic<jobject> blockType{nullptr};
+    if (!blockType)
+    {
+      static Sponge::Java::LazyField blockTypeF{"MovingObjectPosition$MovingObjectType", "BLOCK"};
+      blockType = Sponge::Java::KeepRef(Sponge::Java::mapper->GetField<jobject>(blockTypeF));
+    }
 
-    return (type == blockType);
+    return type && blockType && Sponge::Java::Env()->IsSameObject(type, blockType);
   }
 
 private:

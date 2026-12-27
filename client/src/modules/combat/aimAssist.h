@@ -40,7 +40,7 @@ public:
       return;
     }
 
-    if (Sponge::Settings::AimAssist::WeaponOnly && !Weapons::IsWeapon(Sponge::ClientCache::handItem.GetItem()))
+    if (Sponge::Settings::AimAssist::WeaponOnly && !Weapons::IsHoldingWeapon())
     {
       m_target = Vector3();
       return;
@@ -53,11 +53,11 @@ public:
     Vector3 eyePos = pos + Vector3(0.f, Sponge::ClientCache::player.eyeHeight, 0.f);
     Vector2 angles = Sponge::ClientCache::player.angles;
 
-    std::vector<EntityCache> players = Sponge::ClientCache::players;
+    const std::vector<EntityCache> &players = Sponge::ClientCache::players;
     if (players.empty())
       return;
 
-    EntityCache target;
+    const EntityCache *target = nullptr;
     float finalDist = FLT_MAX;
     float finalDiff = 370.f;
     float finalHealth = FLT_MAX;
@@ -80,7 +80,7 @@ public:
     };
 
     // Getting the target.
-    for (EntityCache player : players)
+    for (const EntityCache &player : players)
     {
       // Checks need to add:
       // - Require Visibility
@@ -116,38 +116,38 @@ public:
       default:
         if (finalDiff > differenceHead.x)
         {
-          target = player;
+          target = &player;
           finalDiff = differenceHead.x;
         }
         break;
       case 1: // Distance
         if (finalDist > dist)
         {
-          target = player;
+          target = &player;
           finalDist = dist;
         }
         break;
       case 2: // health
         if (finalHealth > player.health)
         {
-          target = player;
+          target = &player;
           finalHealth = player.health;
         }
         break;
       }
     }
 
-    if (target.name.empty())
+    if (!target || target->name.empty())
     {
       m_target = Vector3();
       return;
     }
 
-    Vector3 tPos = target.pos;
-    Vector3 tLastPos = target.lastTickPos;
+    Vector3 tPos = target->pos;
+    Vector3 tLastPos = target->lastTickPos;
 
-    Vector3 tHeadPos = tPos + Vector3(0.f, target.height - 0.1f, 0.f);
-    Vector3 tLastHeadPos = tLastPos + Vector3(0.f, target.height - 0.1f, 0.f);
+    Vector3 tHeadPos = tPos + Vector3(0.f, target->height - 0.1f, 0.f);
+    Vector3 tLastHeadPos = tLastPos + Vector3(0.f, target->height - 0.1f, 0.f);
 
     Vector2 anglesFoot = Math::GetAngles(eyePos, tPos);
     Vector2 anglesHead = Math::GetAngles(eyePos, tHeadPos);
@@ -159,9 +159,9 @@ public:
 
     Vector3 perp = Vector3(-toTargetNorm.z, 0.f, toTargetNorm.x);
 
-    Vector3 tCenter = tPos + Vector3(0.f, target.height * 0.5f, 0.f);
+    Vector3 tCenter = tPos + Vector3(0.f, target->height * 0.5f, 0.f);
 
-    Vector2 anglesLeft = Math::GetAngles(eyePos, tCenter - perp * (target.width * 0.5f * (Sponge::Settings::AimAssist::Multipoint / 100.f)));
+    Vector2 anglesLeft = Math::GetAngles(eyePos, tCenter - perp * (target->width * 0.5f * (Sponge::Settings::AimAssist::Multipoint / 100.f)));
 
     Vector2 anglesCenter = Math::GetAngles(eyePos, tCenter);
     Vector2 diffToCenter = Math::WrapAngleTo180(angles.Invert() - anglesCenter.Invert());

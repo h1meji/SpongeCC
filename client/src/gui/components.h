@@ -1,7 +1,12 @@
 #pragma once
 
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <functional>
+#include <set>
+#include <string>
 #include <vector>
-#include <map>
 
 #include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
@@ -13,18 +18,30 @@
 
 namespace Sponge::Gui::Components
 {
-  inline std::string StyleFormat(const char *text)
+  // Text for one widget, on the stack so drawing doesn't allocate. Longer text gets cut off.
+  struct Label
   {
-    if (!text)
-      return "";
+    char text[256];
+    const char *c_str() const { return text; }
+  };
 
-    std::string result(text);
+  inline Label StyleFormat(const char *text)
+  {
+    Label result;
+    snprintf(result.text, sizeof(result.text), "%s", text ? text : "");
     if (Settings::Style::Lowercase)
     {
-      std::transform(result.begin(), result.end(), result.begin(),
-                     [](unsigned char c)
-                     { return std::tolower(c); });
+      for (char *c = result.text; *c; c++)
+        *c = (char)std::tolower((unsigned char)*c);
     }
+    return result;
+  }
+
+  // "##label", an ImGui id without visible text
+  inline Label HiddenLabel(const char *label)
+  {
+    Label result;
+    snprintf(result.text, sizeof(result.text), "##%s", label);
     return result;
   }
 
@@ -340,7 +357,7 @@ namespace Sponge::Gui::Components
   {
     ImGui::SetNextItemWidth(RowLabelFill(label));
 
-    bool x = SliderBehaviour(("##" + std::string(label)).c_str(), ImGuiDataType_S32, v, &v_min, &v_max, format, flags);
+    bool x = SliderBehaviour(HiddenLabel(label).c_str(), ImGuiDataType_S32, v, &v_min, &v_max, format, flags);
     if (ImGui::IsItemHovered())
       ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
@@ -351,7 +368,7 @@ namespace Sponge::Gui::Components
   {
     ImGui::SetNextItemWidth(RowLabelFill(label));
 
-    bool x = SliderBehaviour(("##" + std::string(label)).c_str(), ImGuiDataType_Float, v, &v_min, &v_max, format, flags);
+    bool x = SliderBehaviour(HiddenLabel(label).c_str(), ImGuiDataType_Float, v, &v_min, &v_max, format, flags);
     if (ImGui::IsItemHovered())
       ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
@@ -362,7 +379,7 @@ namespace Sponge::Gui::Components
   {
     RowLabel(label, ImGui::GetFrameHeight());
 
-    bool x = CheckboxBehavior(("##" + std::string(label)).c_str(), v);
+    bool x = CheckboxBehavior(HiddenLabel(label).c_str(), v);
     if (ImGui::IsItemHovered())
       ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
@@ -377,21 +394,21 @@ namespace Sponge::Gui::Components
   {
     ImGui::SetNextItemWidth(RowLabelFill(label) - RangeFloatInputsWidth);
 
-    return ImGui::RangeSliderFloat(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
+    return ImGui::RangeSliderFloat(HiddenLabel(label).c_str(), v1, v2, v_min, v_max);
   }
 
   inline bool RangeInt(const char *label, int *v1, int *v2, int v_min, int v_max)
   {
     ImGui::SetNextItemWidth(RowLabelFill(label) - RangeIntInputsWidth);
 
-    return ImGui::RangeSliderInt(("##" + std::string(label)).c_str(), v1, v2, v_min, v_max);
+    return ImGui::RangeSliderInt(HiddenLabel(label).c_str(), v1, v2, v_min, v_max);
   }
 
   inline bool TextInput(const char *label, const char *placeholder, char *buf, size_t buf_size, ImGuiInputTextFlags flags = 0)
   {
     ImGui::SetNextItemWidth(RowLabelFill(label));
 
-    bool x = ImGui::InputTextWithHint(("##" + std::string(label)).c_str(), placeholder, buf, buf_size, flags);
+    bool x = ImGui::InputTextWithHint(HiddenLabel(label).c_str(), placeholder, buf, buf_size, flags);
     if (ImGui::IsItemHovered())
       ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
 
@@ -415,7 +432,7 @@ namespace Sponge::Gui::Components
 
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
-    bool x = ImGui::ColorEdit4(("##" + std::string(label)).c_str(), col, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel);
+    bool x = ImGui::ColorEdit4(HiddenLabel(label).c_str(), col, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel);
     ImGui::PopStyleColor();
     ImGui::PopStyleVar(1);
     if (ImGui::IsItemHovered())
@@ -429,7 +446,7 @@ namespace Sponge::Gui::Components
     ImGui::SetNextItemWidth(RowLabelFill(label));
 
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.f, 0.f, 0.f, 0.f));
-    bool x = ImGui::Combo(("##" + std::string(label)).c_str(), item_current, items, items_count);
+    bool x = ImGui::Combo(HiddenLabel(label).c_str(), item_current, items, items_count);
     ImGui::PopStyleColor();
 
     if (ImGui::IsItemHovered())
@@ -449,11 +466,16 @@ namespace Sponge::Gui::Components
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.f, 0.f, 0.f, 0.f));
 
     int keys_size = IM_ARRAYSIZE(Keys::keys);
-    static std::map<std::string, bool> bindings;
-    std::string bindingKey = label;
-    if (bindings[bindingKey])
+    static std::set<std::string, std::less<>> bindings;
+    auto binding = bindings.find(label);
+    bool isBinding = binding != bindings.end();
+
+    Label button;
+    snprintf(button.text, sizeof(button.text), "%s##%s", isBinding ? "[...]" : Keys::keys[std::clamp(keybind, 0, keys_size - 1)], label);
+
+    if (isBinding)
     {
-      ImGui::Button(("[...]##" + bindingKey).c_str(), ImVec2(120, 0));
+      ImGui::Button(button.c_str(), ImVec2(120, 0));
 
       for (int i = 0; i < keys_size; i++)
       {
@@ -465,16 +487,16 @@ namespace Sponge::Gui::Components
         else
           keybind = i;
 
-        bindings[bindingKey] = false;
+        bindings.erase(binding);
         Gui::IsBindingKey = false;
         break;
       }
     }
     else
     {
-      if (ImGui::Button((std::string(Keys::keys[std::clamp(keybind, 0, keys_size - 1)]) + "##" + bindingKey).c_str(), ImVec2(120, 0)))
+      if (ImGui::Button(button.c_str(), ImVec2(120, 0)))
       {
-        bindings[bindingKey] = true;
+        bindings.insert(label);
         Gui::IsBindingKey = true;
       }
     }

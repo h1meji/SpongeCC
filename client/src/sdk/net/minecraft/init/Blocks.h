@@ -462,7 +462,7 @@ private:
   template <typename T>
   static T GetBlock(const char *name)
   {
-    static CMethodID getRegisteredBlockM = Sponge::Java::mapper->GetMethodID("Blocks", "getRegisteredBlock");
+    static Sponge::Java::LazyMethod getRegisteredBlockM{"Blocks", "getRegisteredBlock"};
 
     JNIEnv *env = Sponge::Java::Env();
     jstring jname = env->NewStringUTF(name);
@@ -476,8 +476,7 @@ private:
     }
 
     // Promote to a global ref so the cached block stays valid outside the current local frame/thread
-    T block(env->NewGlobalRef(obj));
-    env->DeleteLocalRef(obj);
+    T block(Sponge::Java::KeepRef(obj));
 
     allBlocks.push_back(block);
     return block;

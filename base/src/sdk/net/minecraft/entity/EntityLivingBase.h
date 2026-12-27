@@ -16,7 +16,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CMethodID getHealthM = Sponge::Java::mapper->GetMethodID("EntityLivingBase", "getHealth");
+    static Sponge::Java::LazyMethod getHealthM{"EntityLivingBase", "getHealth"};
     return Sponge::Java::mapper->CallMethod<float>(getHealthM, this->GetInstance());
   }
 
@@ -25,7 +25,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CMethodID getMaxHealthM = Sponge::Java::mapper->GetMethodID("EntityLivingBase", "getMaxHealth");
+    static Sponge::Java::LazyMethod getMaxHealthM{"EntityLivingBase", "getMaxHealth"};
     return Sponge::Java::mapper->CallMethod<float>(getMaxHealthM, this->GetInstance());
   }
 };

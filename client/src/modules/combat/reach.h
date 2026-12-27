@@ -31,7 +31,7 @@ public:
 
     bool active = Sponge::ClientCache::isInGame && !Sponge::ClientCache::isInGui;
 
-    if (active && Sponge::Settings::Reach::WeaponOnly && !Weapons::IsWeapon(Sponge::ClientCache::handItem.GetItem()))
+    if (active && Sponge::Settings::Reach::WeaponOnly && !Weapons::IsHoldingWeapon())
       active = false;
 
     if (active && Sponge::Settings::Reach::RequireMousePress && !Sponge::Keys::IsDown(VK_LBUTTON))

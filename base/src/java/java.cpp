@@ -1,12 +1,26 @@
 #include "java.h"
 #include "pch.h"
 
+#include <mutex>
+#include <string_view>
+
 #include <nlohmann/json.hpp>
 
 #include "util/logger.h"
 #include "java/rsc.h"
 
 #include "gui/gui.h"
+
+namespace
+{
+  std::mutex g_keptRefsMutex;
+  std::vector<jobject> g_keptRefs;
+
+  void JNICALL OnClassPrepare(jvmtiEnv *, JNIEnv *, jthread, jclass)
+  {
+    Sponge::Java::preparedClasses++;
+  }
+}
 
 bool Sponge::Java::Initialize()
 {
@@ -93,11 +107,20 @@ bool Sponge::Java::Initialize()
     return false;
   }
 
+  threadEnv = env;
+
   jint tiResult = vm->GetEnv((void **)&tiEnv, JVMTI_VERSION);
 
   if (tiResult == JNI_OK && tiEnv != nullptr)
   {
     LOG_INFO("Successfully obtained JVMTI environment");
+
+    jvmtiEventCallbacks callbacks{};
+    callbacks.ClassPrepare = &OnClassPrepare;
+    classEvents = tiEnv->SetEventCallbacks(&callbacks, sizeof(callbacks)) == JVMTI_ERROR_NONE &&
+                  tiEnv->SetEventNotificationMode(JVMTI_ENABLE, JVMTI_EVENT_CLASS_PREPARE, nullptr) == JVMTI_ERROR_NONE;
+    if (!classEvents)
+      LOG_WARNING("ClassPrepare events are unavailable, missing classes get looked up every 2 seconds");
   }
   else
   {
@@ -172,11 +195,29 @@ void Sponge::Java::Shutdown()
       env->ExceptionClear();
     }
 
+    {
+      std::lock_guard lock(g_keptRefsMutex);
+      for (jobject ref : g_keptRefs)
+        env->DeleteGlobalRef(ref);
+      g_keptRefs.clear();
+    }
+
+    if (tiEnv)
+    {
+      classEvents = false;
+      tiEnv->SetEventNotificationMode(JVMTI_DISABLE, JVMTI_EVENT_CLASS_PREPARE, nullptr);
+      tiEnv->DisposeEnvironment();
+
+      // OnClassPrepare may still be returning on another thread
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+
     vm->DetachCurrentThread();
     LOG_INFO("Detached from Java VM");
   }
 
   env = nullptr;
+  threadEnv = nullptr;
   tiEnv = nullptr;
   vm = nullptr;
   initialized = false;
@@ -184,7 +225,7 @@ void Sponge::Java::Shutdown()
   LOG_INFO("Java interface cleanup completed");
 }
 
-jclass Sponge::Java::GetClass(std::string name)
+jclass Sponge::Java::GetClass(const std::string &name)
 {
   if (name.empty())
   {
@@ -192,53 +233,85 @@ jclass Sponge::Java::GetClass(std::string name)
     return nullptr;
   }
 
-  if (!Env())
+  std::map<std::string, jclass, std::less<>> classes{{name, nullptr}};
+  FindClasses(classes);
+  return classes.begin()->second;
+}
+
+void Sponge::Java::FindClasses(std::map<std::string, jclass, std::less<>> &classes)
+{
+  JNIEnv *currentEnv = Env();
+  if (!currentEnv)
   {
-    LOG_ERROR("Cannot get class '%s' - JNI environment is null", name.c_str());
-    return nullptr;
+    LOG_ERROR("Cannot get classes - JNI environment is null");
+    return;
   }
 
-  jclass foundClass = nullptr;
+  size_t missing = 0;
+  for (auto &[name, clazz] : classes)
+    missing += clazz == nullptr;
 
-  if (tiEnv)
+  if (tiEnv && missing > 0)
   {
     jint classCount = 0;
-    jclass *classes = nullptr;
+    jclass *loaded = nullptr;
 
-    tiEnv->GetLoadedClasses(&classCount, &classes);
-
-    // Signatures look like "Lnet/minecraft/client/Minecraft;"
-    std::string wanted = "L" + name + ";";
-
-    for (int i = 0; i < classCount; ++i)
+    if (tiEnv->GetLoadedClasses(&classCount, &loaded) == JVMTI_ERROR_NONE && loaded)
     {
-      // keep going after a match only to release the remaining refs
-      if (!foundClass)
+      for (int i = 0; i < classCount; ++i)
       {
-        char *signatureBuffer = nullptr;
-
-        if (tiEnv->GetClassSignature(classes[i], &signatureBuffer, nullptr) == JVMTI_ERROR_NONE && signatureBuffer)
+        // keep going after the last match only to release the remaining refs
+        if (missing > 0)
         {
-          if (wanted == signatureBuffer)
-            foundClass = (jclass)Env()->NewLocalRef(classes[i]);
-          tiEnv->Deallocate((unsigned char *)signatureBuffer);
+          char *signatureBuffer = nullptr;
+
+          if (tiEnv->GetClassSignature(loaded[i], &signatureBuffer, nullptr) == JVMTI_ERROR_NONE && signatureBuffer)
+          {
+            // Signatures look like "Lnet/minecraft/client/Minecraft;"
+            std::string_view signature(signatureBuffer);
+            if (signature.size() > 2 && signature.front() == 'L')
+            {
+              auto it = classes.find(signature.substr(1, signature.size() - 2));
+              if (it != classes.end() && !it->second)
+              {
+                it->second = (jclass)currentEnv->NewLocalRef(loaded[i]);
+                missing--;
+              }
+            }
+            tiEnv->Deallocate((unsigned char *)signatureBuffer);
+          }
         }
+        currentEnv->DeleteLocalRef(loaded[i]);
       }
-      Env()->DeleteLocalRef(classes[i]);
+      tiEnv->Deallocate((unsigned char *)loaded);
     }
-    tiEnv->Deallocate((unsigned char *)classes);
   }
 
-  if (!foundClass)
+  if (missing == 0)
+    return;
+
+  for (auto &[name, clazz] : classes)
   {
-    foundClass = Env()->FindClass(name.c_str());
-    if (Env()->ExceptionCheck())
-    {
-      Env()->ExceptionClear();
-    }
-  }
+    if (clazz)
+      continue;
 
-  return foundClass;
+    clazz = currentEnv->FindClass(name.c_str());
+    if (currentEnv->ExceptionCheck())
+      currentEnv->ExceptionClear();
+  }
+}
+
+jobject Sponge::Java::KeepRef(jobject local)
+{
+  if (!local)
+    return nullptr;
+
+  jobject global = Env()->NewGlobalRef(local);
+  Env()->DeleteLocalRef(local);
+
+  std::lock_guard lock(g_keptRefsMutex);
+  g_keptRefs.push_back(global);
+  return global;
 }
 
 void Sponge::Java::ReleaseClass(jclass globalClass)
@@ -249,7 +322,7 @@ void Sponge::Java::ReleaseClass(jclass globalClass)
   }
 }
 
-std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name)
+std::string Sponge::Java::CheckVersion(const nlohmann::json &mappings, const std::string &name)
 {
   if (mappings.contains(name) && mappings[name].contains("Minecraft") && mappings[name].contains("theMinecraft") && mappings[name].contains("launchedVersion"))
   {
@@ -262,7 +335,7 @@ std::string Sponge::Java::CheckVersion(nlohmann::json mappings, std::string name
 
     LOG_INFO("Checking: %s", name.c_str());
 
-    jclass minecraftClass = GetClass(Minecraft.c_str());
+    jclass minecraftClass = GetClass(Minecraft);
     if (minecraftClass)
     {
       jfieldID theMinecraftField = env->GetStaticFieldID(minecraftClass, theMinecraftDec.name.c_str(), theMinecraftDec.sig.c_str());
@@ -370,6 +443,8 @@ bool Sponge::Java::SetupClassLoader()
     LOG_ERROR("JNI environment is null - cannot initialize ClassLoader");
     return false;
   }
+
+  LocalFrame frame(env, 64);
 
   jclass threadClass = env->FindClass("java/lang/Thread");
   jclass mapClass = env->FindClass("java/util/Map");

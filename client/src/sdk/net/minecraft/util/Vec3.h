@@ -15,7 +15,8 @@ public:
   // new Vec3(x, y, z), a local ref on the current thread's env
   static Vec3 Create(double x, double y, double z)
   {
-    CMethodID initM = Sponge::Java::mapper->GetMethodID("Vec3", "init");
+    static Sponge::Java::LazyMethod init{"Vec3", "init"};
+    CMethodID initM = init;
     if (!initM.methodId || !initM.clazz)
       return Vec3();
 
@@ -29,7 +30,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID xCoordF = Sponge::Java::mapper->GetFieldID("Vec3", "xCoord");
+    static Sponge::Java::LazyField xCoordF{"Vec3", "xCoord"};
     return Sponge::Java::mapper->GetField<double>(xCoordF, this->GetInstance());
   }
 
@@ -38,7 +39,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID yCoordF = Sponge::Java::mapper->GetFieldID("Vec3", "yCoord");
+    static Sponge::Java::LazyField yCoordF{"Vec3", "yCoord"};
     return Sponge::Java::mapper->GetField<double>(yCoordF, this->GetInstance());
   }
 
@@ -47,7 +48,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID zCoordF = Sponge::Java::mapper->GetFieldID("Vec3", "zCoord");
+    static Sponge::Java::LazyField zCoordF{"Vec3", "zCoord"};
     return Sponge::Java::mapper->GetField<double>(zCoordF, this->GetInstance());
   }
 

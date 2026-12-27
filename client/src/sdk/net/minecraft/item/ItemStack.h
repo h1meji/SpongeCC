@@ -25,7 +25,7 @@ public:
     if (this->GetInstance() == nullptr)
       return Item();
 
-    CMethodID getItemM = Sponge::Java::mapper->GetMethodID("ItemStack", "getItem");
+    static Sponge::Java::LazyMethod getItemM{"ItemStack", "getItem"};
     return Item(Sponge::Java::mapper->CallMethod<jobject>(getItemM, this->GetInstance()));
   }
 

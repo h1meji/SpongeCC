@@ -25,7 +25,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CMethodID getEyeHeightM = Sponge::Java::mapper->GetMethodID("Entity", "getEyeHeight");
+    static Sponge::Java::LazyMethod getEyeHeightM{"Entity", "getEyeHeight"};
     return Sponge::Java::mapper->CallMethod<float>(getEyeHeightM, this->GetInstance());
   }
 
@@ -34,7 +34,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CFieldID heightF = Sponge::Java::mapper->GetFieldID("Entity", "height");
+    static Sponge::Java::LazyField heightF{"Entity", "height"};
     return Sponge::Java::mapper->GetField<float>(heightF, this->GetInstance());
   }
 
@@ -43,7 +43,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CFieldID widthF = Sponge::Java::mapper->GetFieldID("Entity", "width");
+    static Sponge::Java::LazyField widthF{"Entity", "width"};
     return Sponge::Java::mapper->GetField<float>(widthF, this->GetInstance());
   }
 
@@ -52,7 +52,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID posXF = Sponge::Java::mapper->GetFieldID("Entity", "posX");
+    static Sponge::Java::LazyField posXF{"Entity", "posX"};
     return Sponge::Java::mapper->GetField<double>(posXF, this->GetInstance());
   }
 
@@ -61,7 +61,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID posYF = Sponge::Java::mapper->GetFieldID("Entity", "posY");
+    static Sponge::Java::LazyField posYF{"Entity", "posY"};
     return Sponge::Java::mapper->GetField<double>(posYF, this->GetInstance());
   }
 
@@ -70,7 +70,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID posZF = Sponge::Java::mapper->GetFieldID("Entity", "posZ");
+    static Sponge::Java::LazyField posZF{"Entity", "posZ"};
     return Sponge::Java::mapper->GetField<double>(posZF, this->GetInstance());
   }
 
@@ -84,7 +84,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID lastTickPosXF = Sponge::Java::mapper->GetFieldID("Entity", "lastTickPosX");
+    static Sponge::Java::LazyField lastTickPosXF{"Entity", "lastTickPosX"};
     return Sponge::Java::mapper->GetField<double>(lastTickPosXF, this->GetInstance());
   }
 
@@ -93,7 +93,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID lastTickPosYF = Sponge::Java::mapper->GetFieldID("Entity", "lastTickPosY");
+    static Sponge::Java::LazyField lastTickPosYF{"Entity", "lastTickPosY"};
     return Sponge::Java::mapper->GetField<double>(lastTickPosYF, this->GetInstance());
   }
 
@@ -102,7 +102,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID lastTickPosZF = Sponge::Java::mapper->GetFieldID("Entity", "lastTickPosZ");
+    static Sponge::Java::LazyField lastTickPosZF{"Entity", "lastTickPosZ"};
     return Sponge::Java::mapper->GetField<double>(lastTickPosZF, this->GetInstance());
   }
 
@@ -116,7 +116,7 @@ public:
     if (this->GetInstance() == nullptr)
       return "";
 
-    CMethodID getNameM = Sponge::Java::mapper->GetMethodID("Entity", "getName");
+    static Sponge::Java::LazyMethod getNameM{"Entity", "getName"};
     return String(Sponge::Java::mapper->CallMethod<jobject>(getNameM, this->GetInstance())).ToString();
   }
 
@@ -125,7 +125,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID rotationYawF = Sponge::Java::mapper->GetFieldID("Entity", "rotationYaw");
+    static Sponge::Java::LazyField rotationYawF{"Entity", "rotationYaw"};
     return Sponge::Java::mapper->GetField<float>(rotationYawF, this->GetInstance());
   }
 
@@ -134,7 +134,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.;
 
-    CFieldID rotationPitchF = Sponge::Java::mapper->GetFieldID("Entity", "rotationPitch");
+    static Sponge::Java::LazyField rotationPitchF{"Entity", "rotationPitch"};
     return Sponge::Java::mapper->GetField<float>(rotationPitchF, this->GetInstance());
   }
 
@@ -143,7 +143,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CFieldID prevRotationYawF = Sponge::Java::mapper->GetFieldID("Entity", "prevRotationYaw");
+    static Sponge::Java::LazyField prevRotationYawF{"Entity", "prevRotationYaw"};
     return Sponge::Java::mapper->GetField<float>(prevRotationYawF, this->GetInstance());
   }
 
@@ -152,7 +152,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CFieldID prevRotationPitchF = Sponge::Java::mapper->GetFieldID("Entity", "prevRotationPitch");
+    static Sponge::Java::LazyField prevRotationPitchF{"Entity", "prevRotationPitch"};
     return Sponge::Java::mapper->GetField<float>(prevRotationPitchF, this->GetInstance());
   }
 
@@ -161,7 +161,7 @@ public:
     if (this->GetInstance() == nullptr)
       return false;
 
-    CMethodID isSneakingM = Sponge::Java::mapper->GetMethodID("Entity", "isSneaking");
+    static Sponge::Java::LazyMethod isSneakingM{"Entity", "isSneaking"};
     return Sponge::Java::mapper->CallMethod<bool>(isSneakingM, this->GetInstance());
   }
 
@@ -175,7 +175,7 @@ public:
     if (this->GetInstance() == nullptr)
       return;
 
-    CFieldID rotationYawF = Sponge::Java::mapper->GetFieldID("Entity", "rotationYaw");
+    static Sponge::Java::LazyField rotationYawF{"Entity", "rotationYaw"};
     Sponge::Java::mapper->SetField<float>(rotationYawF, yaw, this->GetInstance());
   }
 
@@ -184,7 +184,7 @@ public:
     if (this->GetInstance() == nullptr)
       return;
 
-    CFieldID rotationPitchF = Sponge::Java::mapper->GetFieldID("Entity", "rotationPitch");
+    static Sponge::Java::LazyField rotationPitchF{"Entity", "rotationPitch"};
     Sponge::Java::mapper->SetField<float>(rotationPitchF, pitch, this->GetInstance());
   }
 

@@ -48,7 +48,12 @@ DWORD WINAPI Sponge::ThreadEntry(LPVOID)
 
 void Sponge::Initialize()
 {
-  if (!Logger::Initialize() || !Java::Initialize() || !SDK::Initialize() || !Gui::Initialize() || !Modules::Initialize() || !Commands::Initialize())
+  bool javaReady = Logger::Initialize() && Java::Initialize();
+
+  // This thread never returns to java, so free the local refs made while initializing (every item name, ...)
+  Java::LocalFrame frame(javaReady ? Java::env : nullptr, 256);
+
+  if (!javaReady || !SDK::Initialize() || !Gui::Initialize() || !Modules::Initialize() || !Commands::Initialize())
   {
     LOG_ERROR("%s failed to initialize!", ClientName);
     return;

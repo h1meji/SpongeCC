@@ -346,7 +346,7 @@ namespace Sponge::FrameData
       readPose(f.swingProgress, e.swingProgress);
       readPose(f.prevSwingProgress, e.prevSwingProgress);
 
-      players.push_back(p);
+      players.push_back(std::move(p));
     }
 
     valid = true;

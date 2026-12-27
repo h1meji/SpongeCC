@@ -18,4 +18,7 @@ bool Sponge::SDK::Initialize()
 
 void Sponge::SDK::Shutdown()
 {
+  // The global refs the SDK holds are released by Java::Shutdown (see Java::KeepRef)
+  activeRenderInfo.reset();
+  minecraft.reset();
 }

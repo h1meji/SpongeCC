@@ -17,7 +17,7 @@ public:
     if (this->GetInstance() == nullptr)
       return nullptr;
 
-    CMethodID getPlayerInfoM = Sponge::Java::mapper->GetMethodID("AbstractClientPlayer", "getPlayerInfo");
+    static Sponge::Java::LazyMethod getPlayerInfoM{"AbstractClientPlayer", "getPlayerInfo"};
     jobject networkPlayerInfoObj = Sponge::Java::mapper->CallMethod<jobject>(getPlayerInfoM, this->GetInstance());
     return NetworkPlayerInfo(networkPlayerInfoObj);
   }

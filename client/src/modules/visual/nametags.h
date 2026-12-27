@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 
 #include "modules/moduleBase.h"
 #include "gui/gui.h"
@@ -16,8 +17,8 @@ class Nametags : public ModuleBase
 private:
   struct Data
   {
-    std::string username;
-    std::vector<Vector3> bbCorners;
+    const char *username; // points into FrameData::players, only valid this frame
+    std::array<Vector3, 8> bbCorners;
     float distance;
     float health;
     float maxHealth;
@@ -34,7 +35,8 @@ public:
     std::vector<Data> newData;
 
     // fall back to the client thread data if the render thread could not read this frame
-    std::vector<Sponge::FrameData::Player> players = Sponge::FrameData::players;
+    const std::vector<Sponge::FrameData::Player> &players = Sponge::FrameData::players;
+    newData.reserve(players.size());
 
     for (const Sponge::FrameData::Player &framePlayer : players)
     {
@@ -43,7 +45,7 @@ public:
 
       // Get 8 corners of the bounding box
       float halfWidth = plyr.width / 2;
-      std::vector<Vector3> corners = {
+      std::array<Vector3, 8> corners = {
           renderPos + Vector3(halfWidth, 0.f, halfWidth),
           renderPos + Vector3(-halfWidth, 0.f, halfWidth),
           renderPos + Vector3(-halfWidth, 0.f, -halfWidth),
@@ -58,7 +60,7 @@ public:
       Vector3 userPos = Sponge::ClientCache::player.pos;
 
       newData.push_back(Data{
-          plyr.name,
+          plyr.name.c_str(),
           corners,
           plyr.pos.Distance(userPos),
           plyr.health,
@@ -77,7 +79,7 @@ public:
 
     auto drawList = ImGui::GetBackgroundDrawList();
 
-    for (Data data : BuildRenderData())
+    for (const Data &data : BuildRenderData())
     {
       ImU32 color = IM_COL32(Sponge::Settings::Nametags::BackgroundColor[0] * 255, Sponge::Settings::Nametags::BackgroundColor[1] * 255, Sponge::Settings::Nametags::BackgroundColor[2] * 255, Sponge::Settings::Nametags::BackgroundColor[3] * 255);
       ImU32 textColor = IM_COL32(Sponge::Settings::Nametags::TextColor[0] * 255, Sponge::Settings::Nametags::TextColor[1] * 255, Sponge::Settings::Nametags::TextColor[2] * 255, Sponge::Settings::Nametags::TextColor[3] * 255);
@@ -105,7 +107,7 @@ public:
       bool showHealth = Sponge::Settings::Nametags::ShowHealth;
       bool showDist = Sponge::Settings::Nametags::ShowDistance;
 
-      ImVec2 nameSize = ImGui::CalcTextSize(data.username.c_str());
+      ImVec2 nameSize = ImGui::CalcTextSize(data.username);
       ImVec2 healthSize = showHealth ? ImGui::CalcTextSize(healthText) : ImVec2(0, 0);
       ImVec2 distSize = showDist ? ImGui::CalcTextSize(distText) : ImVec2(0, 0);
 
@@ -126,7 +128,7 @@ public:
       float x = tagMin.x + padX;
       float y = tagMin.y + padY;
 
-      drawList->AddText(ImVec2(x, y), textColor, data.username.c_str());
+      drawList->AddText(ImVec2(x, y), textColor, data.username);
       x += nameSize.x + gap;
 
       if (showHealth)

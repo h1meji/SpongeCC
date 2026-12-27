@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include <jni/jni.h>
 
 #include "java/java.h"
@@ -21,7 +23,8 @@ public:
   // new MovingObjectPosition(entity, hitVec), a local ref on the current thread's env
   static MovingObjectPosition Create(Entity entity, Vec3 hitVec)
   {
-    CMethodID initM = Sponge::Java::mapper->GetMethodID("MovingObjectPosition", "initEntity");
+    static Sponge::Java::LazyMethod init{"MovingObjectPosition", "initEntity"};
+    CMethodID initM = init;
     if (!initM.methodId || !initM.clazz)
       return MovingObjectPosition();
 
@@ -36,11 +39,15 @@ public:
       return false;
 
     // typeOfHit and BLOCK are enum constants (objects), compare them by identity
-    CFieldID typeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "typeOfHit");
+    static Sponge::Java::LazyField typeF{"MovingObjectPosition", "typeOfHit"};
     jobject type = Sponge::Java::mapper->GetField<jobject>(typeF, this->GetInstance());
 
-    CFieldID blockTypeF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition$MovingObjectType", "BLOCK");
-    jobject blockType = Sponge::Java::mapper->GetField<jobject>(blockTypeF);
+    static std::atomic<jobject> blockType{nullptr};
+    if (!blockType)
+    {
+      static Sponge::Java::LazyField blockTypeF{"MovingObjectPosition$MovingObjectType", "BLOCK"};
+      blockType = Sponge::Java::KeepRef(Sponge::Java::mapper->GetField<jobject>(blockTypeF));
+    }
 
     return type && blockType && Sponge::Java::Env()->IsSameObject(type, blockType);
   }
@@ -50,7 +57,7 @@ public:
     if (this->GetInstance() == nullptr)
       return Vec3();
 
-    CFieldID hitVecF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "hitVec");
+    static Sponge::Java::LazyField hitVecF{"MovingObjectPosition", "hitVec"};
     return Vec3(Sponge::Java::mapper->GetField<jobject>(hitVecF, this->GetInstance()));
   }
 
@@ -59,7 +66,7 @@ public:
     if (this->GetInstance() == nullptr)
       return Entity();
 
-    CFieldID entityF = Sponge::Java::mapper->GetFieldID("MovingObjectPosition", "entityHit");
+    static Sponge::Java::LazyField entityF{"MovingObjectPosition", "entityHit"};
     jobject entity = Sponge::Java::mapper->GetField<jobject>(entityF, this->GetInstance());
 
     return Entity(entity);

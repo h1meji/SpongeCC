@@ -23,7 +23,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0;
     
-    CMethodID getResponseTimeM = Sponge::Java::mapper->GetMethodID("NetworkPlayerInfo", "getResponseTime");
+    static Sponge::Java::LazyMethod getResponseTimeM{"NetworkPlayerInfo", "getResponseTime"};
     return Sponge::Java::mapper->CallMethod<int>(getResponseTimeM, this->GetInstance());
   }
 

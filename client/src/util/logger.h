@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdarg>
 
 #include <iostream>
@@ -13,7 +14,6 @@
 
 #include "sponge.h"
 
-#include "util/strings.h"
 #include "config/config.h"
 
 namespace Logger
@@ -49,10 +49,8 @@ namespace Logger
 #ifndef NDEBUG
     AllocConsole();
 
-    char *title = Strings::Concat(Sponge::ClientName, " (");
-    title = Strings::Concat(title, Sponge::ClientVersion);
-    title = Strings::Concat(title, ")");
-    SetConsoleTitleA(title);
+    std::string title = std::string(Sponge::ClientName) + " (" + Sponge::ClientVersion + ")";
+    SetConsoleTitleA(title.c_str());
 
     freopen_s(&m_out, "CONOUT$", "w", stdout);
     freopen_s(&m_err, "CONOUT$", "w", stderr);
@@ -125,12 +123,21 @@ namespace Logger
     vsnprintf(buffer, sizeof(buffer), format, args);
     va_end(args);
 
-    std::cout << "[" << GetTimestamp() << "] [" << LevelToString(level) << "] " << buffer << "\n";
+    std::string line = "[" + GetTimestamp() + "] [" + LevelToString(level) + "] " + buffer + "\n";
+    std::cout << line;
 
-    m_logFile.flush();
     if (m_logFile.is_open())
     {
-      m_logFile << "[" << GetTimestamp() << "] [" << LevelToString(level) << "] " << buffer << "\n";
+      m_logFile << line;
+
+      // flushing every line is slow, but don't lose more than a second of the log in a crash
+      static auto lastFlush = std::chrono::steady_clock::time_point{};
+      auto now = std::chrono::steady_clock::now();
+      if (level >= Level::WARN || now - lastFlush >= std::chrono::seconds(1))
+      {
+        m_logFile.flush();
+        lastFlush = now;
+      }
     }
   }
 #else

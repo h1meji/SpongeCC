@@ -22,7 +22,7 @@ public:
     auto drawList = ImGui::GetBackgroundDrawList();
 
     // per-frame data from the render thread, client thread data if that could not be read this frame
-    std::vector<Sponge::FrameData::Player> players = Sponge::FrameData::players;
+    const std::vector<Sponge::FrameData::Player> &players = Sponge::FrameData::players;
 
     for (const Sponge::FrameData::Player &framePlayer : players)
     {

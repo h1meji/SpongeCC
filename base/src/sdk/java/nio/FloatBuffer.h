@@ -16,9 +16,9 @@ public:
     static std::once_flag initFlag;
     std::call_once(initFlag, []()
                    {
-      jclass localClazz = Sponge::Java::GetClass("java/nio/FloatBuffer");
-      s_class = static_cast<jclass>(Sponge::Java::Env()->NewGlobalRef(localClazz));
-      Sponge::Java::Env()->DeleteLocalRef(localClazz);
+      s_class = static_cast<jclass>(Sponge::Java::KeepRef(Sponge::Java::GetClass("java/nio/FloatBuffer")));
+      if (!s_class)
+        return;
 
       jmethodID getMethodId = Sponge::Java::Env()->GetMethodID(s_class, "get", "(I)F");
       s_getId = CMethodID(getMethodId, false, s_class);

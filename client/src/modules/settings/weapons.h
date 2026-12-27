@@ -28,7 +28,9 @@ public:
         continue;
 
       std::string localized = item.GetLocalizedName();
-      m_items.push_back({unlocalized, localized.empty() ? unlocalized : localized});
+      if (localized.empty())
+        localized = unlocalized;
+      m_items.push_back({unlocalized, localized, Lower(unlocalized), Lower(localized)});
     }
 
     std::sort(m_items.begin(), m_items.end(), [](const CachedItem &a, const CachedItem &b)
@@ -58,7 +60,8 @@ public:
     for (int i = 0; i < count; i++)
     {
       ImGui::PushID(i);
-      if (ItemRow(WeaponSettings::Items[i], "x"))
+      const CachedItem *cached = FindCached(WeaponSettings::Items[i]);
+      if (ItemRow(WeaponSettings::Items[i], cached ? cached->localized.c_str() : WeaponSettings::Items[i], "x"))
         removeIndex = i;
       ImGui::PopID();
     }
@@ -91,11 +94,11 @@ public:
         if (Contains(item.unlocalized.c_str()))
           continue;
 
-        if (!query.empty() && Lower(item.localized).find(query) == std::string::npos && Lower(item.unlocalized).find(query) == std::string::npos)
+        if (!query.empty() && item.localizedLower.find(query) == std::string::npos && item.unlocalizedLower.find(query) == std::string::npos)
           continue;
 
         ImGui::PushID(item.unlocalized.c_str());
-        if (ItemRow(item.unlocalized.c_str(), "+"))
+        if (ItemRow(item.unlocalized.c_str(), item.localized.c_str(), "+"))
           Add(item.unlocalized.c_str());
         ImGui::PopID();
         shown++;
@@ -125,11 +128,21 @@ public:
     return !name.empty() && Contains(name.c_str());
   }
 
+  static bool IsHoldingWeapon()
+  {
+    const std::string &name = Sponge::ClientCache::GetHandItemName();
+    return !name.empty() && Contains(name.c_str());
+  }
+
 private:
   struct CachedItem
   {
     std::string unlocalized;
     std::string localized;
+
+    // for the search box
+    std::string unlocalizedLower;
+    std::string localizedLower;
   };
 
   std::string m_name = "Weapons";
@@ -217,18 +230,15 @@ private:
   }
 
   // display name with the unlocalized name dimmed next to it, and a small button on the right; returns true when the button is pressed
-  bool ItemRow(const char *unlocalized, const char *buttonLabel)
+  bool ItemRow(const char *unlocalized, const char *display, const char *buttonLabel)
   {
     namespace Components = Sponge::Gui::Components;
-
-    const CachedItem *cached = FindCached(unlocalized);
-    std::string display = cached ? cached->localized : unlocalized;
 
     float buttonWidth = ImGui::GetFrameHeight();
     float right = ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - 4.f;
 
     ImGui::AlignTextToFramePadding();
-    Components::ColoredText(display.c_str(), Sponge::Settings::Style::TextColor);
+    Components::ColoredText(display, Sponge::Settings::Style::TextColor);
 
     float dimCol[4] = {0.655f, 0.655f, 0.655f, 1.f};
     ImGui::SameLine();

@@ -24,7 +24,7 @@ public:
     if (this->GetInstance() == nullptr)
       return "";
 
-    CMethodID getUsernameM = Sponge::Java::mapper->GetMethodID("Session", "getUsername");
+    static Sponge::Java::LazyMethod getUsernameM{"Session", "getUsername"};
     return String(Sponge::Java::mapper->CallMethod<jobject>(getUsernameM, this->GetInstance())).ToString();
   }
 

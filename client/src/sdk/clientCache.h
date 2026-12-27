@@ -4,6 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <atomic>
 
@@ -126,8 +127,38 @@ namespace Sponge::ClientCache
   inline std::atomic<bool> matricesFromRenderThread = false; // set by FrameData while it reads valid matrices every frame
 
   inline ItemStack handItem; // local ref, only valid during the update that set it
-  inline std::vector<ItemStack> inventoryItems; // local refs, only valid during the update that set them
-  inline std::vector<ItemStack> armorItems; // local refs, only valid during the update that set them
+
+  namespace Internal
+  {
+    // Read the first time a module asks for them in an update, cleared by the next one
+    inline std::optional<std::string> handItemName;
+    inline std::optional<std::vector<ItemStack>> inventoryItems;
+    inline std::optional<std::vector<ItemStack>> armorItems;
+  }
+
+  // Unlocalized name of the held item, empty without one. Module thread only, like the item lists below.
+  inline const std::string &GetHandItemName()
+  {
+    if (!Internal::handItemName)
+      Internal::handItemName = handItem.GetItem().GetUnlocalizedName();
+    return *Internal::handItemName;
+  }
+
+  // local refs, only valid during the current update
+  inline const std::vector<ItemStack> &GetInventoryItems()
+  {
+    if (!Internal::inventoryItems)
+      Internal::inventoryItems = SDK::minecraft->GetThePlayer().GetInventoryPlayer().GetMainInventory();
+    return *Internal::inventoryItems;
+  }
+
+  // local refs, only valid during the current update
+  inline const std::vector<ItemStack> &GetArmorItems()
+  {
+    if (!Internal::armorItems)
+      Internal::armorItems = SDK::minecraft->GetThePlayer().GetInventoryPlayer().GetArmorInventory();
+    return *Internal::armorItems;
+  }
 
   // ActiveRenderInfo's buffers can briefly hold other matrices, only a perspective projection is the world camera.
   inline bool IsWorldProjection(const Matrix4 &projection)
@@ -393,11 +424,11 @@ namespace Sponge::ClientCache
 
   inline void Update()
   {
-    // the previous update's local frame is gone, don't keep its item stack around
+    // the previous update's local frame is gone, don't keep its item stacks around
     handItem = ItemStack();
-    std::vector<ItemStack> empty;
-    inventoryItems = std::move(empty);
-    armorItems = std::move(empty);
+    Internal::handItemName.reset();
+    Internal::inventoryItems.reset();
+    Internal::armorItems.reset();
 
     if (!Validate())
       return;
@@ -460,12 +491,7 @@ namespace Sponge::ClientCache
 
     UpdateCamera();
 
-    // Inventory
     handItem = thePlayer.GetInventoryPlayer().GetCurrentItem();
-    std::vector<ItemStack> items = thePlayer.GetInventoryPlayer().GetMainInventory();
-    inventoryItems = std::move(items);
-    std::vector<ItemStack> armor = thePlayer.GetInventoryPlayer().GetArmorInventory();
-    armorItems = std::move(armor);
 
     if (tick)
       UpdateTick(thePlayer);

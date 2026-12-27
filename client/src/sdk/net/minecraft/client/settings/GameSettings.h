@@ -25,7 +25,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0;
 
-    CFieldID thirdPersonViewF = Sponge::Java::mapper->GetFieldID("GameSettings", "thirdPersonView");
+    static Sponge::Java::LazyField thirdPersonViewF{"GameSettings", "thirdPersonView"};
     return Sponge::Java::mapper->GetField<int>(thirdPersonViewF, this->GetInstance());
   }
 
@@ -34,7 +34,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0;
 
-    CFieldID mouseSensitivityF = Sponge::Java::mapper->GetFieldID("GameSettings", "mouseSensitivity");
+    static Sponge::Java::LazyField mouseSensitivityF{"GameSettings", "mouseSensitivity"};
     return Sponge::Java::mapper->GetField<float>(mouseSensitivityF, this->GetInstance());
   }
 
@@ -43,7 +43,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0;
 
-    CFieldID fovSettingF = Sponge::Java::mapper->GetFieldID("GameSettings", "fovSetting");
+    static Sponge::Java::LazyField fovSettingF{"GameSettings", "fovSetting"};
     return Sponge::Java::mapper->GetField<float>(fovSettingF, this->GetInstance());
   }
 
@@ -52,7 +52,7 @@ public:
     if (this->GetInstance() == nullptr)
       return KeyBinding(nullptr);
     
-    CFieldID keyBindSprintF = Sponge::Java::mapper->GetFieldID("GameSettings", "keyBindSprint");
+    static Sponge::Java::LazyField keyBindSprintF{"GameSettings", "keyBindSprint"};
     jobject keyBindSprintObj = Sponge::Java::mapper->GetField<jobject>(keyBindSprintF, this->GetInstance());
     return KeyBinding(keyBindSprintObj);
   }

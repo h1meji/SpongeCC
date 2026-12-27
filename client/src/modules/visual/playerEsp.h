@@ -1,5 +1,9 @@
 #pragma once
 
+#include <algorithm>
+#include <array>
+#include <utility>
+
 #include "modules/moduleBase.h"
 #include "gui/gui.h"
 #include "sdk/clientCache.h"
@@ -12,12 +16,14 @@
 class PlayerESP : public ModuleBase
 {
 private:
+  using Bones = std::array<std::pair<Vector3, Vector3>, 9>;
+
   struct Data
   {
     float health;
     float maxHealth;
-    std::vector<Vector3> bbCorners;
-    std::vector<std::pair<Vector3, Vector3>> bones;
+    std::array<Vector3, 8> bbCorners;
+    Bones bones; // only set for the skeleton
     bool isFriend;
     bool isHit;
   };
@@ -31,7 +37,8 @@ public:
     std::vector<Data> newData;
 
     // fall back to the client thread data if the render thread could not read this frame
-    std::vector<Sponge::FrameData::Player> players = Sponge::FrameData::players;
+    const std::vector<Sponge::FrameData::Player> &players = Sponge::FrameData::players;
+    newData.reserve(players.size());
     float partialTicks = Sponge::FrameData::partialTicks;
 
     for (const Sponge::FrameData::Player &framePlayer : players)
@@ -41,7 +48,7 @@ public:
 
       // Get 8 corners of the bounding box
       float halfWidth = plyr.width / 2;
-      std::vector<Vector3> corners = {
+      std::array<Vector3, 8> corners = {
           renderPos + Vector3(halfWidth, 0.f, halfWidth),
           renderPos + Vector3(-halfWidth, 0.f, halfWidth),
           renderPos + Vector3(-halfWidth, 0.f, -halfWidth),
@@ -52,7 +59,7 @@ public:
           renderPos + Vector3(halfWidth, plyr.height, -halfWidth),
       };
 
-      std::vector<std::pair<Vector3, Vector3>> bones;
+      Bones bones{};
       if (Sponge::Settings::PlayerESP::BoxType == 2)
         bones = BuildSkeleton(plyr, renderPos, partialTicks);
 
@@ -75,7 +82,7 @@ public:
 
     auto drawList = ImGui::GetBackgroundDrawList();
 
-    for (Data data : BuildRenderData())
+    for (const Data &data : BuildRenderData())
     {
       ImU32 color = IM_COL32(Sponge::Settings::PlayerESP::LineColor[0] * 255, Sponge::Settings::PlayerESP::LineColor[1] * 255, Sponge::Settings::PlayerESP::LineColor[2] * 255, Sponge::Settings::PlayerESP::LineColor[3] * 255);
       float thickness = Sponge::Settings::PlayerESP::LineThickness;
@@ -107,9 +114,6 @@ public:
       {
         Vector2 screenCorners[8];
         bool allVisible = true;
-
-        if (data.bbCorners.size() < 8)
-          continue;
 
         for (int i = 0; i < 8; i++)
         {
@@ -160,10 +164,7 @@ public:
 
           drawList->AddLine(ImVec2(top.x + 2, top.y), ImVec2(bottom.x + 2, bottom.y), color, 2.f);
 
-          if (data.health <= 0)
-            data.health = 0.00001f;
-
-          float t = data.health / data.maxHealth;
+          float t = (std::max)(data.health, 0.00001f) / data.maxHealth;
           Vector2 healthPoint = bottom + (top - bottom) * t;
 
           drawList->AddLine(ImVec2(healthPoint.x + 2, healthPoint.y), ImVec2(bottom.x + 2, bottom.y), ImColor((int)(255 * (1.0 - t)), (int)(255 * t), 0, 255), 2.f);
@@ -260,14 +261,11 @@ private:
     return right >= 1.f;
   }
 
-  static void DrawHealthBar(ImDrawList *drawList, Data data, float top, float right, float bottom, ImU32 color)
+  static void DrawHealthBar(ImDrawList *drawList, const Data &data, float top, float right, float bottom, ImU32 color)
   {
     drawList->AddRectFilled(ImVec2(right + 3, top), ImVec2(right + 1, bottom), color);
 
-    if (data.health <= 0)
-      data.health = 0.00001f;
-
-    float scaleFactor = data.health / data.maxHealth;
+    float scaleFactor = (std::max)(data.health, 0.00001f) / data.maxHealth;
     float diff = bottom - top;
 
     drawList->AddRectFilled(ImVec2(right + 3, bottom - (diff * scaleFactor)), ImVec2(right + 1, bottom), ImColor((int)(255 * (1.0 - scaleFactor)), (int)(255 * scaleFactor), 0, 255));
@@ -275,7 +273,7 @@ private:
 
   // Rebuilds the bones of the 1.8.9 player model (ModelBiped.setRotationAngles + RenderPlayer transforms),
   // relative to the render position just like the bounding box corners.
-  static std::vector<std::pair<Vector3, Vector3>> BuildSkeleton(const EntityCache &plyr, const Vector3 &feet, float partialTicks)
+  static Bones BuildSkeleton(const EntityCache &plyr, const Vector3 &feet, float partialTicks)
   {
     auto wrap = [](float angle)
     {
@@ -367,7 +365,7 @@ private:
     Vector3 chest(0.f, 2.f, 0.f);
     Vector3 pelvis = sneak ? Vector3(0.f, legY, legZ) : rotX(Vector3(0.f, 12.f, 0.f), bodyX);
 
-    std::vector<std::pair<Vector3, Vector3>> bones = {
+    Bones bones = {{
         {headPivot, headTop},
         {headPivot, chest},
         {chest, pelvis},
@@ -377,7 +375,7 @@ private:
         {rightHip, leftHip},
         {rightHip, rightFoot},
         {leftHip, leftFoot},
-    };
+    }};
 
     for (auto &[from, to] : bones)
     {

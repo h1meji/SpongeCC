@@ -9,6 +9,7 @@
 #include "gui/components.h"
 #include "notification/notification.h"
 #include "modules/modules.h"
+#include "util/strings.h"
 
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb/stb_image.h>
@@ -26,7 +27,7 @@ void Sponge::Gui::RenderMenu()
 
   Components::ColoredText(Sponge::ClientName, Settings::Style::TextColor);
 
-  std::string placeholder_string = Components::StyleFormat("Search Modules...");
+  std::string placeholder_string = Components::StyleFormat("Search Modules...").c_str();
   ImVec2 placeholder_string_size = ImGui::CalcTextSize(placeholder_string.c_str());
   ImGui::SameLine((ImGui::GetWindowWidth() / 2) - placeholder_string_size.x / 2);
 
@@ -318,7 +319,7 @@ void Sponge::Gui::RenderMenu()
       ImVec2 date_size = Fonts::CalcTextSize(Fonts::JetBrains10, 10, date.c_str());
       float name_width = ImGui::GetWindowWidth() - date_size.x - 30.f;
 
-      std::string name = Components::StyleFormat(config.name.c_str());
+      std::string name = Components::StyleFormat(config.name.c_str()).c_str();
       if (ImGui::CalcTextSize(name.c_str()).x > name_width)
       {
         while (name.size() > 1 && ImGui::CalcTextSize((name + "...").c_str()).x > name_width)

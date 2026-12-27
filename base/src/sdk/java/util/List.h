@@ -15,9 +15,9 @@ public:
     static std::once_flag initFlag;
     std::call_once(initFlag, []()
                    {
-      jclass localClazz = Sponge::Java::GetClass("java/util/List");
-      s_class = static_cast<jclass>(Sponge::Java::Env()->NewGlobalRef(localClazz));
-      Sponge::Java::Env()->DeleteLocalRef(localClazz);
+      s_class = static_cast<jclass>(Sponge::Java::KeepRef(Sponge::Java::GetClass("java/util/List")));
+      if (!s_class)
+        return;
 
       jmethodID toArrayMethodId = Sponge::Java::Env()->GetMethodID(s_class, "toArray", "()[Ljava/lang/Object;");
       s_toArrayId = CMethodID(toArrayMethodId, false, s_class); });
@@ -57,6 +57,6 @@ public:
 private:
   jobject m_instance = nullptr;
 
-  inline static jclass s_class;
+  inline static jclass s_class = nullptr;
   inline static CMethodID s_toArrayId;
 };

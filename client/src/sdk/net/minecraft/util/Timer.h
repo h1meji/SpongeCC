@@ -23,7 +23,7 @@ public:
     if (this->GetInstance() == nullptr)
       return 0.f;
 
-    CFieldID rptF = Sponge::Java::mapper->GetFieldID("Timer", "renderPartialTicks");
+    static Sponge::Java::LazyField rptF{"Timer", "renderPartialTicks"};
     float rpt = Sponge::Java::mapper->GetField<float>(rptF, this->GetInstance());
 
     return rpt;

@@ -27,7 +27,7 @@ public:
     if (this->GetInstance() == nullptr)
       return std::vector<EntityPlayer>();
 
-    CFieldID playerEntitiesId = Sponge::Java::mapper->GetFieldID("World", "playerEntities");
+    static Sponge::Java::LazyField playerEntitiesId{"World", "playerEntities"};
     jobject playerEntities = Sponge::Java::mapper->GetField<jobject>(playerEntitiesId, this->GetInstance());
     List list = List(playerEntities);
     std::vector<EntityPlayer> players = list.ToVector<EntityPlayer>();

@@ -1,5 +1,6 @@
 #include "javaHook.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -58,10 +59,17 @@ namespace
   // call into the JVM while holding it. g_installMutex serializes Hook/Unhook (which do call into the JVM).
   std::shared_mutex g_methodsMutex;
   std::mutex g_installMutex;
-  std::vector<std::shared_ptr<HookedMethod>> g_methods; // index = hook id, ids are never reused
+  std::vector<std::shared_ptr<HookedMethod>> g_methods; // index = hook id
   std::map<int, int> g_handles;                         // handle -> hook id
   int g_nextHandle = 1;
-  std::vector<jclass> g_retiredClasses; // guarded by g_installMutex
+
+  // Removed hooks whose id and class may still be in use by another thread, oldest first
+  struct RetiredHook
+  {
+    std::shared_ptr<HookedMethod> method;
+    std::chrono::steady_clock::time_point removedAt;
+  };
+  std::vector<RetiredHook> g_retired; // guarded by g_installMutex
 
   // Set by the class file hook on the thread that requested the retransform
   thread_local std::string t_transformError;
@@ -601,6 +609,30 @@ namespace
     for (auto it = g_handles.begin(); it != g_handles.end();)
       it = it->second == method->id ? g_handles.erase(it) : std::next(it);
   }
+
+  // Forgets a method and queues its id and class for reuse. Must be called with g_installMutex held.
+  void RetireMethod(const std::shared_ptr<HookedMethod> &method)
+  {
+    ForgetMethod(method);
+    g_retired.push_back({method, std::chrono::steady_clock::now()});
+  }
+
+  // Returns the id of a removed hook, or -1 if none can be reused yet. Must be called with g_installMutex held.
+  // enter() keeps the method alive while its callbacks run, so nobody uses it once ours is the last reference.
+  // The wait covers threads that are in the old prologue, right before enter().
+  int TakeRetiredId(JNIEnv *env)
+  {
+    auto now = std::chrono::steady_clock::now();
+    auto it = std::find_if(g_retired.begin(), g_retired.end(), [&](const RetiredHook &r)
+                           { return r.method.use_count() == 1 && now - r.removedAt >= std::chrono::seconds(5); });
+    if (it == g_retired.end())
+      return -1;
+
+    int id = it->method->id;
+    env->DeleteGlobalRef(it->method->clazz);
+    g_retired.erase(it);
+    return id;
+  }
 }
 
 Sponge::JavaHook::CallContext::CallContext(JNIEnv *env, const HookedMethod *method, jobject self, jobjectArray boxed)
@@ -799,18 +831,18 @@ bool Sponge::JavaHook::Shutdown()
   while (g_activeCalls > 0 && std::chrono::steady_clock::now() < deadline)
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
-  {
-    std::lock_guard install(g_installMutex);
-    for (jclass clazz : g_retiredClasses)
-      if (env)
-        env->DeleteGlobalRef(clazz);
-    g_retiredClasses.clear();
-  }
-
   if (g_activeCalls > 0)
   {
     LOG_ERROR("JavaHook: %d callback(s) still running", g_activeCalls.load());
     return false;
+  }
+
+  {
+    std::lock_guard install(g_installMutex);
+    for (const RetiredHook &retired : g_retired)
+      if (env)
+        env->DeleteGlobalRef(retired.method->clazz);
+    g_retired.clear();
   }
 
   std::this_thread::sleep_for(std::chrono::milliseconds(5));
@@ -894,9 +926,6 @@ int Sponge::JavaHook::Hook(const std::string &className, const std::string &meth
         return handle;
       }
     }
-
-    if (static_cast<int>(g_methods.size()) > Bytecode::MAX_HOOK_ID)
-      return SetError(error, "too many hooks"), 0;
   }
 
   jclass clazz = FindLoadedClass(env, className);
@@ -932,6 +961,13 @@ int Sponge::JavaHook::Hook(const std::string &className, const std::string &meth
     return SetError(error, bridgeError), 0;
   }
 
+  int id = TakeRetiredId(env);
+  if (id < 0 && static_cast<int>(g_methods.size()) > Bytecode::MAX_HOOK_ID)
+  {
+    env->DeleteGlobalRef(clazz);
+    return SetError(error, "too many hooks"), 0;
+  }
+
   auto method = std::make_shared<HookedMethod>();
   method->className = className;
   method->name = methodName;
@@ -947,9 +983,12 @@ int Sponge::JavaHook::Hook(const std::string &className, const std::string &meth
   {
     std::unique_lock lock(g_methodsMutex);
     handle = g_nextHandle++;
-    method->id = static_cast<int>(g_methods.size());
+    method->id = id >= 0 ? id : static_cast<int>(g_methods.size());
     method->listeners = std::make_shared<std::vector<Listener>>(std::vector<Listener>{{handle, std::move(callback)}});
-    g_methods.push_back(method);
+    if (id >= 0)
+      g_methods[id] = method;
+    else
+      g_methods.push_back(method);
     g_handles[handle] = method->id;
   }
 
@@ -958,10 +997,9 @@ int Sponge::JavaHook::Hook(const std::string &className, const std::string &meth
   {
     // A failed patch leaves the class with its original bytes, so retransform again
     // without this method to bring back any other hooks in the same class
-    ForgetMethod(method);
+    RetireMethod(method);
     std::string ignored;
     Retransform(env, clazz, ignored);
-    env->DeleteGlobalRef(clazz);
     return SetError(error, className + "." + methodName + descriptor + ": " + transformError), 0;
   }
 
@@ -1006,9 +1044,7 @@ bool Sponge::JavaHook::Unhook(int handle, std::string *error)
   // No listeners left: the class file hook skips this method, so retransforming restores its original code
   std::string transformError;
   bool restored = Retransform(env, method->clazz, transformError);
-  ForgetMethod(method);
-  // Another thread may still be inside CallOriginal() with this class, free it on Shutdown instead
-  g_retiredClasses.push_back(method->clazz);
+  RetireMethod(method);
 
   if (!restored)
     return SetError(error, "failed to restore " + method->className + "." + method->name + ": " + transformError), false;
@@ -1019,13 +1055,38 @@ bool Sponge::JavaHook::Unhook(int handle, std::string *error)
 
 void Sponge::JavaHook::UnhookAll()
 {
-  std::vector<int> handles;
+  JNIEnv *env = CurrentEnv();
+  if (!g_initialized || !env)
+    return;
+
+  std::lock_guard install(g_installMutex);
+
+  std::vector<std::shared_ptr<HookedMethod>> methods;
   {
-    std::shared_lock lock(g_methodsMutex);
-    for (const auto &[handle, id] : g_handles)
-      handles.push_back(handle);
+    std::unique_lock lock(g_methodsMutex);
+    for (const std::shared_ptr<HookedMethod> &m : g_methods)
+    {
+      if (!m)
+        continue;
+      m->listeners = std::make_shared<std::vector<Listener>>();
+      methods.push_back(m);
+    }
+    g_handles.clear();
   }
 
-  for (int handle : handles)
-    Unhook(handle);
+  // No listeners left anywhere, so one retransform restores every method in a class
+  std::vector<jclass> restored;
+  for (const std::shared_ptr<HookedMethod> &method : methods)
+  {
+    if (std::any_of(restored.begin(), restored.end(), [&](jclass c) { return env->IsSameObject(c, method->clazz); }))
+      continue;
+
+    std::string error;
+    if (!Retransform(env, method->clazz, error))
+      LOG_ERROR("JavaHook: failed to restore %s: %s", method->className.c_str(), error.c_str());
+    restored.push_back(method->clazz);
+  }
+
+  for (const std::shared_ptr<HookedMethod> &method : methods)
+    RetireMethod(method);
 }

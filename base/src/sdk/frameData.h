@@ -316,7 +316,7 @@ namespace Sponge::FrameData
           (float)(lastY + (y - lastY) * pt - camY),
           (float)(lastZ + (z - lastZ) * pt - camZ));
 
-      players.push_back(p);
+      players.push_back(std::move(p));
     }
 
     valid = true;

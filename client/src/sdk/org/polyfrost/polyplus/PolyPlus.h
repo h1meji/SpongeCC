@@ -1,6 +1,5 @@
 #pragma once
 
-#include <chrono>
 #include <mutex>
 
 #include <jni/jni.h>
@@ -10,13 +9,12 @@
 namespace PolyPlus
 {
   // Looks up a PolyPlus class (not in our mappings) and keeps it as a global ref.
-  // The class only exists once PolyPlus loaded it (or not at all without PolyPlus), so misses are retried at most
-  // every 2 seconds: GetClass scans every loaded class.
+  // The class only exists once PolyPlus loaded it (or not at all without PolyPlus), so misses get retried.
   struct LazyClass
   {
     const char *name;
     jclass clazz = nullptr;
-    std::chrono::steady_clock::time_point lastMiss{};
+    Sponge::Java::ClassRetry retry;
     std::mutex mutex;
 
     explicit LazyClass(const char *name) : name(name) {}
@@ -35,19 +33,13 @@ namespace PolyPlus
       if (clazz)
         return true;
 
-      auto now = std::chrono::steady_clock::now();
-      if (lastMiss != std::chrono::steady_clock::time_point{} && now - lastMiss < std::chrono::seconds(2))
+      if (!retry.Begin())
         return false;
 
-      jclass local = Sponge::Java::GetClass(name);
-      if (!local)
-      {
-        lastMiss = now;
+      clazz = static_cast<jclass>(Sponge::Java::KeepRef(Sponge::Java::GetClass(name)));
+      if (!clazz)
         return false;
-      }
 
-      clazz = static_cast<jclass>(Sponge::Java::Env()->NewGlobalRef(local));
-      Sponge::Java::Env()->DeleteLocalRef(local);
       justResolved = true;
       return true;
     }

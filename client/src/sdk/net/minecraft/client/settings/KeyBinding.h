@@ -20,7 +20,7 @@ public:
 
   static inline void SetKeyBindState(int keyCode, bool pressed)
   {
-    CMethodID setKeyBindStateM = Sponge::Java::mapper->GetMethodID("KeyBinding", "setKeyBindState");
+    static Sponge::Java::LazyMethod setKeyBindStateM{"KeyBinding", "setKeyBindState"};
     Sponge::Java::mapper->CallMethod<void>(setKeyBindStateM, nullptr, (jint)keyCode, (jboolean)pressed);
   }
 
@@ -29,7 +29,7 @@ public:
     if (this->GetInstance() == nullptr)
       return;
 
-    CFieldID pressedF = Sponge::Java::mapper->GetFieldID("KeyBinding", "pressed");
+    static Sponge::Java::LazyField pressedF{"KeyBinding", "pressed"};
     Sponge::Java::mapper->SetField<bool>(pressedF, pressed, this->GetInstance());
   }
 

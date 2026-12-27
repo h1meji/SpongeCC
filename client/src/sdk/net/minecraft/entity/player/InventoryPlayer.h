@@ -29,7 +29,7 @@ public:
     if (this->GetInstance() == nullptr)
       return std::vector<ItemStack>();
 
-    CFieldID mainInventoryId = Sponge::Java::mapper->GetFieldID("InventoryPlayer", "mainInventory");
+    static Sponge::Java::LazyField mainInventoryId{"InventoryPlayer", "mainInventory"};
     jobject mainInventory = Sponge::Java::mapper->GetField<jobject>(mainInventoryId, this->GetInstance());
     Array array = Array(mainInventory);
     std::vector<ItemStack> items = array.ToVector<ItemStack>();
@@ -42,7 +42,7 @@ public:
     if (this->GetInstance() == nullptr)
       return std::vector<ItemStack>();
 
-    CFieldID armorInventoryId = Sponge::Java::mapper->GetFieldID("InventoryPlayer", "armorInventory");
+    static Sponge::Java::LazyField armorInventoryId{"InventoryPlayer", "armorInventory"};
     jobject armorInventory = Sponge::Java::mapper->GetField<jobject>(armorInventoryId, this->GetInstance());
     Array array = Array(armorInventory);
     std::vector<ItemStack> items = array.ToVector<ItemStack>();
@@ -55,7 +55,7 @@ public:
     if (this->GetInstance() == nullptr)
       return ItemStack();
 
-    CMethodID getCurrentItemM = Sponge::Java::mapper->GetMethodID("InventoryPlayer", "getCurrentItem");
+    static Sponge::Java::LazyMethod getCurrentItemM{"InventoryPlayer", "getCurrentItem"};
     return ItemStack(Sponge::Java::mapper->CallMethod<jobject>(getCurrentItemM, this->GetInstance()));
   }
 
@@ -64,7 +64,7 @@ public:
     if (this->GetInstance() == nullptr)
       return;
 
-    CFieldID currentItemId = Sponge::Java::mapper->GetFieldID("InventoryPlayer", "currentItem");
+    static Sponge::Java::LazyField currentItemId{"InventoryPlayer", "currentItem"};
     Sponge::Java::mapper->SetField<int>(currentItemId, index, this->GetInstance());
   }
 

@@ -17,7 +17,7 @@ public:
     if (this->GetInstance() == nullptr)
       return InventoryPlayer();
 
-    CFieldID inventoryF = Sponge::Java::mapper->GetFieldID("EntityPlayer", "inventory");
+    static Sponge::Java::LazyField inventoryF{"EntityPlayer", "inventory"};
     return InventoryPlayer(Sponge::Java::mapper->GetField<jobject>(inventoryF, this->GetInstance()));
   }
 };

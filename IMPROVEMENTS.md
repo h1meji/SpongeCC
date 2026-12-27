@@ -343,53 +343,53 @@ Each item has the same layout:
 
 ## 4. Memory and resource leaks
 
-- [ ] 🟣 **`Strings::Split` leaks its result**
+- [x] 🟣 **`Strings::Split` leaks its result**
   - **Where:** `util/strings.h:44-66`
   - **Problem:** It `_strdup`s a result that callers never free. `DecodedSig` calls it 3 times per decode, and decodes
     happen for every mapping lookup at startup plus every `GetMethodName/Descriptor` call.
   - **Fix:** Return `std::string`.
 
-- [ ] 🟣 **`Strings::Concat` leaks every intermediate buffer**
+- [x] 🟣 **`Strings::Concat` leaks every intermediate buffer**
   - **Where:** `util/strings.h:9-17` (used 3x in `Logger::Initialize`)
   - **Fix:** Use `std::string`.
 
-- [ ] 🟠 **`Strings::Center` has a buffer-size bug**
+- [x] 🟠 **`Strings::Center` has a buffer-size bug**
   - **Where:** `util/strings.h:27`
   - **Problem:** `strcpy_s(result, sizeof(result), ...)` uses `sizeof(char*)`, which is 8, so any string longer than 7
     characters triggers the invalid-parameter handler.
   - **Fix:** It's unused; delete it.
 
-- [ ] 🟣 **`Items`/`Blocks` global refs are never released**
+- [x] 🟣 **`Items`/`Blocks` global refs are never released**
   - **Where:** `sdk/net/minecraft/init/Items.h:435`, `sdk/sdk.cpp:19`
   - **Problem:** About 180+ global refs are kept, and `SDK::Shutdown` is empty. Every reinjection adds more.
   - **Fix:** Release them, and reset the `SDK::minecraft` / `activeRenderInfo` unique_ptrs.
 
-- [ ] 🟣 **`List` and `FloatBuffer` leak a class ref per inject**
+- [x] 🟣 **`List` and `FloatBuffer` leak a class ref per inject**
   - **Where:** `sdk/java/util/List.h:16-23`, `sdk/java/nio/FloatBuffer.h:16-33`
   - **Problem:** A static global class ref is created in `call_once` and never freed. After reinjecting, `once_flag`
     is fresh but the old ref is gone with the old DLL. There's also no null check, so `NewGlobalRef(nullptr)` runs if
     the lookup fails.
   - **Fix:** Release the refs on shutdown and null-check the lookup.
 
-- [ ] 🟣 **`SetupClassLoader` leaks local refs**
+- [x] 🟣 **`SetupClassLoader` leaks local refs**
   - **Where:** `java/java.cpp:335-427`
   - **Problem:** It leaks local refs for every thread's class loader and the `className` string per loop iteration, plus
     the `threadClass/mapClass/...` classes. It runs on a thread that never returns to Java, so these live forever.
   - **Fix:** Wrap it in `PushLocalFrame` / `PopLocalFrame`.
 
-- [ ] 🟣 **JavaHook ids are never reused**
+- [x] 🟣 **JavaHook ids are never reused**
   - **Where:** `java/hook/javaHook.cpp:61`
   - **Problem:** `g_methods` only grows. Repeated hook/unhook (ClientBrandChanger toggling, the base hook tester)
     eventually hits `MAX_HOOK_ID` and hooking fails.
   - **Fix:** Reuse freed slots once no `CallOriginal` can still reference them, or document the limit.
 
-- [ ] 🟣 **ClientBrandChanger can install the hook twice**
+- [x] 🟣 **ClientBrandChanger can install the hook twice**
   - **Where:** `modules/util/clientBrandChanger.h:89`
   - **Problem:** `SetEnabled(true)` twice (menu + config load) installs a second hook and loses the first handle. `handle`
     is also uninitialized, so the first `Unhook(handle)` passes garbage.
   - **Fix:** Initialize it to 0, unhook only if non-zero, and hook only if 0.
 
-- [ ] 🟣 **The ImGui font atlas texture and context are never destroyed**
+- [x] 🟣 **The ImGui font atlas texture and context are never destroyed**
   - **Fix:** See the teardown item in [section 1.1](#11-threads-and-shutdown).
 
 <br>
@@ -400,7 +400,7 @@ Each item has the same layout:
 
 ### 5.1 Biggest wins
 
-- [ ] 🔵 **Stop resolving IDs on every call**
+- [x] 🔵 **Stop resolving IDs on every call**
   - **Where:** every SDK getter, for example `sdk/net/minecraft/client/Minecraft.h`, `sdk/net/minecraft/entity/Entity.h`
   - **Problem:** Each getter calls `mapper->GetFieldID("Class", "field")`, which:
     - builds a `std::string` from `const char*` twice,
@@ -414,7 +414,7 @@ Each item has the same layout:
     the retry-on-miss logic stays in the mapper). Cache `theMinecraft` as a global ref, refreshed on world change.
     `ClientCache::Internal::MotionFields` already does this; apply the same pattern everywhere.
 
-- [ ] 🔵 **Full loaded-class scan on every class miss**
+- [x] 🔵 **Full loaded-class scan on every class miss**
   - **Where:** `java/java.cpp:185-212`
   - **Problem:** `Java::GetClass` walks **all** loaded classes with `GetLoadedClasses` + `GetClassSignature` (often 10k+
     classes, several ms) for each lookup. At startup that's `O(mappings × loaded classes)`. Any class that isn't loaded
@@ -427,66 +427,66 @@ Each item has the same layout:
 
 ### 5.2 Per-update work
 
-- [ ] 🔵 **The inventory is rebuilt every 5 ms**
+- [x] 🔵 **The inventory is rebuilt every 5 ms**
   - **Where:** `sdk/clientCache.h:344-348`
   - **Problem:** `inventoryItems` (36 wrappers + JNI array reads) and `armorItems` are rebuilt every update, although only
     AutoWeapon uses them.
   - **Fix:** Load them lazily, or once per tick.
 
-- [ ] 🔵 **`Weapons::IsWeapon` is called several times per update**
+- [x] 🔵 **`Weapons::IsWeapon` is called several times per update**
   - **Where:** `modules/settings/weapons.h:122-126`
   - **Problem:** Each call does a JNI `getUnlocalizedName` + string build + up to 64 `strcmp`. It's called by
     LeftClicker, AimAssist, Reach and AutoWeapon each update.
   - **Fix:** Compute `handItemIsWeapon` once per update in `ClientCache`. Use a `std::unordered_set<std::string>` for the
     weapon list.
 
-- [ ] 🔵 **RightClicker creates a new RNG every update**
+- [x] 🔵 **RightClicker creates a new RNG every update**
   - **Where:** `modules/combat/rightClicker.h:35-36`
   - **Problem:** It constructs a `std::random_device` and seeds a fresh `std::mt19937` (2.5 KB state) every 5 ms.
   - **Fix:** Make the generator a member, as LeftClicker does.
 
-- [ ] 🔵 **AimAssist copies the player list twice**
+- [x] 🔵 **AimAssist copies the player list twice**
   - **Where:** `modules/combat/aimAssist.h:54, 81`
   - **Problem:** It copies the whole `players` vector (with strings), then copies each element again in the `for` loop.
   - **Fix:** Use `const auto&`.
 
 ### 5.3 Per-frame work
 
-- [ ] 🔵 **ESP and Nametags allocate per player per frame**
+- [x] 🔵 **ESP and Nametags allocate per player per frame**
   - **Where:** `modules/visual/playerEsp.h:51-72`, `modules/visual/nametags.h:54-75`
   - **Problem:** A `std::vector<Vector3>` of 8 corners per player per frame, plus the bones vector, then each `Data` is
     copied again (`for (Data data : ...)`).
   - **Fix:** Use `std::array<Vector3, 8>` and `const auto&`.
 
-- [ ] 🔵 **The Weapons menu lowercases every item name every frame**
+- [x] 🔵 **The Weapons menu lowercases every item name every frame**
   - **Where:** `modules/settings/weapons.h:94`
   - **Problem:** About 800 string allocations per frame while the tab is open.
   - **Fix:** Store the lowercase forms in `CachedItem`.
 
-- [ ] 🔵🟢 **Strings allocated per widget per frame**
+- [x] 🔵🟢 **Strings allocated per widget per frame**
   - **Where:** `StyleFormat`, `"##" + std::string(label)` in `gui/components.h`
   - **Problem:** Fine for now, but it adds up.
   - **Fix:** A small `thread_local char` buffer would remove most per-frame allocations.
 
 ### 5.4 Other
 
-- [ ] 🔵 **The logger flushes on every line**
+- [x] 🔵 **The logger flushes on every line**
   - **Where:** `util/logger.h:125`
   - **Problem:** It flushes on every line, and flushes **before** writing.
   - **Fix:** Flush on warnings/errors only, or periodically.
 
-- [ ] 🔵 **Mapping lookups go through json every time**
+- [x] 🔵 **Mapping lookups go through json every time**
   - **Where:** `java/mapper/JNIMapper.cpp`, `java/java.h:33`
   - **Problem:** `JNIMapper` uses `nlohmann::json::operator[]` chains (`mappings[className]["fields"][fieldName]`) with
     several lookups per access, and `CheckVersion` takes the json **by value**.
   - **Fix:** Pass by `const&`, and convert the mappings into plain structs once at startup.
 
-- [ ] 🔵 **`IsTypeOfBlock` re-reads a static constant**
+- [x] 🔵 **`IsTypeOfBlock` re-reads a static constant**
   - **Where:** `sdk/net/minecraft/util/MovingObjectPosition.h:33-46`
   - **Problem:** It reads the static `BLOCK` enum constant on each call.
   - **Fix:** Cache it as a global ref.
 
-- [ ] 🔵 **`UnhookAll` retransforms once per handle**
+- [x] 🔵 **`UnhookAll` retransforms once per handle**
   - **Where:** `java/hook/javaHook.cpp:956-967`
   - **Fix:** Group by class and retransform once.
 
